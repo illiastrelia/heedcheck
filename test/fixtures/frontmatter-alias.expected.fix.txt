@@ -6,6 +6,9 @@
 @@ -0,0 +1,1 @@
 +@AGENTS.md
 
+Needs a person (after these fixes):
+  - ./.cursor/rules/python.mdc: glob "*.py" matches no files. Check the path.
+
 Before → after
   warnings  3 → 2
   Copilot CLI   ≈3 tokens → ≈6 tokens

@@ -1,0 +1,26 @@
+# Frontmatter the way Cursor's editor writes it (globs unquoted, which YAML can't parse), and a
+# Copilot applyTo without quotes: read leniently, not as "manual only" or "no applyTo".
+-- AGENTS.md --
+- Rules.
+-- .cursor/rules/python.mdc --
+---
+description:
+globs: **/*.py
+alwaysApply: false
+---
+- Python rules.
+-- .cursor/rules/always.mdc --
+---
+globs: [*.ts]
+alwaysApply: true
+---
+- Always.
+-- .github/instructions/ts.instructions.md --
+---
+applyTo: **/*.ts
+---
+- TypeScript.
+-- src/app.py --
+x = 1
+-- src/app.ts --
+export {};

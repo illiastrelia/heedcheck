@@ -73,8 +73,9 @@ const projectFile = (project: Project, file: string) => isInside(file, project.r
  */
 function sameFiles(agents: AgentReport[], project: Project): void {
   for (const a of agents) {
+    // Only the start set: a twin of a conditionally loaded file is still not loaded at start.
     const loaded = new Map<string, string>();
-    for (const f of [...a.start, ...a.conditional]) loaded.set(project.realpath(f.file), f.file);
+    for (const f of a.start) loaded.set(project.realpath(f.file), f.file);
     a.skipped = a.skipped.map((s) => {
       const twin = loaded.get(project.realpath(s.file));
       return twin && twin !== s.file
@@ -100,8 +101,14 @@ function coverage(agents: AgentReport[], project: Project, findings: Finding[]):
   const shared = [...loadedBy.keys()].sort(comparePaths);
   for (const a of agents) {
     const known = new Set([...a.start, ...a.conditional, ...a.skipped].map((f) => f.file));
+    const twins = new Map(a.start.map((f) => [project.realpath(f.file), f.file]));
     for (const file of shared) {
-      if (!known.has(file)) a.skipped.push({ file, reason: `not read by ${a.name}` });
+      if (known.has(file)) continue;
+      const twin = twins.get(project.realpath(file));
+      a.skipped.push({
+        file,
+        reason: twin ? `same file as ${ref(twin)} (symlink)` : `not read by ${a.name}`,
+      });
     }
   }
   const without = agents.filter((a) => !a.start.some((f) => projectFile(project, f.file)));
@@ -183,7 +190,12 @@ function duplicates(agents: AgentReport[], project: Project, findings: Finding[]
     }
   }
   const byContent = new Map<string, string[]>();
+  // Symlinks to one file are one file, not copies.
+  const seenReal = new Set<string>();
   for (const file of [...files].sort(comparePaths)) {
+    const real = project.realpath(file);
+    if (seenReal.has(real)) continue;
+    seenReal.add(real);
     const text = (project.read(file) ?? "").replace(/\r\n/g, "\n").trim();
     if (text.length < 20) continue;
     byContent.set(text, [...(byContent.get(text) ?? []), file]);

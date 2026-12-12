@@ -48,7 +48,7 @@
           "path": "./.cursor/rules/python.mdc",
           "kind": "rule",
           "rule": "project-rules",
-          "trigger": "only when @-mentioned",
+          "trigger": "when a file matching *.py is in context",
           "tokens": 9
         }
       ],
@@ -147,19 +147,17 @@
       ],
       "path": "./.claude/rules/py.md",
       "line": 2,
-      "message": "frontmatter isn't valid YAML (quote values that start with * or @); heedcheck can't read its fields, and agents that parse YAML strictly won't either",
+      "message": "frontmatter isn't valid YAML, so Claude Code loads this rule unconditionally (quote values that start with * or @)",
       "excerpt": "paths: *.py"
     },
     {
-      "check": "invalid-frontmatter",
+      "check": "dead-glob",
       "severity": "warning",
       "agents": [
         "cursor"
       ],
       "path": "./.cursor/rules/python.mdc",
-      "line": 2,
-      "message": "frontmatter isn't valid YAML (quote values that start with * or @); heedcheck can't read its fields, and agents that parse YAML strictly won't either",
-      "excerpt": "globs: *.py"
+      "message": "glob \"*.py\" matches no files"
     }
   ],
   "summary": {

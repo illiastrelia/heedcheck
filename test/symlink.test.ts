@@ -15,6 +15,23 @@ describe.skipIf(process.platform === "win32")("symlinked instruction files", () 
       const agents = claude?.skipped.find((s) => s.file.endsWith("AGENTS.md"));
       expect(agents?.reason).toMatch(/^same file as .*CLAUDE\.md.* \(symlink\)$/);
       expect(planFixes(analysis).fixes.map((f) => f.id)).not.toContain("import-agents-md");
+      // Not a copy either.
+      expect(analysis.findings.some((f) => f.check === "duplicate-file")).toBe(false);
+    } finally {
+      m.cleanup();
+    }
+  });
+
+  it("GEMINI.md → AGENTS.md: Gemini CLI gets AGENTS.md's content", () => {
+    const fixture = parseFixture("-- AGENTS.md --\n- Shared rules.\n");
+    const m = materialize(fixture);
+    try {
+      symlinkSync("AGENTS.md", path.join(m.project, "GEMINI.md"));
+      const analysis = analyzeFixture(fixture, m);
+      const gemini = analysis.agents.find((a) => a.id === "gemini-cli");
+      const agents = gemini?.skipped.find((s) => s.file.endsWith("AGENTS.md"));
+      expect(agents?.reason).toMatch(/^same file as .*GEMINI\.md.* \(symlink\)$/);
+      expect(analysis.findings.some((f) => f.check === "no-instructions")).toBe(false);
     } finally {
       m.cleanup();
     }

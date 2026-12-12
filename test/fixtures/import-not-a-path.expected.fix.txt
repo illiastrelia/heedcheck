@@ -4,21 +4,23 @@
 
 --- /dev/null
 +++ b/AGENTS.md
-@@ -0,0 +1,6 @@
+@@ -0,0 +1,7 @@
 +- Component tests use @cypress/react and @testing-library/jest-dom.
 +- Types come from @types/node.
 +- Tasks are registered with @cb.tasks_config.
-+- See @README for an overview.
++- Routes use @app.route and @pytest.mark.parametrize; ask @user.name.
++- Legacy rules: @.cursorrules
 +- Style: @docs/style.md
 +- Missing: @docs/missing.md
 
 --- a/CLAUDE.md
 +++ b/CLAUDE.md
-@@ -1,6 +1,1 @@
+@@ -1,7 +1,1 @@
 -- Component tests use @cypress/react and @testing-library/jest-dom.
 -- Types come from @types/node.
 -- Tasks are registered with @cb.tasks_config.
--- See @README for an overview.
+-- Routes use @app.route and @pytest.mark.parametrize; ask @user.name.
+-- Legacy rules: @.cursorrules
 -- Style: @docs/style.md
 -- Missing: @docs/missing.md
 +@AGENTS.md
@@ -29,14 +31,15 @@
 +@AGENTS.md
 
 Needs a person (after these fixes):
-  - ./AGENTS.md:6: import @docs/missing.md: file not found; create it or remove the import
+  - ./.cursor/rules/cursorrules.mdc: skipped "Move .cursorrules to .cursor/rules/cursorrules.mdc (alwaysApply)": it would reduce what Claude Code receives (≈84 → ≈81 tokens)
+  - ./AGENTS.md:7: import @docs/missing.md: file not found; create it or remove the import
 
 Before → after
   errors    1 → 1
-  warnings  1 → 0
-  Claude Code   ≈60 tokens → ≈63 tokens
-  Cursor        ≈57 tokens → ≈60 tokens
-  Grok CLI      ≈57 tokens → ≈60 tokens
-  Copilot CLI   ≈60 tokens → ≈66 tokens
-  Gemini CLI    nothing → ≈63 tokens
-  Codex CLI     nothing → ≈57 tokens
+  warnings  2 → 1
+  Claude Code   ≈81 tokens → ≈84 tokens
+  Cursor        ≈78 tokens → ≈81 tokens
+  Grok CLI      ≈75 tokens → ≈78 tokens
+  Copilot CLI   ≈81 tokens → ≈87 tokens
+  Gemini CLI    nothing → ≈84 tokens
+  Codex CLI     nothing → ≈75 tokens

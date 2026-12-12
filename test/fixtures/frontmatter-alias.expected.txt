@@ -6,7 +6,7 @@ Claude Code · Anthropic                               ≈15 tokens
 
 Cursor · Cursor (Grok Build)                          ≈3 tokens
   ✓ ./AGENTS.md
-  ○ ./.cursor/rules/python.mdc  only when @-mentioned
+  ○ ./.cursor/rules/python.mdc  when a file matching *.py is in context
 
 Grok CLI · Cursor (Grok Build)                        ≈15 tokens
   ✓ ./AGENTS.md
@@ -23,8 +23,8 @@ Codex CLI · OpenAI                                    ≈3 tokens
   ✓ ./AGENTS.md
 
 Problems
-  ⚠ .                             no project instructions reach Gemini CLI; others read ./AGENTS.md
-  ⚠ ./.claude/rules/py.md:2       frontmatter isn't valid YAML (quote values that start with * or @); heedcheck can't read its fields, and agents that parse YAML strictly won't either (Claude Code)
-  ⚠ ./.cursor/rules/python.mdc:2  frontmatter isn't valid YAML (quote values that start with * or @); heedcheck can't read its fields, and agents that parse YAML strictly won't either (Cursor)
+  ⚠ .                           no project instructions reach Gemini CLI; others read ./AGENTS.md
+  ⚠ ./.claude/rules/py.md:2     frontmatter isn't valid YAML, so Claude Code loads this rule unconditionally (quote values that start with * or @) (Claude Code)
+  ⚠ ./.cursor/rules/python.mdc  glob "*.py" matches no files (Cursor)
 
 3 warnings

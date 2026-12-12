@@ -239,17 +239,23 @@ function rulesDir(rule: RulesDirRule, st: State): void {
 }
 
 function activate(rule: RulesDirRule, st: State, file: string, base: string): void {
-  const fm = parseFrontmatter(st.project.read(file) ?? "");
-  const data = fm.data ?? {};
-  if (fm.errors.length > 0 && rule.activation !== "always") {
+  const text = st.project.read(file) ?? "";
+  const fm = parseFrontmatter(text);
+  // Claude Code documents what happens with bad YAML: the rule loads as if it had no `paths`.
+  // Cursor and Copilot don't, and Cursor itself writes `globs: **/*.py` unquoted, so for them
+  // the block is read leniently as `key: value` lines.
+  const strict = rule.activation === "paths-frontmatter";
+  const data: Record<string, unknown> = strict ? (fm.data ?? {}) : (fm.data ?? fm.lenient ?? {});
+  if (strict && fm.errors.length > 0) {
+    const line = fm.errorLine ?? 2;
     st.findings.push(
       finding(
         st,
         "invalid-frontmatter",
         "warning",
         file,
-        "frontmatter isn't valid YAML (quote values that start with * or @); heedcheck can't read its fields, and agents that parse YAML strictly won't either",
-        { line: 2, excerpt: (st.project.read(file) ?? "").split("\n")[1]?.trim() ?? "" },
+        "frontmatter isn't valid YAML, so Claude Code loads this rule unconditionally (quote values that start with * or @)",
+        { line, excerpt: (text.split(/\r?\n/)[line - 1] ?? "").trim().slice(0, 120) },
       ),
     );
   }
@@ -588,11 +594,24 @@ export function globList(value: unknown): string[] {
     .filter(Boolean);
 }
 
-/** True for an import target written like a file path: `x.md`, `docs/x.txt`, `./x`, `~/x`. */
+/** Extensions of files people import into instruction files. */
+const IMPORT_EXTENSIONS = new Set(
+  "md mdc markdown mdx txt rst adoc org json jsonc json5 yaml yml toml ini cfg conf env xml html csv sql sh bash zsh ps1 py rb go rs java kt kts swift c h cc cpp hpp cs php js jsx mjs cjs ts tsx vue svelte css scss lock gradle".split(
+    " ",
+  ),
+);
+
+/**
+ * True for an import target written like a file path: `./x`, `../x`, `~/x`, `/x`, a known file
+ * extension (`docs/style.md`, `package.json`), or a dotfile (`.cursorrules`). `@app.route`,
+ * `@user.name` and `@scope/package` are not.
+ */
 export function looksLikeFile(target: string): boolean {
   if (/^(\.{1,2}\/|~\/|\/)/.test(target)) return true;
   const last = target.split("/").at(-1) ?? "";
-  return /\.[A-Za-z0-9]{1,6}$/.test(last);
+  if (/^\.[A-Za-z0-9_-]+$/.test(last)) return true;
+  const ext = /\.([A-Za-z0-9]+)$/.exec(last)?.[1]?.toLowerCase();
+  return ext !== undefined && IMPORT_EXTENSIONS.has(ext);
 }
 
 function isBlank(text: string | null): boolean {
