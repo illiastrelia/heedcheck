@@ -1,0 +1,35 @@
+name: New agent request
+description: Ask heedcheck to simulate another coding agent.
+labels: ["spec"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Every spec rule needs an official source, so a new agent can only be added if its
+        documentation says how it loads instruction files.
+  - type: input
+    id: agent
+    attributes:
+      label: Agent and surface
+      description: Name, and which surface (CLI, IDE extension, desktop app).
+      placeholder: Example CLI (terminal)
+    validations:
+      required: true
+  - type: textarea
+    id: docs
+    attributes:
+      label: Official documentation links
+      description: Pages that describe which instruction files the agent loads, from where, and in what order. One link per line.
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Instruction files it reads
+      description: File names and locations, as far as you know them, and anything the docs leave unclear.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contributing
+      options:
+        - label: I'd like to write the spec myself (see `.claude/skills/add-agent-spec/SKILL.md`).

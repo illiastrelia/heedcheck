@@ -1,0 +1,71 @@
+name: Spec mismatch
+description: An agent loaded (or skipped) a file differently from what heedcheck says.
+labels: ["spec-mismatch", "spec"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Specs in `specs/agents/` only change when official docs or a changelog support the change
+        (see [CONTRIBUTING.md](https://github.com/illiastrelia/heedcheck/blob/main/CONTRIBUTING.md)).
+        An observation from a real run is still very useful: it tells us where to look.
+  - type: dropdown
+    id: agent
+    attributes:
+      label: Agent
+      options:
+        - Claude Code
+        - Codex CLI
+        - Gemini CLI
+        - Cursor
+        - Grok CLI
+        - Copilot CLI
+        - Other (say which below)
+    validations:
+      required: true
+  - type: input
+    id: agent-version
+    attributes:
+      label: Agent version
+      description: For example the output of `claude --version` or `codex --version`.
+    validations:
+      required: true
+  - type: input
+    id: heedcheck-version
+    attributes:
+      label: heedcheck version
+      placeholder: v0.1.0
+    validations:
+      required: true
+  - type: textarea
+    id: heedcheck-says
+    attributes:
+      label: What heedcheck says
+      description: The relevant part of the report (`--json` is best).
+    validations:
+      required: true
+  - type: textarea
+    id: agent-did
+    attributes:
+      label: What the agent actually did
+      description: How you saw it, for example a canary instruction the agent did or didn't follow, or the agent's own memory or context command.
+    validations:
+      required: true
+  - type: input
+    id: docs
+    attributes:
+      label: Official docs or changelog
+      description: A link to the agent's official documentation or changelog that describes the behaviour, if there is one.
+  - type: textarea
+    id: heedcheck-test
+    attributes:
+      label: "`heedcheck test` output"
+      description: If your heedcheck version has `heedcheck test`, paste its output for this agent.
+  - type: textarea
+    id: layout
+    attributes:
+      label: File layout
+      description: The instruction files and the directory you launched the agent from.
+      placeholder: |
+        repo/
+          AGENTS.md
+          packages/api/AGENTS.md   <- launched here
