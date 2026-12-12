@@ -1,0 +1,31 @@
+.github/workflows/publish.yml
+  2d671dc7f1dca60a 29-30,60-64,68-79,145,175,190-208
+
+docs/releasing.md
+  2d671dc7f1dca60a 22-24,50-53,61-64
+
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "base_commit_sha": "ba469adbcd8366d334887e3c16c2afad5f9a540e",
+  "prompts": {
+    "2d671dc7f1dca60a": {
+      "tool": "unknown",
+      "id": "8593115f-6f0a-4155-926c-484af766a77c",
+      "model": "unknown",
+      "author": {
+        "human": "Illia Strelia <illia.strelia.dev@gmail.com>"
+      },
+      "total_additions": 51,
+      "total_deletions": 15,
+      "sparkey": {
+        "attribution_precision": "commit"
+      }
+    }
+  },
+  "sparkey": {
+    "client_version": ""
+  }
+}
+Sparkey-Session-Id: 8593115f-6f0a-4155-926c-484af766a77c
+Sparkey-Contributor-Uuid: d9a3787c-63f0-416c-8306-ba2528498286
