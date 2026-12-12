@@ -1,0 +1,133 @@
+AGENTS.md
+  2d671dc7f1dca60a 38-39,58-59
+
+README.md
+  2d671dc7f1dca60a 5,87-101
+
+docs/design.md
+  2d671dc7f1dca60a 152-159
+
+docs/plan.md
+  2d671dc7f1dca60a 109,113-126
+
+src/cli.ts
+  2d671dc7f1dca60a 3-4,6-7,9-12,16,26,28
+
+src/fix/diff.ts
+  2d671dc7f1dca60a 1-106
+
+src/fix/index.ts
+  2d671dc7f1dca60a 1-330
+
+src/fix/render.ts
+  2d671dc7f1dca60a 1-81
+
+src/main.ts
+  2d671dc7f1dca60a 1-175
+
+test/fix.test.ts
+  2d671dc7f1dca60a 1-88
+
+test/fixtures/basic.expected.fix.txt
+  2d671dc7f1dca60a 1-30
+
+test/fixtures/claude-agents-fallback.expected.fix.txt
+  2d671dc7f1dca60a 1-12
+
+test/fixtures/claude-local-and-rules.expected.fix.txt
+  2d671dc7f1dca60a 1-31
+
+test/fixtures/codex-override.expected.fix.txt
+  2d671dc7f1dca60a 1-17
+
+test/fixtures/codex-size-limit.expected.fix.txt
+  2d671dc7f1dca60a 1-12
+
+test/fixtures/conflicts-more.expected.fix.txt
+  2d671dc7f1dca60a 1-12
+
+test/fixtures/conflicts-negative.expected.fix.txt
+  2d671dc7f1dca60a 1-12
+
+test/fixtures/conflicts-positive.expected.fix.txt
+  2d671dc7f1dca60a 1
+
+test/fixtures/copilot.expected.fix.txt
+  2d671dc7f1dca60a 1-4
+
+test/fixtures/cursor-rules.expected.fix.txt
+  2d671dc7f1dca60a 1-24
+
+test/fixtures/duplicates.expected.fix.txt
+  2d671dc7f1dca60a 1-26
+
+test/fixtures/home.expected.fix.txt
+  2d671dc7f1dca60a 1-12
+
+test/fixtures/import-depth.expected.fix.txt
+  2d671dc7f1dca60a 1-4
+
+test/fixtures/import-repair.expected.fix.txt
+  2d671dc7f1dca60a 1-29
+
+test/fixtures/import-repair.expected.json
+  2d671dc7f1dca60a 1-181
+
+test/fixtures/import-repair.expected.txt
+  2d671dc7f1dca60a 1-32
+
+test/fixtures/import-repair.txt
+  2d671dc7f1dca60a 1-14
+
+test/fixtures/import-syntax.expected.fix.txt
+  2d671dc7f1dca60a 1-54
+
+test/fixtures/inside-home-no-home.expected.fix.txt
+  2d671dc7f1dca60a 1-12
+
+test/fixtures/inside-home.expected.fix.txt
+  2d671dc7f1dca60a 1-28
+
+test/fixtures/monorepo.expected.fix.txt
+  2d671dc7f1dca60a 1-12
+
+test/fixtures/no-git.expected.fix.txt
+  2d671dc7f1dca60a 1-12
+
+test/fixtures/no-home.expected.fix.txt
+  2d671dc7f1dca60a 1-12
+
+test/fixtures/skills.expected.fix.txt
+  2d671dc7f1dca60a 1-12
+
+test/golden.test.ts
+  2d671dc7f1dca60a 4,11,34-44
+
+test/harness.ts
+  2d671dc7f1dca60a 7-8,112-134
+
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "base_commit_sha": "2fa332f009d42e8f90d2b2e3d193c3df21369c50",
+  "prompts": {
+    "2d671dc7f1dca60a": {
+      "tool": "unknown",
+      "id": "8593115f-6f0a-4155-926c-484af766a77c",
+      "model": "unknown",
+      "author": {
+        "human": "Illia Strelia <illia.strelia.dev@gmail.com>"
+      },
+      "total_additions": 1438,
+      "total_deletions": 154,
+      "sparkey": {
+        "attribution_precision": "commit"
+      }
+    }
+  },
+  "sparkey": {
+    "client_version": ""
+  }
+}
+Sparkey-Session-Id: 8593115f-6f0a-4155-926c-484af766a77c
+Sparkey-Contributor-Uuid: d9a3787c-63f0-416c-8306-ba2528498286
