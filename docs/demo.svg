@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1139" height="952" viewBox="0 0 1139 952" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">
+<svg xmlns="http://www.w3.org/2000/svg" width="1139" height="952" viewBox="0 0 1139 952" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" role="img" aria-labelledby="title">
+  <title id="title">heedcheck report: for each agent, the instruction files it loads, the ones it skips and why, and the problems found</title>
   <rect width="100%" height="100%" rx="8" fill="#0d1117"/>
   <text x="20" y="30" fill="#8b949e" xml:space="preserve">$ npx heedcheck</text>
   <text x="20" y="49" fill="#e6edf3" xml:space="preserve"></text>

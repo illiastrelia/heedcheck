@@ -37,7 +37,8 @@ const body = lines
     return `  <text x="20" y="${y}" fill="${colorOf(line)}"${weight} xml:space="preserve">${esc(line)}</text>`;
   })
   .join("\n");
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" role="img" aria-labelledby="title">
+  <title id="title">heedcheck report: for each agent, the instruction files it loads, the ones it skips and why, and the problems found</title>
   <rect width="100%" height="100%" rx="8" fill="#0d1117"/>
 ${body}
 </svg>
