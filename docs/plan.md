@@ -132,19 +132,24 @@ has an `.expected.fix.txt`; applying the plan and planning again yields no fixes
 
 ---
 
-## M5 — CI and distribution
+## M5 — CI and distribution (done 2026-12-12, publish pending approval)
 
 **Goal:** heedcheck runs in other people's CI, and is installable with `npx`.
 
-- [ ] `--ci`: exit codes, configurable thresholds, home directories excluded by default
-- [ ] `--json` stable schema; optional SARIF output (design open question 4)
-- [ ] GitHub Action wrapping `--ci`
-- [ ] README badge ("AGENTS.md ✓ N agents")
-- [ ] Ship `skills/heedcheck/SKILL.md` and `specs/` in the npm package; remove `"private": true`
-- [ ] `npm publish --dry-run` and review the package contents
-- [ ] Publish only after the user approves (and after the user has created the GitHub repo)
+- [x] `--ci`: exit codes (0 ok, 1 problems, 2 usage), `--fail-on error|warning|info|never`, home
+      excluded unless `--home`
+- [x] `--format json|sarif`, `--output <file>`; SARIF 2.1.0 with repository-relative paths
+- [x] GitHub Action (`action.yml`, composite, inputs passed through env)
+- [x] `heedcheck badge` (shields.io "N/6 agents")
+- [x] npm package ships `dist`, `specs`, `skills`; `private` removed; `prepack` builds,
+      `prepublishOnly` runs every check; `npm publish --dry-run` passes (~105 kB). Provenance
+      is left for a release workflow (M7), since a local publish can't produce it
+- [ ] Publish to npm: **waiting for the user's approval** (and a version, see M7)
+- [x] Dogfooding: `heedcheck fix` added this repo's `GEMINI.md`; CI fails on warnings here
 
-**Done when:** the Action runs on this repo itself.
+**Done when:** the Action runs on this repo itself. ✓ (CI job "heedcheck on this repo (action)";
+a second job checks on Linux, macOS and Windows that it fails on a broken project and still
+writes SARIF)
 
 ---
 

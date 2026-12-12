@@ -30,7 +30,7 @@ One pipeline, one folder per stage under `src/`:
 | parse | `src/parse/` | Markdown structure, YAML frontmatter, imports; resolve import targets |
 | simulate | `src/simulate/` | apply each spec in `specs/agents/*.yaml`: start set, conditional group, unreachable |
 | check | `src/check/` | findings: broken imports, dead globs, empty/duplicate files, divergence, conflicts, tokens |
-| report | `src/report/` | terminal tree (default) or `--json`; SARIF later |
+| report | `src/report/` | terminal tree (default), `--json`, SARIF (`sarif.ts`), badge |
 | fix | `src/fix/` | fix providers per finding type; diff, confirm, write, re-run |
 
 Other places:
