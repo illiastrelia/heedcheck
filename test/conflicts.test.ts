@@ -52,6 +52,16 @@ describe("scanFile", () => {
     expect(scanFile(text, "/x/A.md", topics).map((e) => e.value)).toEqual(["pnpm"]);
   });
 
+  it("ignores <!-- inside inline code", () => {
+    const text = "- HTML comments start with `<!--`.\n- Run npm install.\n";
+    expect(scanFile(text, "/x/A.md", topics).map((e) => e.value)).toEqual(["npm"]);
+  });
+
+  it("skips multi-line HTML comments", () => {
+    const text = "<!-- old\n- yarn install\n-->\n- Run npm install.\n";
+    expect(scanFile(text, "/x/A.md", topics).map((e) => e.value)).toEqual(["npm"]);
+  });
+
   it("reads CRLF files with frontmatter", () => {
     const text = "---\r\ndescription: x\r\n---\r\n- Indent with tabs.\r\n";
     expect(scanFile(text, "/x/A.md", topics).map((e) => [e.value, e.line])).toEqual([["tabs", 4]]);

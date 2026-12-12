@@ -29,6 +29,9 @@ describe("golden fixtures", () => {
             readFileSync(file, "utf8"),
           );
         }
+        // Path references must always be resolved before output.
+        expect(text + json).not.toMatch(/[\uE000\uE001]/);
+        expect(json).not.toContain(m.dir);
         // Determinism: a second run over the same tree gives identical output.
         expect(runFixture(fixture, m).json).toBe(json);
 

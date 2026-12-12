@@ -1,0 +1,9 @@
+# Home has a longer path than the project (Docker /root vs /app, Codespaces): the project file is
+# still nearer than the home file, so Claude Code's effective value is the project's.
+home-dir: users/someone-with-a-very-long-home-directory-name
+-- CLAUDE.md --
+@AGENTS.md
+-- AGENTS.md --
+- Indent with 2 spaces.
+-- ~/.claude/CLAUDE.md --
+- Indent with tabs.

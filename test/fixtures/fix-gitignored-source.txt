@@ -1,0 +1,5 @@
+# CLAUDE.md is personal (gitignored): no tracked GEMINI.md should import it.
+-- .gitignore --
+CLAUDE.md
+-- CLAUDE.md --
+- My personal rules.

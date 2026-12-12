@@ -40,8 +40,8 @@
 @@ -0,0 +1,1 @@
 +@AGENTS.md
 
-Needs a person:
-  - CLAUDE.md:12: import @docs/missing.md: file not found; create it or remove the import
+Needs a person (after these fixes):
+  - ./AGENTS.md:12: import @docs/missing.md: file not found; create it or remove the import
 
 Before → after
   errors    1 → 1

@@ -6,7 +6,7 @@ import { loadTopics } from "./check/conflicts.ts";
 import type { Analysis } from "./check/index.ts";
 import { analyze } from "./check/index.ts";
 import { discover, type Project } from "./discover/index.ts";
-import { applyFixes, planFixes } from "./fix/index.ts";
+import { applyFixes, PartialWriteError, planFixes } from "./fix/index.ts";
 import { painter, renderBeforeAfter, renderPlan } from "./fix/render.ts";
 import { NAME, VERSION } from "./meta.ts";
 import { renderJson, renderText } from "./report/index.ts";
@@ -151,8 +151,12 @@ export async function main(argv: string[], io: Io, env: Env): Promise<number> {
 
   if (command === "fix") {
     const paint = painter(color);
-    const plan = planFixes(analysis);
-    io.out(renderPlan(plan, analysis, base, paint));
+    if (values.json || values.format) {
+      io.err(`${NAME}: fix prints a diff; --json and --format aren't supported here\n`);
+      return 2;
+    }
+    const plan = planFixes(analysis, (p) => analyze(specs, p, topics));
+    io.out(renderPlan(plan, analysis, paint));
     if (plan.fixes.length === 0 || values["dry-run"]) return 0;
     if (!values.yes) {
       if (!env.stdinTTY) {
@@ -168,7 +172,14 @@ export async function main(argv: string[], io: Io, env: Env): Promise<number> {
         return 0;
       }
     }
-    applyFixes(analysis, plan.fixes);
+    try {
+      applyFixes(plan);
+    } catch (error) {
+      io.err(
+        `${NAME}: ${error instanceof Error ? error.message : String(error)}; nothing was written\n`,
+      );
+      return 1;
+    }
     io.out(`\n${renderBeforeAfter(analysis, run(), paint)}`);
     return 0;
   }

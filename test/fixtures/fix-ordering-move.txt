@@ -1,0 +1,6 @@
+# A lone CLAUDE.md with a broken import: the repair happens before the content moves to AGENTS.md.
+-- CLAUDE.md --
+- Rules.
+@guides/style.md
+-- docs/style.md --
+- Style.

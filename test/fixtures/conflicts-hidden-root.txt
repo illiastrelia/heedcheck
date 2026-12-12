@@ -1,0 +1,8 @@
+# The project lives inside a hidden folder (like a Claude Code worktree): its root and package
+# are still different levels, so the package's rule overrides instead of conflicting.
+project-dir: repo/.claude/worktrees/feat
+launch: pkg
+-- AGENTS.md --
+- Indent with 2 spaces.
+-- pkg/AGENTS.md --
+- Indent with 4 spaces.

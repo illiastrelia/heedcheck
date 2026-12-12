@@ -1,0 +1,15 @@
+1 fix:
+  1. Create GEMINI.md importing CLAUDE.md so Gemini CLI reads it
+
+--- /dev/null
++++ b/GEMINI.md
+@@ -0,0 +1,1 @@
++@CLAUDE.md
+
+Needs a person (after these fixes):
+  - ./AGENTS.md: skipped "Move CLAUDE.md into AGENTS.md so every agent reads it; CLAUDE.md imports it": ./AGENTS.md would be ignored by .gitignore
+
+Before → after
+  warnings  1 → 1
+  Copilot CLI   ≈8 tokens → ≈11 tokens
+  Gemini CLI    nothing → ≈11 tokens

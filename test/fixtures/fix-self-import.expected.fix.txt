@@ -1,0 +1,3 @@
+Nothing to fix automatically.
+Needs a person:
+  - ./docs/notes.md:2: import @archive/notes.md: file not found; create it or remove the import

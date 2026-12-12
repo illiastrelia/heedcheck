@@ -18,6 +18,8 @@ import { loadSpecs } from "../src/simulate/load.ts";
  *   git: false                (optional: no .git at the project root)
  *   home: false               (optional: run with --no-home)
  *   inside-home: true         (optional: the project lives at ~/code/project)
+ *   project-dir: a/b          (optional: where the project lives under the temp dir)
+ *   home-dir: a/b             (optional: where home lives under the temp dir)
  *   -- CLAUDE.md --
  *   file content
  *   -- ~/.claude/CLAUDE.md --
@@ -30,11 +32,21 @@ export interface Fixture {
   git: boolean;
   home: boolean;
   insideHome: boolean;
+  projectDir: string;
+  homeDir: string;
   files: { path: string; content: string }[];
 }
 
 export function parseFixture(text: string): Fixture {
-  const fixture: Fixture = { launch: ".", git: true, home: true, insideHome: false, files: [] };
+  const fixture: Fixture = {
+    launch: ".",
+    git: true,
+    home: true,
+    insideHome: false,
+    projectDir: "project",
+    homeDir: "home",
+    files: [],
+  };
   const lines = text.replace(/\r\n/g, "\n").split("\n");
   let current: { path: string; lines: string[]; bytes?: number } | null = null;
   const flush = () => {
@@ -55,12 +67,14 @@ export function parseFixture(text: string): Fixture {
       current.lines.push(line);
       continue;
     }
-    const opt = /^(launch|git|home|inside-home):\s*(.+)$/.exec(line);
+    const opt = /^(launch|git|home|inside-home|project-dir|home-dir):\s*(.+)$/.exec(line);
     if (opt) {
       if (opt[1] === "launch") fixture.launch = opt[2] ?? ".";
       if (opt[1] === "git") fixture.git = opt[2] !== "false";
       if (opt[1] === "home") fixture.home = opt[2] !== "false";
       if (opt[1] === "inside-home") fixture.insideHome = opt[2] === "true";
+      if (opt[1] === "project-dir") fixture.projectDir = opt[2] ?? "project";
+      if (opt[1] === "home-dir") fixture.homeDir = opt[2] ?? "home";
     }
   }
   flush();
@@ -123,13 +137,15 @@ export function analyzeFixture(fixture: Fixture, m: Materialized): Analysis {
 /** Plans fixes, renders them, applies them, and returns the plan, the summary and a second plan. */
 export function fixFixture(fixture: Fixture, m: Materialized) {
   const before = analyzeFixture(fixture, m);
-  const plan = planFixes(before);
+  const reanalyze = (p: Parameters<typeof analyze>[1]) =>
+    analyze(loadSpecs("specs/agents"), p, loadTopics("specs/agents"));
+  const plan = planFixes(before, reanalyze);
   const paint = painter(false);
-  let text = renderPlan(plan, before, m.project, paint);
-  applyFixes(before, plan.fixes);
+  let text = renderPlan(plan, before, paint);
+  applyFixes(plan);
   const after = analyzeFixture(fixture, m);
   if (plan.fixes.length > 0) text += `\n${renderBeforeAfter(before, after, paint)}`;
-  return { before, after, plan, text, second: planFixes(after) };
+  return { before, after, plan, text, second: planFixes(after, reanalyze) };
 }
 
 export function runFixture(fixture: Fixture, m: Materialized): FixtureRun {
