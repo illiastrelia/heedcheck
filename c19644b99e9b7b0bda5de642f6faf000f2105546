@@ -1,0 +1,40 @@
+src/cli.ts
+  2d671dc7f1dca60a 16-21
+
+src/fix/index.ts
+  2d671dc7f1dca60a 3,11,33-35,37,43,57-59,61,65-66,72-73,88-89,94-114
+
+src/fix/plan.ts
+  2d671dc7f1dca60a 324-328,332-341,390-397
+
+src/main.ts
+  2d671dc7f1dca60a 7-8,143-149
+
+test/fix.test.ts
+  2d671dc7f1dca60a 11,198-221
+
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "base_commit_sha": "27adea6f4dd9efd2468cde0355a5e8006d5b3d37",
+  "prompts": {
+    "2d671dc7f1dca60a": {
+      "tool": "unknown",
+      "id": "8593115f-6f0a-4155-926c-484af766a77c",
+      "model": "unknown",
+      "author": {
+        "human": "Illia Strelia <illia.strelia.dev@gmail.com>"
+      },
+      "total_additions": 101,
+      "total_deletions": 17,
+      "sparkey": {
+        "attribution_precision": "commit"
+      }
+    }
+  },
+  "sparkey": {
+    "client_version": ""
+  }
+}
+Sparkey-Session-Id: 8593115f-6f0a-4155-926c-484af766a77c
+Sparkey-Contributor-Uuid: d9a3787c-63f0-416c-8306-ba2528498286
