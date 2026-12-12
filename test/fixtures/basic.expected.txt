@@ -38,6 +38,9 @@ Problems
   ✖ ./CLAUDE.md:3            import @docs/style.md: file not found (Claude Code, Copilot CLI)
   ⚠ .                        no project instructions reach Gemini CLI; others read ./AGENTS.md
   ⚠ ./.cursor/rules/api.mdc  glob "src/server/**" matches no files (Cursor)
+  ⚠ ./AGENTS.md              agents are told different indentation: Codex CLI: 2 spaces (./AGENTS.md); Claude Code: tabs (./CLAUDE.md)
+  ⚠ ./CLAUDE.md:5            indentation: 2 spaces (./.github/copilot-instructions.md:1) vs tabs (./CLAUDE.md:5) (Copilot CLI)
+  ⚠ ./CLAUDE.md:5            indentation: 2 spaces (./AGENTS.md:3) vs tabs (./CLAUDE.md:5) (Cursor, Grok CLI)
   ⚠ ./GEMINI.md              empty file (Copilot CLI, Gemini CLI)
 
-1 error · 3 warnings
+1 error · 6 warnings

@@ -3,6 +3,7 @@ import { statSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
+import { loadTopics } from "./check/conflicts.ts";
 import { analyze } from "./check/index.ts";
 import { discover } from "./discover/index.ts";
 import { NAME, VERSION } from "./meta.ts";
@@ -78,8 +79,11 @@ export function main(argv: string[], io: Io, env: Env): number {
   }
 
   let specs: ReturnType<typeof loadSpecs>;
+  let topics: ReturnType<typeof loadTopics>;
   try {
-    specs = loadSpecs(values.specs ? path.resolve(env.cwd, values.specs) : undefined);
+    const specsDir = values.specs ? path.resolve(env.cwd, values.specs) : undefined;
+    specs = loadSpecs(specsDir);
+    topics = loadTopics(specsDir);
   } catch (error) {
     io.err(`${NAME}: ${error instanceof Error ? error.message : String(error)}\n`);
     return 2;
@@ -91,7 +95,7 @@ export function main(argv: string[], io: Io, env: Env): number {
     home: useHome ? env.home : null,
     hiddenHome: env.home,
   });
-  const analysis = analyze(specs, project);
+  const analysis = analyze(specs, project, topics);
 
   if (values.json) {
     io.out(renderJson(analysis, { base }));

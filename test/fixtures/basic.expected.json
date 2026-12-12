@@ -217,6 +217,39 @@
       "message": "glob \"src/server/**\" matches no files"
     },
     {
+      "check": "divergence",
+      "severity": "warning",
+      "agents": [
+        "claude-code",
+        "codex"
+      ],
+      "path": "./AGENTS.md",
+      "message": "agents are told different indentation: Codex CLI: 2 spaces (./AGENTS.md); Claude Code: tabs (./CLAUDE.md)"
+    },
+    {
+      "check": "conflict",
+      "severity": "warning",
+      "agents": [
+        "copilot-cli"
+      ],
+      "path": "./CLAUDE.md",
+      "line": 5,
+      "message": "indentation: 2 spaces (./.github/copilot-instructions.md:1) vs tabs (./CLAUDE.md:5)",
+      "excerpt": "- Indent with tabs."
+    },
+    {
+      "check": "conflict",
+      "severity": "warning",
+      "agents": [
+        "cursor",
+        "grok-cli"
+      ],
+      "path": "./CLAUDE.md",
+      "line": 5,
+      "message": "indentation: 2 spaces (./AGENTS.md:3) vs tabs (./CLAUDE.md:5)",
+      "excerpt": "- Indent with tabs."
+    },
+    {
       "check": "empty-file",
       "severity": "warning",
       "agents": [
@@ -229,7 +262,7 @@
   ],
   "summary": {
     "error": 1,
-    "warning": 3,
+    "warning": 6,
     "info": 0
   }
 }

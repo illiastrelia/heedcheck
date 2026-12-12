@@ -1,0 +1,20 @@
+# Conflicts inside one agent's start set, and divergence between agents.
+-- CLAUDE.md --
+# Project
+
+@AGENTS.md
+
+- Indent with tabs.
+- Install with `pnpm install`.
+-- AGENTS.md --
+# Project
+
+- Use 2 spaces for indentation.
+- Run `npm test` before committing.
+- Prefer single quotes.
+-- GEMINI.md --
+- Use 4 spaces for indentation.
+- Always use double quotes.
+- Tests use Jest.
+-- .github/copilot-instructions.md --
+- Indent with 4 spaces.

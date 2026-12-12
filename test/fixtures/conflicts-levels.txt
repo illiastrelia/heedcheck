@@ -1,0 +1,11 @@
+# Nearer files override farther ones, so different directory levels don't conflict; a home file
+# shows as ~/ in messages.
+launch: pkg
+-- AGENTS.md --
+- Indent with 2 spaces.
+-- pkg/AGENTS.md --
+- Indent with 4 spaces.
+-- ~/.gemini/GEMINI.md --
+- Always indent with tabs.
+-- ~/.claude/CLAUDE.md --
+- Indent with tabs.

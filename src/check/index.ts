@@ -1,9 +1,11 @@
 import path from "node:path";
 import { comparePaths, isInside } from "../core/paths.ts";
+import { ref, resolveRefs } from "../core/refs.ts";
 import type { FileKind, Finding, Severity, SkippedFile } from "../core/types.ts";
 import type { Project } from "../discover/index.ts";
 import { type Simulation, simulate } from "../simulate/index.ts";
 import type { Spec } from "../simulate/spec.ts";
+import { conflictFindings, type Topic } from "./conflicts.ts";
 
 export interface AgentReport extends Simulation {
   /** Kind of each loaded file, by absolute path. */
@@ -22,7 +24,7 @@ export interface Analysis {
 const SEVERITY_ORDER: Record<Severity, number> = { error: 0, warning: 1, info: 2 };
 
 /** Runs every spec and the cross-agent checks. Deterministic for a given project. */
-export function analyze(specs: Spec[], project: Project): Analysis {
+export function analyze(specs: Spec[], project: Project, topics: Topic[] = []): Analysis {
   const agents: AgentReport[] = sortAgents(specs).map((spec) => {
     const sim = simulate(spec, project);
     const kinds = new Map<string, FileKind>();
@@ -36,9 +38,10 @@ export function analyze(specs: Spec[], project: Project): Analysis {
   coverage(agents, project, findings);
   emptyFiles(agents, project, findings);
   duplicates(agents, project, findings);
+  findings.push(...conflictFindings(agents, project, topics));
 
   const unreachable = findUnreachable(specs, agents, project);
-  const merged = mergeFindings(findings);
+  const merged = mergeFindings(findings, project);
   const summary: Record<Severity, number> = { error: 0, warning: 0, info: 0 };
   for (const f of merged) summary[f.severity]++;
   return { project, agents, unreachable, findings: merged, summary };
@@ -94,7 +97,7 @@ function coverage(agents: AgentReport[], project: Project, findings: Finding[]):
       severity: "warning",
       agents: without.map((a) => a.id),
       file: project.root,
-      message: `no project instructions reach ${names}${top ? `; others read ${rel(project, top[0])}` : ""}`,
+      message: `no project instructions reach ${names}${top ? `; others read ${ref(top[0])}` : ""}`,
     });
   }
 }
@@ -176,13 +179,16 @@ function duplicates(agents: AgentReport[], project: Project, findings: Finding[]
         severity: "info",
         agents: [],
         file,
-        message: `same content as ${rel(project, first ?? "")}; import one from the other to keep them in sync`,
+        message: `same content as ${ref(first ?? "")}; import one from the other to keep them in sync`,
       });
     }
   }
 }
 
-function mergeFindings(findings: Finding[]): Finding[] {
+function mergeFindings(findings: Finding[], project: Project): Finding[] {
+  // Sort on messages with references resolved against the root, so order doesn't depend on
+  // where the project or home directory lives.
+  const plain = (m: string) => resolveRefs(m, (abs) => path.relative(project.root, abs));
   const byKey = new Map<string, Finding>();
   for (const f of findings) {
     const key = [f.check, f.file, f.line ?? 0, f.message].join("\0");
@@ -196,13 +202,8 @@ function mergeFindings(findings: Finding[]): Finding[] {
       comparePaths(a.file, b.file) ||
       (a.line ?? 0) - (b.line ?? 0) ||
       comparePaths(a.check, b.check) ||
-      comparePaths(a.message, b.message),
+      comparePaths(plain(a.message), plain(b.message)),
   );
-}
-
-function rel(project: Project, file: string): string {
-  const r = path.relative(project.root, file).split(path.sep).join("/");
-  return r.startsWith("..") ? r : `./${r}`;
 }
 
 export type { SkippedFile };

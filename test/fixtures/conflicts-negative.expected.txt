@@ -1,0 +1,34 @@
+heedcheck — fixture
+
+Claude Code · Anthropic                               ≈246 tokens
+  ✓ ./CLAUDE.md
+  ✓ ./AGENTS.md              imported by ./CLAUDE.md
+  ○ ./packages/py/AGENTS.md  when Claude reads a file there
+
+Cursor · Cursor (Grok Build)                          ≈246 tokens
+  ✓ ./CLAUDE.md
+  ✓ ./AGENTS.md
+  ○ ./packages/py/AGENTS.md  when working with files in that directory
+
+Grok CLI · Cursor (Grok Build)                        ≈246 tokens
+  ✓ ./AGENTS.md
+  ✓ ./CLAUDE.md
+
+Copilot CLI · GitHub                                  ≈246 tokens
+  ✓ ./AGENTS.md
+  ✓ ./CLAUDE.md
+  ○ ./packages/py/AGENTS.md  when Copilot works with a file there
+
+Gemini CLI · Google
+  ✗ ./AGENTS.md  not read by Gemini CLI
+  ✗ ./CLAUDE.md  not read by Gemini CLI
+
+Codex CLI · OpenAI                                    ≈243 tokens
+  ✓ ./AGENTS.md
+  ✗ ./CLAUDE.md              not read by Codex CLI
+  ○ ./packages/py/AGENTS.md  only if the model looks for it (not loaded automatically)
+
+Problems
+  ⚠ .  no project instructions reach Gemini CLI; others read ./AGENTS.md
+
+1 warning

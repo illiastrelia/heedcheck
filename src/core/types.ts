@@ -12,6 +12,10 @@ export interface Finding {
   file: string;
   /** 1-based line, when the finding points at one. */
   line?: number;
+  /**
+   * Message text. Paths inside it are references (see core/refs.ts): always render it with
+   * `resolveRefs`, never print it as is.
+   */
   message: string;
   /** The offending line, trimmed, for context (never more than one line). */
   excerpt?: string;

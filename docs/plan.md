@@ -88,19 +88,21 @@ schema that can express all of them.
 
 ---
 
-## M3 — Conflicts
+## M3 — Conflicts (done 2026-12-12)
 
 **Goal:** catch contradictory instructions that an agent receives, and different instructions that
 different agents receive.
 
-- [ ] Pick the first patterns (design open question 2): indentation, package manager, test command,
-      language and style
-- [ ] A small, extensible pattern-rule format (documented in CONTRIBUTING)
-- [ ] Conflict findings within one agent's load set (start set plus conditional group)
-- [ ] Cross-agent divergence warnings, reported separately
-- [ ] Fixtures with positive and negative cases for each pattern
+- [x] First patterns: indentation, JavaScript package manager, Python package manager, test
+      runner, string quotes, semicolons
+- [x] Extensible pattern format: `specs/conflicts.yaml` + `specs/conflicts.schema.json`,
+      documented in CONTRIBUTING
+- [x] Conflict findings within one agent's start set (on-demand files are scoped overrides)
+- [x] Cross-agent divergence warnings, reported separately
+- [x] Fixtures `conflicts-positive`, `conflicts-more` and `conflicts-negative` (negation, fenced
+      code, scoped files), covering every topic
 
-**Done when:** each pattern has fixtures with both positive and negative cases.
+**Done when:** each pattern has fixtures with both positive and negative cases. ✓
 
 ---
 

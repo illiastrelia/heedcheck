@@ -1,6 +1,7 @@
 import path from "node:path";
 import type { AgentReport, Analysis } from "../check/index.ts";
 import { comparePaths, type DisplayRoots, displayPath, isInside } from "../core/paths.ts";
+import { resolveRefs } from "../core/refs.ts";
 import { formatTokens } from "../core/tokens.ts";
 import type { Finding, Severity } from "../core/types.ts";
 import { NAME, VERSION } from "../meta.ts";
@@ -98,7 +99,7 @@ export function renderText(analysis: Analysis, opts: RenderOptions): string {
       glyph: GLYPH[f.severity],
       glyphStyle: COLOR[f.severity],
       path: show(f.file) + (f.line ? `:${f.line}` : ""),
-      detail: f.message + agentsSuffix(f, names, analysis.agents.length),
+      detail: resolveRefs(f.message, show) + agentsSuffix(f, names, analysis.agents.length),
     }));
     lines.push(...table(rows, c), "");
   }
@@ -139,7 +140,12 @@ function agentBlock(
   }
   for (const s of [...agent.skipped].sort((a, b) => comparePaths(a.file, b.file))) {
     if (isHome(s.file)) continue;
-    rows.push({ glyph: "✗", glyphStyle: "dim", path: show(s.file), detail: s.reason });
+    rows.push({
+      glyph: "✗",
+      glyphStyle: "dim",
+      path: show(s.file),
+      detail: resolveRefs(s.reason, show),
+    });
   }
   let projectSkills = 0;
   for (const f of agent.conditional) {
@@ -186,7 +192,7 @@ function table(rows: Row[], c: ReturnType<typeof painter>): string[] {
 
 function agentsSuffix(f: Finding, names: Map<string, string>, total: number): string {
   if (f.agents.length === 0) return "";
-  if (f.check === "no-instructions") return "";
+  if (f.check === "no-instructions" || f.check === "divergence") return "";
   if (f.agents.length === total && total > 1) return " (all agents)";
   return ` (${f.agents.map((id) => names.get(id) ?? id).join(", ")})`;
 }
@@ -234,7 +240,7 @@ export function renderJson(analysis: Analysis, opts: { base: string }): string {
       })),
       notLoaded: [...a.skipped]
         .sort((x, y) => comparePaths(x.file, y.file))
-        .map((s) => ({ path: show(s.file), reason: s.reason })),
+        .map((s) => ({ path: show(s.file), reason: resolveRefs(s.reason, show) })),
     })),
     unreachable: analysis.unreachable.map(show),
     findings: analysis.findings.map((f) => ({
@@ -243,7 +249,7 @@ export function renderJson(analysis: Analysis, opts: { base: string }): string {
       agents: f.agents,
       path: show(f.file),
       ...(f.line ? { line: f.line } : {}),
-      message: f.message,
+      message: resolveRefs(f.message, show),
       ...(f.excerpt ? { excerpt: f.excerpt } : {}),
     })),
     summary: analysis.summary,

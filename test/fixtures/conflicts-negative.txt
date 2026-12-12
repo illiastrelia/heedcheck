@@ -1,0 +1,39 @@
+# Text that looks like a conflict but isn't one.
+-- CLAUDE.md --
+@AGENTS.md
+-- AGENTS.md --
+# Project
+
+- Use pnpm, not npm.
+- Never use yarn here.
+- Don't use tabs; indent with 2 spaces.
+- Avoid double quotes in JSX attributes? No: this is a question, not a rule about quotes.
+- Run `pnpm test`.
+- Don't use Jest; tests run with Vitest.
+- Never pip install globally; use uv.
+- Avoid semicolons.
+
+```bash
+# an example from a library's README, unrelated to this project
+npm install left-pad
+```
+- Never run `npm install`; it breaks the lockfile.
+- Indent with 2 spaces, not tabs.
+- Use `vi.fn()` (not `jest.fn()`); we migrated from Jest.
+- Install uv with `pip install uv`, then `uv sync`.
+- Don't use poetry for new services.
+- Don't use `bun install` here.
+- We dropped Mocha; never add Mocha tests.
+- Prefer single quotes in code; never double quotes.
+- End a line with two spaces for a Markdown line break.
+- Use single quotes for strings and double quotes for JSX attributes.
+
+<!-- Old notes: yarn install -->
+
+- Setup:
+
+    ```bash
+    yarn install
+    ```
+-- packages/py/AGENTS.md --
+- Indent Python with 4 spaces.
