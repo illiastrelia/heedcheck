@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:heedcheck:agent-spec:v0",
+  "title": "heedcheck agent loading spec",
+  "description": "PLACEHOLDER (M0). M1 may redesign this schema freely. A spec describes how one agent product surface discovers and loads instruction files, as a list of rules that each use one named behaviour built into core.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "vendor", "status", "rules"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Stable identifier; matches the file name without .yaml."
+    },
+    "name": { "type": "string", "description": "Product surface name shown in the report." },
+    "vendor": { "type": "string", "description": "Vendor the report groups this agent under." },
+    "status": {
+      "enum": ["unverified", "verified"],
+      "description": "verified only when every rule has a source and a checked date (see the add-agent-spec skill)."
+    },
+    "docs": {
+      "type": "array",
+      "description": "Official documentation pages to research or that were used.",
+      "items": { "type": "string", "format": "uri" }
+    },
+    "research": {
+      "type": "array",
+      "description": "Open questions to answer from official docs in M1. Not claims.",
+      "items": { "type": "string" }
+    },
+    "rules": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/rule" }
+    }
+  },
+  "$defs": {
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["behaviour", "source", "checked"],
+      "properties": {
+        "behaviour": {
+          "description": "One of the closed set of named behaviours built into core. Placeholder list.",
+          "enum": [
+            "load-file",
+            "walk-parents",
+            "on-demand-subdir",
+            "glob-scoped",
+            "description-selected",
+            "import-syntax",
+            "skip-if-sibling-exists"
+          ]
+        },
+        "params": {
+          "type": "object",
+          "description": "Behaviour-specific parameters, e.g. a file name, scope or import regex."
+        },
+        "start": {
+          "type": "boolean",
+          "description": "true if the file loads at session start; false if only on demand (conditional group)."
+        },
+        "source": {
+          "type": "string",
+          "format": "uri",
+          "description": "Official documentation URL or changelog entry that states this rule."
+        },
+        "checked": {
+          "type": "string",
+          "format": "date",
+          "description": "Date (YYYY-MM-DD) the source was last checked."
+        },
+        "since": {
+          "type": "string",
+          "description": "Optional: agent version or date when this behaviour started."
+        },
+        "note": { "type": "string" }
+      }
+    }
+  }
+}

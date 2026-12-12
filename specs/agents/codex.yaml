@@ -1,0 +1,18 @@
+# Loading spec: Codex CLI
+# STUB (M0). Nothing in this file is verified. Do not rely on it.
+# M1 researches each question below from official docs and replaces it with sourced rules.
+# See .claude/skills/add-agent-spec/SKILL.md.
+id: codex
+name: Codex CLI
+vendor: OpenAI
+status: unverified
+docs: []
+research:
+  - "Which instruction file names does it read, and from which scopes (home, parents up to the git root, project, subdirectories)?"
+  - "Which files load at session start, and which only on demand (and on what trigger)?"
+  - "What is the precedence between files, and does any file shadow or replace another?"
+  - "Does it support imports or includes inside instruction files, and with what syntax?"
+  - "How are skills or rules discovered, and how is one selected?"
+  - "Do its product surfaces (CLI, IDE extension, cloud/web) load files differently enough to need separate specs?"
+  - "Is there a size limit or truncation for the combined instructions?"
+rules: []

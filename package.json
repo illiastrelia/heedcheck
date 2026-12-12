@@ -1,0 +1,45 @@
+{
+  "name": "heedcheck",
+  "version": "0.0.0",
+  "description": "Check that every coding agent actually loads your CLAUDE.md, AGENTS.md, Cursor rules and skills, and that it obeys them.",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "heedcheck": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "specs",
+    "skills"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "keywords": [
+    "agents",
+    "agents-md",
+    "claude-md",
+    "claude-code",
+    "codex",
+    "cursor",
+    "copilot",
+    "gemini-cli",
+    "lint"
+  ],
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "dev": "node src/cli.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome ci .",
+    "format": "biome check --write ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@types/node": "22.20.8",
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}
