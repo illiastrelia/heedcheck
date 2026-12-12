@@ -1,0 +1,49 @@
+README.md
+  2d671dc7f1dca60a 5-6,131-149,152-154
+
+docs/design.md
+  2d671dc7f1dca60a 174-179,259-261,277
+
+docs/plan.md
+  2d671dc7f1dca60a 149,154-166,169
+
+src/canary/index.ts
+  2d671dc7f1dca60a 1-374
+
+src/cli.ts
+  2d671dc7f1dca60a 29-36
+
+src/main.ts
+  2d671dc7f1dca60a 4,6,15,26,35-38,56-59,82,176-179,229-233,245-305
+
+test/canary.test.ts
+  2d671dc7f1dca60a 1-205
+
+test/fake-agent.mjs
+  2d671dc7f1dca60a 1-22
+
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "base_commit_sha": "37d4eefdec945ab0f0da8953ce42890fcef3e025",
+  "prompts": {
+    "2d671dc7f1dca60a": {
+      "tool": "unknown",
+      "id": "8593115f-6f0a-4155-926c-484af766a77c",
+      "model": "unknown",
+      "author": {
+        "human": "Illia Strelia <illia.strelia.dev@gmail.com>"
+      },
+      "total_additions": 741,
+      "total_deletions": 19,
+      "sparkey": {
+        "attribution_precision": "commit"
+      }
+    }
+  },
+  "sparkey": {
+    "client_version": ""
+  }
+}
+Sparkey-Session-Id: 8593115f-6f0a-4155-926c-484af766a77c
+Sparkey-Contributor-Uuid: d9a3787c-63f0-416c-8306-ba2528498286
