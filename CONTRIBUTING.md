@@ -3,6 +3,39 @@
 Thanks for helping. Agents change how they load instruction files often, so the specs in
 `specs/agents/` are where contributions matter most.
 
+## How to contribute
+
+1. **Open or pick an issue.** Use the [issue forms](https://github.com/illiastrelia/heedcheck/issues/new/choose):
+   bug report, **spec mismatch** (an agent loaded files differently from what heedcheck says),
+   new agent request, or new conflict pattern. Questions and ideas go to
+   [Discussions](https://github.com/illiastrelia/heedcheck/discussions); security problems go to
+   [private reporting](SECURITY.md), never a public issue.
+2. **Find something to work on.** Issues labelled
+   [`good first issue`](https://github.com/illiastrelia/heedcheck/labels/good%20first%20issue) are
+   small and self-contained; [`help wanted`](https://github.com/illiastrelia/heedcheck/labels/help%20wanted)
+   ones need more context. Labels also say what an issue touches: `spec` and `agent:<name>`
+   (`agent:claude-code`, `agent:codex`, `agent:gemini-cli`, `agent:cursor`, `agent:grok-cli`,
+   `agent:copilot-cli`), `spec-mismatch`, `check`, `conflict-pattern`, `fix`, `bug`, `docs`.
+3. **A good first contribution: settle an ambiguous rule.** Each `docs/research/<agent>.md` ends
+   with an "Ambiguous" list: places where the agent's docs are unclear and the spec had to pick a
+   model. Find an official doc or changelog entry that settles one, then update the research note
+   and the spec rule (`source` + `checked`) with a fixture that proves it. Checking a rule against
+   a real installed agent (see `.claude/skills/verify-agent-behavior/SKILL.md`) is useful too:
+   report what you saw with the spec mismatch form.
+4. **Send a pull request** from a branch in your fork. `main` is protected: every change lands
+   through a pull request with green CI. Fill in the checklist in the
+   [PR template](.github/pull_request_template.md), and run the checks first:
+
+   ```bash
+   npm install
+   npm run typecheck && npm run lint && npm test
+   ```
+
+   If you changed output on purpose, run `UPDATE_GOLDEN=1 npm test` and read the golden diff
+   before committing it.
+
+By taking part you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+
 ## Setup
 
 ```bash
