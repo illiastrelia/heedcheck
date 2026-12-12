@@ -1,0 +1,64 @@
+README.md
+  2d671dc7f1dca60a 155-161
+
+docs/design.md
+  2d671dc7f1dca60a 182-189
+
+docs/plan.md
+  2d671dc7f1dca60a 172-173
+
+docs/research/claude-code.md
+  2d671dc7f1dca60a 21
+
+docs/research/codex.md
+  2d671dc7f1dca60a 19
+
+docs/verification/2026-12-12.md
+  2d671dc7f1dca60a 15-27
+
+specs/agents/claude-code.yaml
+  2d671dc7f1dca60a 14-17
+
+specs/agents/codex.yaml
+  2d671dc7f1dca60a 15-16
+
+src/canary/index.ts
+  2d671dc7f1dca60a 3,29,39,56-62,66,70,75,77,87,90-96,110,112,118-131,134-169,173-178,181-182,204,206,229-237,248,254-255,257-271,276,284-285,299-306,315,319,324-331,333,335-337,339,355-356,358,361,365,367,386-391,395-396,398,404-405,407-408,410,414-415,421,425-426,432,434,436,442,449,461-465,470-492,501-505
+
+src/cli.ts
+  2d671dc7f1dca60a 16-23,38,40-43,46
+
+src/main.ts
+  2d671dc7f1dca60a 2,5-12,16,49-50,55,70-72,127-130,301-302,304-333,335-344,346,350,352-353,355-360,363-370,372-373,375-376,378-379,381,390-391,396,399-404
+
+test/canary.test.ts
+  2d671dc7f1dca60a 8,13-14,68,77,95-100,111,114-117,155-157,183-267,275
+
+test/fake-agent.mjs
+  2d671dc7f1dca60a 14-15
+
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "base_commit_sha": "b21b28a9fc90091938240ba13808cc3ca3dddcab",
+  "prompts": {
+    "2d671dc7f1dca60a": {
+      "tool": "unknown",
+      "id": "8593115f-6f0a-4155-926c-484af766a77c",
+      "model": "unknown",
+      "author": {
+        "human": "Illia Strelia <illia.strelia.dev@gmail.com>"
+      },
+      "total_additions": 455,
+      "total_deletions": 146,
+      "sparkey": {
+        "attribution_precision": "commit"
+      }
+    }
+  },
+  "sparkey": {
+    "client_version": ""
+  }
+}
+Sparkey-Session-Id: 8593115f-6f0a-4155-926c-484af766a77c
+Sparkey-Contributor-Uuid: d9a3787c-63f0-416c-8306-ba2528498286
