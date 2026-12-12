@@ -1,0 +1,31 @@
+docs/demo.svg
+  2d671dc7f1dca60a 1-2
+
+scripts/demo.ts
+  2d671dc7f1dca60a 40-41
+
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "base_commit_sha": "fab5d898d7e03547412551a2fcc4b7cbc54238d7",
+  "prompts": {
+    "2d671dc7f1dca60a": {
+      "tool": "unknown",
+      "id": "8593115f-6f0a-4155-926c-484af766a77c",
+      "model": "unknown",
+      "author": {
+        "human": "Illia Strelia <illia.strelia.dev@gmail.com>"
+      },
+      "total_additions": 4,
+      "total_deletions": 2,
+      "sparkey": {
+        "attribution_precision": "commit"
+      }
+    }
+  },
+  "sparkey": {
+    "client_version": ""
+  }
+}
+Sparkey-Session-Id: 8593115f-6f0a-4155-926c-484af766a77c
+Sparkey-Contributor-Uuid: d9a3787c-63f0-416c-8306-ba2528498286
