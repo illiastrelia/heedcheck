@@ -1,8 +1,9 @@
 name: Publish
 
 # Publishes to npm when a version tag is pushed, after the maintainer approves the
-# `npm-release` environment. Authentication is npm Trusted Publishing (OIDC): no npm token is
-# stored, and npm attaches a provenance attestation for the run.
+# `npm-release` environment, then creates the GitHub release with that version's CHANGELOG
+# section and the published tarball. Authentication is npm Trusted Publishing (OIDC): no npm
+# token is stored, and npm attaches a provenance attestation for the run.
 #
 # The build job runs the checks and packs the tarball without any publishing credentials; only
 # the publish job, which runs no project code, gets the OIDC token.
@@ -32,6 +33,21 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+      - name: Release notes from CHANGELOG.md
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="${TAG#v}"
+          awk -v v="$version" '
+            index($0, "## [" v "]") == 1 { on = 1; next }
+            on && /^(## \[|\[[^]]+\]: )/ { exit }
+            on { print }
+          ' CHANGELOG.md | sed -e '/./,$!d' | sed -e ':a' -e '/^\n*$/{$d;N;ba' -e '}' > release-notes.md
+          if ! grep -q '[^[:space:]]' release-notes.md; then
+            echo "::error::CHANGELOG.md has no section for $version"
+            exit 1
+          fi
+          printf '\nnpm: https://www.npmjs.com/package/heedcheck/v/%s\n' "$version" >> release-notes.md
       - run: npm ci
       - run: npm run typecheck && npm run lint && npm test
       # npm pack runs prepack, which builds dist/.
@@ -39,7 +55,9 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: package
-          path: heedcheck-*.tgz
+          path: |
+            heedcheck-*.tgz
+            release-notes.md
           if-no-files-found: error
 
   publish:
@@ -65,6 +83,45 @@ jobs:
         env:
           TAG: ${{ github.ref_name }}
         run: |
+          # A re-run after npm accepted the version (but the job still failed) must not fail
+          # again on "cannot publish over", or the GitHub release job would never run.
+          if npm view "heedcheck@${TAG#v}" version > /dev/null 2>&1; then
+            echo "heedcheck@${TAG#v} is already on npm; nothing to publish."
+            exit 0
+          fi
           dist_tag=latest
           case "$TAG" in *-*) dist_tag=next ;; esac
           npm publish heedcheck-*.tgz --ignore-scripts --access public --tag "$dist_tag"
+
+  github-release:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
+      # Runs only after npm accepted the version, so a release never points at an unpublished
+      # package. If a release for the tag already exists, it is left as it is.
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          # A draft left by a cancelled run does not count: gh would otherwise report it as
+          # existing and the job would go green with the release still unpublished.
+          draft=$(gh release view "$TAG" --repo "$REPO" --json isDraft -q .isDraft 2>/dev/null || true)
+          if [ "$draft" = false ]; then
+            echo "Release $TAG already exists; leaving it unchanged."
+            exit 0
+          fi
+          if [ "$draft" = true ]; then
+            echo "::error::A draft release for $TAG exists; publish or delete it, then re-run."
+            exit 1
+          fi
+          prerelease=()
+          case "$TAG" in *-*) prerelease=(--prerelease) ;; esac
+          gh release create "$TAG" heedcheck-*.tgz --repo "$REPO" --verify-tag \
+            --title "heedcheck ${TAG#v}" --notes-file release-notes.md "${prerelease[@]}"
