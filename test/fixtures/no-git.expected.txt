@@ -20,6 +20,6 @@ Codex CLI · OpenAI                                    ≈4 tokens
   ✓ ./sub/AGENTS.md
 
 Problems
-  ⚠ ./sub  no project instructions reach Gemini CLI; others read ./AGENTS.md
+  ⚠ ./sub  no project instructions reach Gemini CLI; others read ./sub/AGENTS.md
 
 1 warning

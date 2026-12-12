@@ -130,12 +130,16 @@ diff, writes only after confirmation, and re-runs the pipeline to print before â
 
 ### 3.5 Conflicts
 
-- A **conflict** is reported only within one agent's **start set**, under that agent. Decided in
-  M3: on-demand files (nested AGENTS.md, path-scoped rules) are meant to override the general
-  ones for their scope, so comparing them with the start set would mostly produce false alarms.
+- A **conflict** is reported only within one agent's **start set**, between files at the **same
+  directory level** (a file and its imports, and config folders such as `.claude/rules` or
+  `.github`, count as the level of the folder that contains them). Decided in M3: nearer files
+  override farther ones (root vs package, home vs project), and on-demand files override for their
+  scope, so comparing across levels would mostly produce false alarms. Across levels, the
+  nearest level is the agent's effective value, which is what divergence compares.
 - Patterns are a small, extensible list in `specs/conflicts.yaml`: indentation, JavaScript and
-  Python package managers, test runner, quotes, semicolons. Lines inside fenced code blocks and
-  matches after a negation ("Use pnpm, not npm") don't count.
+  Python package managers, test runner, quotes, semicolons. Lines inside fenced code blocks or
+  HTML comments, lines that name two values of one topic, and matches after a negation ("Use
+  pnpm, not npm", "never run `npm install`") don't count.
 - When different agents receive different instructions, that is a separate **cross-agent
   divergence** warning.
 

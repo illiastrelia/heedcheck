@@ -223,7 +223,7 @@
         "claude-code",
         "codex"
       ],
-      "path": "./CLAUDE.md",
+      "path": "./AGENTS.md",
       "message": "agents are told different indentation: Codex CLI: 2 spaces (./AGENTS.md); Claude Code: tabs (./CLAUDE.md)"
     },
     {

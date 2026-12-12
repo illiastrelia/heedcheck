@@ -17,7 +17,8 @@ export function proseLines(body: string, firstLine = 1): Line[] {
   let fence: string | null = null;
   for (let i = 0; i < lines.length; i++) {
     const raw = lines[i] ?? "";
-    const m = /^ {0,3}(`{3,}|~{3,})/.exec(raw);
+    // Fences may be indented under list items, so any leading whitespace is allowed.
+    const m = /^\s*(`{3,}|~{3,})/.exec(raw);
     if (fence !== null) {
       if (m?.[1] && m[1][0] === fence[0] && m[1].length >= fence.length && raw.trim() === m[1]) {
         fence = null;

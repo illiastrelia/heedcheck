@@ -5,7 +5,10 @@
 - Tests run with Vitest.
 - Omit semicolons.
 - Install dependencies with `poetry install`.
+- Start the dev server with `bun run dev`.
+- Old suites still use Mocha.
 -- AGENTS.md --
 - Write Jest tests for new modules.
 - Always use semicolons.
 - Set up with `pip install -r requirements.txt`.
+- Lint with `npm run lint`.

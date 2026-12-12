@@ -1,6 +1,7 @@
 import path from "node:path";
 import picomatch from "picomatch";
 import { isInside, toPosix } from "../core/paths.ts";
+import { ref } from "../core/refs.ts";
 import { estimateTokens } from "../core/tokens.ts";
 import type {
   AgentResult,
@@ -55,7 +56,7 @@ export function simulate(spec: Spec, project: Project): Simulation {
     if (rule.behaviour === "import-syntax" || rule.behaviour === "size-limit") continue;
     const blocker = st.start.find((f) => rule.unless?.includes(f.rule));
     if (blocker) {
-      const shown = display(st, blocker.file);
+      const shown = ref(blocker.file);
       for (const file of candidates(rule, st)) skip(st, file, `not loaded: ${shown} is present`);
       continue;
     }
@@ -569,12 +570,6 @@ export function globList(value: unknown): string[] {
     .filter((v): v is string => typeof v === "string")
     .map((s) => s.trim())
     .filter(Boolean);
-}
-
-/** Root-relative path for messages, matching how the report shows paths. */
-function display(st: State, file: string): string {
-  const rel = toPosix(path.relative(st.project.root, file));
-  return rel.startsWith("..") ? rel : `./${rel}`;
 }
 
 function isBlank(text: string | null): boolean {

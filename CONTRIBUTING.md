@@ -42,7 +42,9 @@ README check list. See `.claude/skills/add-check/SKILL.md`.
 
 Conflict topics live in `specs/conflicts.yaml` (validated by `specs/conflicts.schema.json`).
 Each topic has values, and each value has case-insensitive regular expressions matched against
-single prose lines; fenced code blocks and negated matches ("not npm") are ignored. Add a
+single prose lines. Put the value word in a named group `(?<v>...)` so a negation right before
+it ("not tabs", "never run `npm install`") cancels the match. Fenced code, HTML comments and
+lines that name two values of one topic are ignored. Add a
 positive case to `test/fixtures/conflicts-positive.txt` and a look-alike that must not match to
 `test/fixtures/conflicts-negative.txt`. Prefer missing a conflict over a false alarm.
 
