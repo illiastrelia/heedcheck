@@ -1,0 +1,28 @@
+CONTRIBUTING.md
+  1017e4135f5c6f14 26-29
+
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "base_commit_sha": "a5cb27d4cecad16b003a0ad5c1ec2992ea8846de",
+  "prompts": {
+    "1017e4135f5c6f14": {
+      "tool": "unknown",
+      "id": "11289d76-d889-4a45-b20f-fbf28c16243e",
+      "model": "unknown",
+      "author": {
+        "human": "Illia Strelia <illia.strelia.dev@gmail.com>"
+      },
+      "total_additions": 4,
+      "total_deletions": 2,
+      "sparkey": {
+        "attribution_precision": "commit"
+      }
+    }
+  },
+  "sparkey": {
+    "client_version": ""
+  }
+}
+Sparkey-Session-Id: 11289d76-d889-4a45-b20f-fbf28c16243e
+Sparkey-Contributor-Uuid: d9a3787c-63f0-416c-8306-ba2528498286
