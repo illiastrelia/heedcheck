@@ -19,7 +19,7 @@ body:
         - Cursor
         - Grok CLI
         - Copilot CLI
-        - Other (say which below)
+        - Other (name it in Agent version)
     validations:
       required: true
   - type: input
@@ -33,7 +33,7 @@ body:
     id: heedcheck-version
     attributes:
       label: heedcheck version
-      placeholder: v0.1.0
+      placeholder: 0.0.0
     validations:
       required: true
   - type: textarea

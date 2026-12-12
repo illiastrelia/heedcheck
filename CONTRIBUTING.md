@@ -17,20 +17,14 @@ Thanks for helping. Agents change how they load instruction files often, so the 
    (`agent:claude-code`, `agent:codex`, `agent:gemini-cli`, `agent:cursor`, `agent:grok-cli`,
    `agent:copilot-cli`), `spec-mismatch`, `check`, `conflict-pattern`, `fix`, `bug`, `docs`.
 3. **A good first contribution: settle an ambiguous rule.** Each `docs/research/<agent>.md` ends
-   with an "Ambiguous" list: places where the agent's docs are unclear and the spec had to pick a
+   with an "Ambiguous" list (Grok CLI's notes are in `cursor.md`): places where the agent's docs are unclear and the spec had to pick a
    model. Find an official doc or changelog entry that settles one, then update the research note
    and the spec rule (`source` + `checked`) with a fixture that proves it. Checking a rule against
    a real installed agent (see `.claude/skills/verify-agent-behavior/SKILL.md`) is useful too:
    report what you saw with the spec mismatch form.
 4. **Send a pull request** from a branch in your fork. `main` is protected: every change lands
    through a pull request with green CI. Fill in the checklist in the
-   [PR template](.github/pull_request_template.md), and run the checks first:
-
-   ```bash
-   npm install
-   npm run typecheck && npm run lint && npm test
-   ```
-
+   [PR template](.github/pull_request_template.md), and run the checks in [Setup](#setup) first.
    If you changed output on purpose, run `UPDATE_GOLDEN=1 npm test` and read the golden diff
    before committing it.
 

@@ -14,8 +14,8 @@ body:
     id: version
     attributes:
       label: heedcheck version
-      description: Output of `heedcheck --version` (or the commit if you run from a clone).
-      placeholder: v0.1.0
+      description: Output of `heedcheck --version`; from a clone, `node dist/cli.js --version` and the commit.
+      placeholder: 0.0.0
     validations:
       required: true
   - type: input

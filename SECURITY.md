@@ -13,12 +13,13 @@ you unless you'd rather stay anonymous.
 
 ## Supported versions
 
-heedcheck is pre-1.0. Only the latest release (and `main`) gets security fixes.
+heedcheck is pre-1.0 and has no releases yet; security fixes land on `main`. Once releases
+start, only the latest one gets fixes.
 
 ## What counts
 
 heedcheck reads instruction files and, with `fix`, writes them. Things we especially want to hear
-about:
+about (some of these commands are still on the [roadmap](docs/plan.md)):
 
 - heedcheck sending file contents over the network outside `heedcheck test` and `--deep`;
 - `fix` writing files outside the project, or writing without showing a diff and asking first;

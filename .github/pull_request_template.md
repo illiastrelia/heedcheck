@@ -14,5 +14,7 @@
 - [ ] The default and `--ci` modes stay deterministic and offline (no network, clocks or randomness; stable sort order).
 - [ ] No file contents are sent to a network service outside `heedcheck test` and `--deep`.
 - [ ] `fix` still shows a unified diff and asks for confirmation (or `--yes`) before writing.
-- [ ] Output paths stay POSIX-style; home paths are shown as `~/…`.
+- [ ] Output paths stay POSIX-style; home paths are shown as `~/…`. JSON and SARIF contain no absolute home paths and no file contents beyond the one-line excerpt.
+- [ ] Code below `src/cli.ts` takes `home` and `cwd` as parameters (no `os.homedir()` or `process.cwd()`); tests don't touch the real home directory or the network.
+- [ ] **New runtime dependency:** I checked its current docs and version, and the PR says why it is needed.
 - [ ] Not applicable items are ticked or struck through, with a word on why.
