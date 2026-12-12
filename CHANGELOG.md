@@ -5,6 +5,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-13
+
 ### Changed
 
 - No runtime dependencies: `yaml`, `picomatch` and `ignore` are bundled into `dist/cli.js`, so
@@ -29,5 +31,6 @@ First release.
 - `heedcheck test`: optional canary compliance tests against installed agents, in a temporary
   copy, with deterministic checks.
 
-[Unreleased]: https://github.com/illiastrelia/heedcheck/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/illiastrelia/heedcheck/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/illiastrelia/heedcheck/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/illiastrelia/heedcheck/releases/tag/v0.1.0
