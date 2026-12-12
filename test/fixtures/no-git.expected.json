@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "tool": {
+    "name": "heedcheck",
+    "version": "0.0.0"
+  },
+  "launch": "./sub",
+  "root": "./sub",
+  "home": true,
+  "agents": [
+    {
+      "id": "claude-code",
+      "name": "Claude Code",
+      "vendor": "Anthropic",
+      "tokens": 10,
+      "start": [
+        {
+          "path": "./AGENTS.md",
+          "kind": "instructions",
+          "rule": "agents-md",
+          "tokens": 6
+        },
+        {
+          "path": "./sub/AGENTS.md",
+          "kind": "instructions",
+          "rule": "agents-md",
+          "tokens": 4
+        }
+      ],
+      "conditional": [],
+      "notLoaded": []
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "vendor": "Cursor (Grok Build)",
+      "tokens": 4,
+      "start": [
+        {
+          "path": "./sub/AGENTS.md",
+          "kind": "instructions",
+          "rule": "agents-md",
+          "tokens": 4
+        }
+      ],
+      "conditional": [],
+      "notLoaded": []
+    },
+    {
+      "id": "grok-cli",
+      "name": "Grok CLI",
+      "vendor": "Cursor (Grok Build)",
+      "tokens": 4,
+      "start": [
+        {
+          "path": "./sub/AGENTS.md",
+          "kind": "instructions",
+          "rule": "project",
+          "tokens": 4
+        }
+      ],
+      "conditional": [],
+      "notLoaded": []
+    },
+    {
+      "id": "copilot-cli",
+      "name": "Copilot CLI",
+      "vendor": "GitHub",
+      "tokens": 4,
+      "start": [
+        {
+          "path": "./sub/AGENTS.md",
+          "kind": "instructions",
+          "rule": "standard",
+          "tokens": 4
+        }
+      ],
+      "conditional": [],
+      "notLoaded": []
+    },
+    {
+      "id": "gemini-cli",
+      "name": "Gemini CLI",
+      "vendor": "Google",
+      "tokens": 0,
+      "start": [],
+      "conditional": [],
+      "notLoaded": [
+        {
+          "path": "./sub/AGENTS.md",
+          "reason": "not read by Gemini CLI"
+        }
+      ]
+    },
+    {
+      "id": "codex",
+      "name": "Codex CLI",
+      "vendor": "OpenAI",
+      "tokens": 4,
+      "start": [
+        {
+          "path": "./sub/AGENTS.md",
+          "kind": "instructions",
+          "rule": "project",
+          "tokens": 4
+        }
+      ],
+      "conditional": [],
+      "notLoaded": []
+    }
+  ],
+  "unreachable": [],
+  "findings": [
+    {
+      "check": "no-instructions",
+      "severity": "warning",
+      "agents": [
+        "gemini-cli"
+      ],
+      "path": "./sub",
+      "message": "no project instructions reach Gemini CLI; others read ./AGENTS.md"
+    }
+  ],
+  "summary": {
+    "error": 0,
+    "warning": 1,
+    "info": 0
+  }
+}

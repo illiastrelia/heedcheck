@@ -1,0 +1,7 @@
+# Only AGENTS.md: Claude Code reads it because no CLAUDE.md exists; Gemini CLI reads nothing.
+-- AGENTS.md --
+# Project
+
+- Run tests with `npm test`.
+-- packages/web/AGENTS.md --
+- Use React.

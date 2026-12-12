@@ -91,7 +91,16 @@ rules:
     behaviour: import-syntax
     syntax: at-path
     maxDepth: 4
-    in: [user-claude-md, user-rules, claude-md, agents-md, project-rules, subdir-claude-md, subdir-agents-md]
+    in:
+      [
+        user-claude-md,
+        user-rules,
+        claude-md,
+        agents-md,
+        project-rules,
+        subdir-claude-md,
+        subdir-agents-md,
+      ]
     allowAbsolute: true
     allowHome: true
     withinProject: false

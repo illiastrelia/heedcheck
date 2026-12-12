@@ -1,0 +1,9 @@
+# Same layout with --no-home: nothing from the home directory is used, even as a parent.
+inside-home: true
+home: false
+-- AGENTS.md --
+- Project.
+-- ~/.claude/CLAUDE.md --
+- User defaults.
+-- ~/CLAUDE.md --
+- A stray CLAUDE.md in the home directory.

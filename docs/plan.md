@@ -60,31 +60,31 @@ schema that can express all of them.
 
 ---
 
-## M2 — Static core
+## M2 — Static core (done 2026-12-12)
 
 **Goal:** `heedcheck [path]` prints a correct, screenshot-sized report per agent.
 
-- [ ] Choose runtime libraries after checking current docs: YAML, frontmatter, Markdown
-      (mdast/remark family), glob, terminal colors, approximate tokenizer; measure startup cost
-- [ ] `discover`: walk `cwd`, parents up to the git root, and `home`; both injected
-- [ ] `parse`: Markdown structure, frontmatter, imports; resolve import targets
-- [ ] `simulate`: implement the named behaviours; per agent produce the start set, conditional
-      group (with triggers) and unreachable files (with reasons)
-- [ ] `--from <dir>` to simulate launching in a monorepo package
-- [ ] `--home` / `--no-home`; user-level files shown in a separate block with `~/`
-- [ ] `--specs <dir>` override for local spec testing
-- [ ] Checks: load set per agent, shadowed and ignored files, broken imports, dead globs, empty and
-      duplicate files, cross-agent coverage gaps, approximate tokens (≈)
-- [ ] `report`: colored terminal tree and `--json`; POSIX paths on every OS; stable ordering
-- [ ] Golden tests for every fixture, terminal and JSON, including `test/fixtures/basic`
-- [ ] A medium-sized benchmark fixture and a timing check
-- [ ] README check list updated per shipped check
+- [x] Runtime libraries: `yaml`, `picomatch`, `ignore` (zero transitive dependencies)
+- [x] `discover`: walk cwd, parents up to the git root (or filesystem), and home; all injected;
+      .gitignore-aware; `--no-home` hides home files from parent walks too
+- [x] `parse`: frontmatter, code-aware Markdown scanning, `@path` imports
+- [x] `simulate`: the six behaviours; per agent the start set, conditional group (with triggers)
+      and not-loaded files (with reasons)
+- [x] `--from <dir>`, `--home` / `--no-home`, `--specs <dir>`, `--verbose`, `--no-color`
+- [x] Checks: broken / too-deep / unsupported imports, dead globs, missing `applyTo`, empty and
+      duplicate files, empty overrides, truncation, file size, deprecated files, skills without
+      descriptions, agents without project instructions, unreachable files, ≈ tokens
+- [x] `report`: colored terminal tree and `--json`; POSIX paths; stable ordering
+- [x] 17 golden fixtures (`test/fixtures/*.txt`), terminal and JSON, each run twice for
+      determinism; one per tricky spec rule
+- [x] Performance test: 10,000-file repo in ~125 ms
+- [x] README check list
 
 **Done when:**
 
-- golden tests pass on all fixtures, on Linux, macOS and Windows;
-- a medium repo runs in under 1 s;
-- the output fits a single screenshot for a typical repo.
+- golden tests pass on all fixtures, on Linux, macOS and Windows; (CI)
+- a medium repo runs in under 1 s; ✓
+- the output fits a single screenshot for a typical repo. ✓
 
 ---
 

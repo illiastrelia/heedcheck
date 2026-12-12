@@ -24,13 +24,13 @@ core (for example `walk-parents`, `glob-scoped`, `skip-if-sibling-exists`).
    `verify-agent-behavior` skill is a good reason to open an issue).
 2. **Cite it.** Every rule needs `source` (URL) and `checked` (the date you read it, `YYYY-MM-DD`).
    Add `since:` if the docs say when the behaviour changed.
-3. **Prove it.** Add a fixture repo under `test/fixtures/<scenario>/` that exercises the rule, with a
+3. **Prove it.** Add a fixture `test/fixtures/<scenario>.txt` (format in `test/harness.ts`) that exercises the rule, with a
    golden expected output.
 4. **Status.** A spec is `status: verified` only when every rule has a source and a checked date.
 5. **New behaviour?** If no existing behaviour can express the rule, the change needs a small core
    addition in `src/simulate/` plus the spec. Say so in the PR description.
 
-Agents working on this repo can follow `.claude/skills/add-agent-spec/SKILL.md`, which is the same
+Research notes per agent are in `docs/research/`. Agents working on this repo can follow `.claude/skills/add-agent-spec/SKILL.md`, which is the same
 process step by step.
 
 ## Adding a check

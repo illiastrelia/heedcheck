@@ -1,0 +1,227 @@
+{
+  "schema": 1,
+  "tool": {
+    "name": "heedcheck",
+    "version": "0.0.0"
+  },
+  "launch": "./services/pay",
+  "root": ".",
+  "home": true,
+  "agents": [
+    {
+      "id": "claude-code",
+      "name": "Claude Code",
+      "vendor": "Anthropic",
+      "tokens": 15,
+      "start": [
+        {
+          "path": "./AGENTS.md",
+          "kind": "instructions",
+          "rule": "agents-md",
+          "tokens": 5
+        },
+        {
+          "path": "./services/AGENTS.md",
+          "kind": "instructions",
+          "rule": "agents-md",
+          "tokens": 5
+        },
+        {
+          "path": "./services/pay/AGENTS.md",
+          "kind": "instructions",
+          "rule": "agents-md",
+          "tokens": 5
+        }
+      ],
+      "conditional": [],
+      "notLoaded": [
+        {
+          "path": "./AGENTS.override.md",
+          "reason": "not read by Claude Code"
+        }
+      ]
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "vendor": "Cursor (Grok Build)",
+      "tokens": 5,
+      "start": [
+        {
+          "path": "./services/pay/AGENTS.md",
+          "kind": "instructions",
+          "rule": "agents-md",
+          "tokens": 5
+        }
+      ],
+      "conditional": [],
+      "notLoaded": [
+        {
+          "path": "./AGENTS.md",
+          "reason": "not read by Cursor"
+        },
+        {
+          "path": "./AGENTS.override.md",
+          "reason": "not read by Cursor"
+        },
+        {
+          "path": "./services/AGENTS.md",
+          "reason": "not read by Cursor"
+        }
+      ]
+    },
+    {
+      "id": "grok-cli",
+      "name": "Grok CLI",
+      "vendor": "Cursor (Grok Build)",
+      "tokens": 15,
+      "start": [
+        {
+          "path": "./AGENTS.md",
+          "kind": "instructions",
+          "rule": "project",
+          "tokens": 5
+        },
+        {
+          "path": "./services/AGENTS.md",
+          "kind": "instructions",
+          "rule": "project",
+          "tokens": 5
+        },
+        {
+          "path": "./services/pay/AGENTS.md",
+          "kind": "instructions",
+          "rule": "project",
+          "tokens": 5
+        }
+      ],
+      "conditional": [],
+      "notLoaded": [
+        {
+          "path": "./AGENTS.override.md",
+          "reason": "not read by Grok CLI"
+        }
+      ]
+    },
+    {
+      "id": "copilot-cli",
+      "name": "Copilot CLI",
+      "vendor": "GitHub",
+      "tokens": 15,
+      "start": [
+        {
+          "path": "./AGENTS.md",
+          "kind": "instructions",
+          "rule": "standard",
+          "tokens": 5
+        },
+        {
+          "path": "./services/AGENTS.md",
+          "kind": "instructions",
+          "rule": "standard",
+          "tokens": 5
+        },
+        {
+          "path": "./services/pay/AGENTS.md",
+          "kind": "instructions",
+          "rule": "standard",
+          "tokens": 5
+        }
+      ],
+      "conditional": [],
+      "notLoaded": [
+        {
+          "path": "./AGENTS.override.md",
+          "reason": "not read by Copilot CLI"
+        }
+      ]
+    },
+    {
+      "id": "gemini-cli",
+      "name": "Gemini CLI",
+      "vendor": "Google",
+      "tokens": 0,
+      "start": [],
+      "conditional": [],
+      "notLoaded": [
+        {
+          "path": "./AGENTS.md",
+          "reason": "not read by Gemini CLI"
+        },
+        {
+          "path": "./AGENTS.override.md",
+          "reason": "not read by Gemini CLI"
+        },
+        {
+          "path": "./services/AGENTS.md",
+          "reason": "not read by Gemini CLI"
+        },
+        {
+          "path": "./services/pay/AGENTS.md",
+          "reason": "not read by Gemini CLI"
+        }
+      ]
+    },
+    {
+      "id": "codex",
+      "name": "Codex CLI",
+      "vendor": "OpenAI",
+      "tokens": 11,
+      "start": [
+        {
+          "path": "./AGENTS.override.md",
+          "kind": "instructions",
+          "rule": "project",
+          "tokens": 6
+        },
+        {
+          "path": "./services/AGENTS.md",
+          "kind": "instructions",
+          "rule": "project",
+          "tokens": 5
+        }
+      ],
+      "conditional": [],
+      "notLoaded": [
+        {
+          "path": "./AGENTS.md",
+          "reason": "shadowed by AGENTS.override.md"
+        },
+        {
+          "path": "./services/pay/AGENTS.md",
+          "reason": "shadowed by AGENTS.override.md"
+        },
+        {
+          "path": "./services/pay/AGENTS.override.md",
+          "reason": "empty file, contributes nothing"
+        }
+      ]
+    }
+  ],
+  "unreachable": [],
+  "findings": [
+    {
+      "check": "no-instructions",
+      "severity": "warning",
+      "agents": [
+        "gemini-cli"
+      ],
+      "path": ".",
+      "message": "no project instructions reach Gemini CLI; others read ./services/AGENTS.md"
+    },
+    {
+      "check": "empty-shadowing",
+      "severity": "warning",
+      "agents": [
+        "codex"
+      ],
+      "path": "./services/pay/AGENTS.override.md",
+      "message": "empty AGENTS.override.md hides AGENTS.md"
+    }
+  ],
+  "summary": {
+    "error": 0,
+    "warning": 2,
+    "info": 0
+  }
+}

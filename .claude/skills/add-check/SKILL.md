@@ -10,11 +10,11 @@ this order; don't write the implementation first.
 
 ## Steps
 
-1. **Write the fixtures first.** Under `test/fixtures/<check-name>/`, a minimal repo that triggers
+1. **Write the fixtures first.** In `test/fixtures/<check-name>.txt` (format in `test/harness.ts`), a minimal repo that triggers
    the check. Add a negative fixture (or a case in the same one) that looks similar but must not
-   trigger it. Mark the fixture's instruction files as test data in their text.
-2. **Write the golden expected output** for the terminal report and for `--json`, by hand, before
-   the code exists. Use POSIX paths and `~/` for home. Decide the severity (error, warning, info)
+   trigger it. 
+2. **Write the golden expected output** (`<name>.expected.txt` and `.expected.json`), by hand,
+   before the code exists, or generate it with `UPDATE_GOLDEN=1 npm test` and read every line. Use POSIX paths and `~/` for home. Decide the severity (error, warning, info)
    and the message wording now; keep messages short enough for one screenshot line.
 3. **Implement it in `src/check/`.** A check receives the simulated load sets and parsed files; it
    must not read the filesystem, the clock, the network or `process.env` itself. Sort findings

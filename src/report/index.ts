@@ -1,3 +1,252 @@
-// TODO(M2): Render findings as a colored terminal tree or --json (SARIF in M5).
-// See docs/plan.md and docs/design.md. Nothing is implemented yet.
-export {};
+import path from "node:path";
+import type { AgentReport, Analysis } from "../check/index.ts";
+import { comparePaths, type DisplayRoots, displayPath, isInside } from "../core/paths.ts";
+import { formatTokens } from "../core/tokens.ts";
+import type { Finding, Severity } from "../core/types.ts";
+import { NAME, VERSION } from "../meta.ts";
+
+export interface RenderOptions {
+  /** Directory paths are shown relative to (the `[path]` argument). */
+  base: string;
+  color: boolean;
+  /** List every skill instead of a count. */
+  verbose?: boolean;
+}
+
+type Style = "bold" | "dim" | "red" | "green" | "yellow" | "blue" | "cyan";
+const CODES: Record<Style, [number, number]> = {
+  bold: [1, 22],
+  dim: [2, 22],
+  red: [31, 39],
+  green: [32, 39],
+  yellow: [33, 39],
+  blue: [34, 39],
+  cyan: [36, 39],
+};
+
+function painter(enabled: boolean) {
+  return (style: Style, text: string) => {
+    if (!enabled) return text;
+    const [open, close] = CODES[style];
+    return `\u001b[${open}m${text}\u001b[${close}m`;
+  };
+}
+
+const GLYPH: Record<Severity, string> = { error: "✖", warning: "⚠", info: "ℹ" };
+const COLOR: Record<Severity, Style> = { error: "red", warning: "yellow", info: "blue" };
+
+interface UserEntry {
+  agents: Set<string>;
+  skills: Set<string>;
+}
+
+interface Row {
+  glyph: string;
+  glyphStyle: Style;
+  path: string;
+  detail: string;
+}
+
+/** The default terminal report. */
+export function renderText(analysis: Analysis, opts: RenderOptions): string {
+  const c = painter(opts.color);
+  const roots: DisplayRoots = { cwd: opts.base, home: analysis.project.home };
+  const show = (abs: string) => displayPath(abs, roots);
+  const lines: string[] = [];
+
+  const launch = show(analysis.project.cwd);
+  const title = `${NAME} — ${path.basename(opts.base) || opts.base}`;
+  lines.push(c("bold", title) + (launch === "." ? "" : c("dim", `  (launched in ${launch})`)), "");
+
+  const userLevel = new Map<string, UserEntry>();
+  for (const agent of analysis.agents) {
+    lines.push(...agentBlock(agent, analysis, show, c, opts, userLevel));
+  }
+
+  if (userLevel.size > 0) {
+    lines.push(c("bold", "User-level files"));
+    const rows: Row[] = [...userLevel.entries()]
+      .sort((a, b) => comparePaths(a[0], b[0]))
+      .map(([p, e]) => ({
+        glyph: e.skills.size > 0 ? "○" : "✓",
+        glyphStyle: e.skills.size > 0 ? "dim" : "green",
+        path: p,
+        detail:
+          (e.skills.size > 0 ? `${e.skills.size} skill${e.skills.size === 1 ? "" : "s"} · ` : "") +
+          [...e.agents].join(", "),
+      }));
+    lines.push(...table(rows, c), "");
+  }
+
+  if (analysis.unreachable.length > 0) {
+    lines.push(c("bold", "Not loaded by any agent"));
+    const detail =
+      launch === "." ? "no agent reads this file" : `no agent reads it when launched in ${launch}`;
+    lines.push(
+      ...table(
+        analysis.unreachable.map((f) => ({ glyph: "✗", glyphStyle: "dim", path: show(f), detail })),
+        c,
+      ),
+      "",
+    );
+  }
+
+  if (analysis.findings.length > 0) {
+    lines.push(c("bold", "Problems"));
+    const names = new Map(analysis.agents.map((a) => [a.id, a.name]));
+    const rows: Row[] = analysis.findings.map((f) => ({
+      glyph: GLYPH[f.severity],
+      glyphStyle: COLOR[f.severity],
+      path: show(f.file) + (f.line ? `:${f.line}` : ""),
+      detail: f.message + agentsSuffix(f, names, analysis.agents.length),
+    }));
+    lines.push(...table(rows, c), "");
+  }
+
+  lines.push(summaryLine(analysis, c));
+  return `${lines.join("\n")}\n`;
+}
+
+function agentBlock(
+  agent: AgentReport,
+  analysis: Analysis,
+  show: (abs: string) => string,
+  c: ReturnType<typeof painter>,
+  opts: RenderOptions,
+  userLevel: Map<string, UserEntry>,
+): string[] {
+  const home = analysis.project.home;
+  const isHome = (f: string) =>
+    home !== null && isInside(f, home) && !isInside(f, analysis.project.root);
+  const rows: Row[] = [];
+  const noteUser = (file: string, skillGroup?: string) => {
+    const key = show(skillGroup ?? file);
+    const entry = userLevel.get(key) ?? { agents: new Set<string>(), skills: new Set<string>() };
+    entry.agents.add(agent.name);
+    if (skillGroup) entry.skills.add(file);
+    userLevel.set(key, entry);
+  };
+
+  for (const f of agent.start) {
+    if (isHome(f.file)) {
+      noteUser(f.file);
+      continue;
+    }
+    const detail = [f.importedFrom ? `imported by ${show(f.importedFrom)}` : "", f.note ?? ""]
+      .filter(Boolean)
+      .join("; ");
+    rows.push({ glyph: "✓", glyphStyle: "green", path: show(f.file), detail });
+  }
+  for (const s of [...agent.skipped].sort((a, b) => comparePaths(a.file, b.file))) {
+    if (isHome(s.file)) continue;
+    rows.push({ glyph: "✗", glyphStyle: "dim", path: show(s.file), detail: s.reason });
+  }
+  let projectSkills = 0;
+  for (const f of agent.conditional) {
+    const skill = agent.kinds.get(f.file) === "skill";
+    if (isHome(f.file)) {
+      if (!skill || opts.verbose) noteUser(f.file);
+      else noteUser(f.file, f.group ?? path.dirname(path.dirname(f.file)));
+      continue;
+    }
+    if (skill && !opts.verbose) {
+      projectSkills++;
+      continue;
+    }
+    rows.push({ glyph: "○", glyphStyle: "dim", path: show(f.file), detail: f.trigger });
+  }
+  if (projectSkills > 0) {
+    rows.push({
+      glyph: "○",
+      glyphStyle: "dim",
+      path: `${projectSkills} skill${projectSkills === 1 ? "" : "s"}`,
+      detail: "picked by description (--verbose lists them)",
+    });
+  }
+
+  const header = `${c("bold", agent.name)} ${c("dim", `· ${agent.vendor}`)}`;
+  const tokens = agent.tokens > 0 ? c("cyan", `≈${formatTokens(agent.tokens)} tokens`) : "";
+  const width = 54;
+  const plainHeader = `${agent.name} · ${agent.vendor}`;
+  const pad = " ".repeat(Math.max(2, width - plainHeader.length));
+  const out = [tokens ? header + pad + tokens : header];
+  if (rows.length === 0) out.push(c("dim", "  no instruction files"));
+  else out.push(...table(rows, c));
+  out.push("");
+  return out;
+}
+
+function table(rows: Row[], c: ReturnType<typeof painter>): string[] {
+  const width = Math.min(40, Math.max(...rows.map((r) => r.path.length)));
+  return rows.map((r) => {
+    const gap = r.detail ? " ".repeat(Math.max(2, width - r.path.length + 2)) : "";
+    return `  ${c(r.glyphStyle, r.glyph)} ${r.path}${gap}${c("dim", r.detail)}`.trimEnd();
+  });
+}
+
+function agentsSuffix(f: Finding, names: Map<string, string>, total: number): string {
+  if (f.agents.length === 0) return "";
+  if (f.check === "no-instructions") return "";
+  if (f.agents.length === total && total > 1) return " (all agents)";
+  return ` (${f.agents.map((id) => names.get(id) ?? id).join(", ")})`;
+}
+
+function summaryLine(analysis: Analysis, c: ReturnType<typeof painter>): string {
+  const { error, warning, info } = analysis.summary;
+  if (error + warning + info === 0) return c("green", "No problems found.");
+  const parts: string[] = [];
+  if (error) parts.push(c("red", `${error} error${error === 1 ? "" : "s"}`));
+  if (warning) parts.push(c("yellow", `${warning} warning${warning === 1 ? "" : "s"}`));
+  if (info) parts.push(c("blue", `${info} note${info === 1 ? "" : "s"}`));
+  return parts.join(" · ");
+}
+
+/** Stable JSON report. Paths are relative (`./`, `../`) or home-relative (`~/`). */
+export function renderJson(analysis: Analysis, opts: { base: string }): string {
+  const roots: DisplayRoots = { cwd: opts.base, home: analysis.project.home };
+  const show = (abs: string) => displayPath(abs, roots);
+  const report = {
+    schema: 1,
+    tool: { name: NAME, version: VERSION },
+    launch: show(analysis.project.cwd),
+    root: show(analysis.project.root),
+    home: analysis.project.home !== null,
+    agents: analysis.agents.map((a) => ({
+      id: a.id,
+      name: a.name,
+      vendor: a.vendor,
+      tokens: a.tokens,
+      start: a.start.map((f) => ({
+        path: show(f.file),
+        kind: a.kinds.get(f.file) ?? "instructions",
+        rule: f.rule,
+        tokens: f.tokens,
+        ...(f.importedFrom ? { importedFrom: show(f.importedFrom) } : {}),
+        ...(f.note ? { note: f.note } : {}),
+      })),
+      conditional: a.conditional.map((f) => ({
+        path: show(f.file),
+        kind: a.kinds.get(f.file) ?? "instructions",
+        rule: f.rule,
+        trigger: f.trigger,
+        tokens: f.tokens,
+        ...(f.importedFrom ? { importedFrom: show(f.importedFrom) } : {}),
+      })),
+      notLoaded: [...a.skipped]
+        .sort((x, y) => comparePaths(x.file, y.file))
+        .map((s) => ({ path: show(s.file), reason: s.reason })),
+    })),
+    unreachable: analysis.unreachable.map(show),
+    findings: analysis.findings.map((f) => ({
+      check: f.check,
+      severity: f.severity,
+      agents: f.agents,
+      path: show(f.file),
+      ...(f.line ? { line: f.line } : {}),
+      message: f.message,
+      ...(f.excerpt ? { excerpt: f.excerpt } : {}),
+    })),
+    summary: analysis.summary,
+  };
+  return `${JSON.stringify(report, null, 2)}\n`;
+}

@@ -1,0 +1,33 @@
+heedcheck — fixture
+
+Claude Code · Anthropic                               ≈15 tokens
+  ✓ ./CLAUDE.md
+  ✗ ./AGENTS.md  not loaded: ./CLAUDE.md is present
+
+Cursor · Cursor (Grok Build)                          ≈30 tokens
+  ✓ ./CLAUDE.md
+  ✓ ./AGENTS.md
+
+Grok CLI · Cursor (Grok Build)                        ≈30 tokens
+  ✓ ./AGENTS.md
+  ✓ ./CLAUDE.md
+
+Copilot CLI · GitHub                                  ≈30 tokens
+  ✓ ./AGENTS.md
+  ✓ ./CLAUDE.md
+  ✗ ./.github/copilot-instructions.md  empty file, contributes nothing
+
+Gemini CLI · Google
+  ✗ ./AGENTS.md  not read by Gemini CLI
+  ✗ ./CLAUDE.md  not read by Gemini CLI
+
+Codex CLI · OpenAI                                    ≈15 tokens
+  ✓ ./AGENTS.md
+  ✗ ./CLAUDE.md  not read by Codex CLI
+
+Problems
+  ⚠ .                                  no project instructions reach Gemini CLI; others read ./AGENTS.md
+  ⚠ ./.github/copilot-instructions.md  empty file (Copilot CLI)
+  ℹ ./CLAUDE.md                        same content as ./AGENTS.md; import one from the other to keep them in sync
+
+2 warnings · 1 note

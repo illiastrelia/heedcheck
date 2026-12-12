@@ -1,0 +1,4 @@
+# Codex CLI stops at 32 KiB of project instructions combined.
+launch: app
+-- AGENTS.md [bytes=30000] --
+-- app/AGENTS.md [bytes=6000] --

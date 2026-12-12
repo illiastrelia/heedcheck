@@ -1,7 +1,0 @@
----
-description: API conventions for the fixture project (test data)
-globs: src/server/**
-alwaysApply: false
----
-
-- Return JSON errors with a `code` field.

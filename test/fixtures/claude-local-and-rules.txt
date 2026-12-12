@@ -1,0 +1,23 @@
+# CLAUDE.local.md is gitignored (Claude Code still reads it; Grok CLI skips it).
+# Rules: one always-on, one path-scoped with a dead glob, one in a subfolder.
+-- .gitignore --
+CLAUDE.local.md
+-- CLAUDE.md --
+- Project rules.
+-- CLAUDE.local.md --
+- My personal overrides.
+-- .claude/rules/style.md --
+- Prefer small functions.
+-- .claude/rules/api.md --
+---
+paths:
+  - "src/api/**/*.ts"
+---
+- Validate inputs at the boundary.
+-- .claude/rules/frontend/react.md --
+---
+paths: src/web/**/*.tsx, src/**/*.css
+---
+- Use function components.
+-- src/web/App.tsx --
+export {};

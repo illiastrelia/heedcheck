@@ -1,0 +1,24 @@
+# A small project with one file per agent and a few deliberate problems.
+-- CLAUDE.md --
+# Fixture project
+
+@docs/style.md
+
+- Indent with tabs.
+-- AGENTS.md --
+# Fixture project
+
+- Indent with 2 spaces.
+-- GEMINI.md --
+-- .cursor/rules/api.mdc --
+---
+description: API conventions
+globs: src/server/**
+alwaysApply: false
+---
+
+- Return JSON errors with a `code` field.
+-- .github/copilot-instructions.md --
+- Indent with 2 spaces.
+-- src/api/index.ts --
+export const fixture = true;

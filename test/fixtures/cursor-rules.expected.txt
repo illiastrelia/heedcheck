@@ -1,0 +1,40 @@
+heedcheck — fixture
+
+Claude Code · Anthropic
+  ✗ ./.cursorrules  not read by Claude Code
+
+Cursor · Cursor (Grok Build)                          ≈14 tokens
+  ✓ ./.cursorrules
+  ✓ ./.cursor/rules/always.mdc
+  ✗ ./.cursor/rules/notes.md            ignored: Cursor reads only .mdc files here
+  ○ ./.cursor/rules/components.mdc      when a file matching src/components/**/*.tsx is in context
+  ○ ./.cursor/rules/dead.mdc            when a file matching lib/**/*.rb is in context
+  ○ ./.cursor/rules/frontend/forms.mdc  when a file matching src/components/forms/** is in context
+  ○ ./.cursor/rules/migrations.mdc      only when @-mentioned
+  ○ ./.cursor/rules/rpc.mdc             when the agent picks it by description
+
+Grok CLI · Cursor (Grok Build)                        ≈6 tokens
+  ✓ ./.cursor/rules/notes.md
+  ✗ ./.cursor/rules/always.mdc      ignored: Grok CLI reads only .md files here
+  ✗ ./.cursor/rules/components.mdc  ignored: Grok CLI reads only .md files here
+  ✗ ./.cursor/rules/dead.mdc        ignored: Grok CLI reads only .md files here
+  ✗ ./.cursor/rules/migrations.mdc  ignored: Grok CLI reads only .md files here
+  ✗ ./.cursor/rules/rpc.mdc         ignored: Grok CLI reads only .md files here
+  ✗ ./.cursorrules                  not read by Grok CLI
+
+Copilot CLI · GitHub
+  ✗ ./.cursorrules  not read by Copilot CLI
+
+Gemini CLI · Google
+  ✗ ./.cursorrules  not read by Gemini CLI
+
+Codex CLI · OpenAI
+  ✗ ./.cursorrules  not read by Codex CLI
+
+Problems
+  ⚠ .                                   no project instructions reach Claude Code, Copilot CLI, Gemini CLI, Codex CLI; others read ./.cursorrules
+  ⚠ ./.cursor/rules/dead.mdc            glob "lib/**/*.rb" matches no files (Cursor)
+  ⚠ ./.cursor/rules/frontend/forms.mdc  glob "src/components/forms/**" matches no files (Cursor)
+  ⚠ ./.cursorrules                      legacy .cursorrules will be deprecated; move it to .cursor/rules with alwaysApply (Cursor)
+
+4 warnings

@@ -11,6 +11,10 @@ export function build(): void {
     format: "esm",
     outfile: "dist/cli.js",
     logLevel: "warning",
+    // Bundled CommonJS dependencies call require() for Node built-ins.
+    banner: {
+      js: 'import { createRequire as __heedcheckRequire } from "node:module"; const require = __heedcheckRequire(import.meta.url);',
+    },
   });
 }
 

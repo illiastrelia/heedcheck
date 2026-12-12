@@ -1,0 +1,12 @@
+# Launched in one package: sibling packages are out of reach.
+launch: packages/api
+-- AGENTS.md --
+- Repo-wide.
+-- packages/api/AGENTS.md --
+- API.
+-- packages/api/src/db/AGENTS.md --
+- Database layer.
+-- packages/web/AGENTS.md --
+- Web.
+-- packages/web/CLAUDE.md --
+- Web for Claude.

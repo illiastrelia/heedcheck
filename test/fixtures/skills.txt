@@ -1,0 +1,20 @@
+# Skills in the folders each agent reads.
+-- AGENTS.md --
+- Project.
+-- .claude/skills/deploy/SKILL.md --
+---
+name: deploy
+description: Deploy the app to staging
+---
+Steps.
+-- .agents/skills/release/SKILL.md --
+---
+name: release
+---
+No description.
+-- .github/skills/triage/SKILL.md --
+---
+name: triage
+description: Triage an issue
+---
+Steps.

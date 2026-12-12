@@ -1,0 +1,170 @@
+{
+  "schema": 1,
+  "tool": {
+    "name": "heedcheck",
+    "version": "0.0.0"
+  },
+  "launch": ".",
+  "root": ".",
+  "home": true,
+  "agents": [
+    {
+      "id": "claude-code",
+      "name": "Claude Code",
+      "vendor": "Anthropic",
+      "tokens": 17,
+      "start": [
+        {
+          "path": "~/.claude/CLAUDE.md",
+          "kind": "instructions",
+          "rule": "user-claude-md",
+          "tokens": 11
+        },
+        {
+          "path": "~/.claude/extra.md",
+          "kind": "instructions",
+          "rule": "user-claude-md",
+          "tokens": 3,
+          "importedFrom": "~/.claude/CLAUDE.md"
+        },
+        {
+          "path": "./AGENTS.md",
+          "kind": "instructions",
+          "rule": "agents-md",
+          "tokens": 3
+        }
+      ],
+      "conditional": [
+        {
+          "path": "~/.claude/skills/review/SKILL.md",
+          "kind": "skill",
+          "rule": "user-skills",
+          "trigger": "skill \"review\", when its description matches the task",
+          "tokens": 16
+        }
+      ],
+      "notLoaded": []
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "vendor": "Cursor (Grok Build)",
+      "tokens": 3,
+      "start": [
+        {
+          "path": "./AGENTS.md",
+          "kind": "instructions",
+          "rule": "agents-md",
+          "tokens": 3
+        }
+      ],
+      "conditional": [
+        {
+          "path": "~/.claude/skills/review/SKILL.md",
+          "kind": "skill",
+          "rule": "user-skills",
+          "trigger": "skill \"review\", when its description matches the task",
+          "tokens": 16
+        }
+      ],
+      "notLoaded": []
+    },
+    {
+      "id": "grok-cli",
+      "name": "Grok CLI",
+      "vendor": "Cursor (Grok Build)",
+      "tokens": 3,
+      "start": [
+        {
+          "path": "./AGENTS.md",
+          "kind": "instructions",
+          "rule": "project",
+          "tokens": 3
+        }
+      ],
+      "conditional": [],
+      "notLoaded": []
+    },
+    {
+      "id": "copilot-cli",
+      "name": "Copilot CLI",
+      "vendor": "GitHub",
+      "tokens": 3,
+      "start": [
+        {
+          "path": "./AGENTS.md",
+          "kind": "instructions",
+          "rule": "standard",
+          "tokens": 3
+        }
+      ],
+      "conditional": [],
+      "notLoaded": []
+    },
+    {
+      "id": "gemini-cli",
+      "name": "Gemini CLI",
+      "vendor": "Google",
+      "tokens": 6,
+      "start": [
+        {
+          "path": "~/.gemini/GEMINI.md",
+          "kind": "instructions",
+          "rule": "global",
+          "tokens": 6
+        }
+      ],
+      "conditional": [],
+      "notLoaded": [
+        {
+          "path": "./AGENTS.md",
+          "reason": "not read by Gemini CLI"
+        }
+      ]
+    },
+    {
+      "id": "codex",
+      "name": "Codex CLI",
+      "vendor": "OpenAI",
+      "tokens": 9,
+      "start": [
+        {
+          "path": "~/.codex/AGENTS.md",
+          "kind": "instructions",
+          "rule": "global",
+          "tokens": 6
+        },
+        {
+          "path": "./AGENTS.md",
+          "kind": "instructions",
+          "rule": "project",
+          "tokens": 3
+        }
+      ],
+      "conditional": [],
+      "notLoaded": [
+        {
+          "path": "~/.codex/AGENTS.override.md",
+          "reason": "empty file, skipped"
+        }
+      ]
+    }
+  ],
+  "unreachable": [],
+  "findings": [
+    {
+      "check": "no-instructions",
+      "severity": "warning",
+      "agents": [
+        "gemini-cli"
+      ],
+      "path": ".",
+      "message": "no project instructions reach Gemini CLI; others read ./AGENTS.md"
+    }
+  ],
+  "summary": {
+    "error": 0,
+    "warning": 1,
+    "info": 0
+  }
+}

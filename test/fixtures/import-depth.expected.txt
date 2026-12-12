@@ -1,0 +1,47 @@
+heedcheck — fixture
+
+Claude Code · Anthropic                               ≈10 tokens
+  ✓ ./CLAUDE.md
+  ✓ ./a.md       imported by ./CLAUDE.md
+  ✓ ./b.md       imported by ./a.md
+  ✓ ./c.md       imported by ./b.md
+  ✓ ./d.md       imported by ./c.md
+  ✗ ./GEMINI.md  not read by Claude Code
+
+Cursor · Cursor (Grok Build)                          ≈2 tokens
+  ✓ ./CLAUDE.md
+  ✗ ./GEMINI.md  not read by Cursor
+
+Grok CLI · Cursor (Grok Build)                        ≈2 tokens
+  ✓ ./CLAUDE.md
+  ✗ ./GEMINI.md  not read by Grok CLI
+
+Copilot CLI · GitHub                                  ≈17 tokens
+  ✓ ./CLAUDE.md
+  ✓ ./a.md       imported by ./CLAUDE.md
+  ✓ ./b.md       imported by ./a.md
+  ✓ ./c.md       imported by ./b.md
+  ✓ ./d.md       imported by ./c.md
+  ✓ ./e.md       imported by ./d.md
+  ✓ ./f.md       imported by ./e.md
+  ✓ ./GEMINI.md
+
+Gemini CLI · Google                                   ≈12 tokens
+  ✓ ./GEMINI.md
+  ✓ ./a.md       imported by ./GEMINI.md
+  ✓ ./b.md       imported by ./a.md
+  ✓ ./c.md       imported by ./b.md
+  ✓ ./d.md       imported by ./c.md
+  ✓ ./e.md       imported by ./d.md
+  ✗ ./CLAUDE.md  not read by Gemini CLI
+
+Codex CLI · OpenAI
+  ✗ ./CLAUDE.md  not read by Codex CLI
+  ✗ ./GEMINI.md  not read by Codex CLI
+
+Problems
+  ⚠ .         no project instructions reach Codex CLI; others read ./CLAUDE.md
+  ⚠ ./d.md:1  import @e.md is 5 hops deep; Claude Code stops at 4 (Claude Code)
+  ⚠ ./e.md:1  import @f.md is 6 hops deep; Gemini CLI stops at 5 (Gemini CLI)
+
+3 warnings

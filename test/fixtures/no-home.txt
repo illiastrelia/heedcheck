@@ -1,0 +1,6 @@
+# --no-home: user-level files are left out.
+home: false
+-- AGENTS.md --
+- Project.
+-- ~/.claude/CLAUDE.md --
+- Not shown.

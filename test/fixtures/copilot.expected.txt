@@ -1,0 +1,39 @@
+heedcheck — fixture
+
+Claude Code · Anthropic
+  ✗ ./.github/copilot-instructions.md  not read by Claude Code
+  ✗ ./GEMINI.md                        not read by Claude Code
+
+Cursor · Cursor (Grok Build)
+  ✗ ./.github/copilot-instructions.md  not read by Cursor
+  ✗ ./GEMINI.md                        not read by Cursor
+
+Grok CLI · Cursor (Grok Build)
+  ✗ ./.github/copilot-instructions.md  not read by Grok CLI
+  ✗ ./GEMINI.md                        not read by Grok CLI
+
+Copilot CLI · GitHub                                  ≈21 tokens
+  ✓ ./.github/copilot-instructions.md
+  ✓ ./docs/conventions.md                     imported by ./.github/copilot-instructions.md
+  ✓ ./GEMINI.md
+  ✗ ./.github/instructions/no-apply.instructions.md  not loaded: no applyTo in frontmatter
+  ✗ ./.github/instructions/review/only-review.instructions.md  not loaded: excludeAgent "cloud-agent"
+  ○ ./.github/instructions/python.instructions.md  when working on **/*.py
+  ○ ./.github/instructions/ts.instructions.md  when working on **/*.ts, **/*.tsx
+
+Gemini CLI · Google                                   ≈10 tokens
+  ✓ ./GEMINI.md
+  ✓ ./docs/conventions.md              imported by ./GEMINI.md
+  ✗ ./.github/copilot-instructions.md  not read by Gemini CLI
+
+Codex CLI · OpenAI
+  ✗ ./.github/copilot-instructions.md  not read by Codex CLI
+  ✗ ./GEMINI.md                        not read by Codex CLI
+
+Problems
+  ⚠ .                                         no project instructions reach Claude Code, Cursor, Grok CLI, Codex CLI; others read ./GEMINI.md
+  ⚠ ./.github/copilot-instructions.md:4       import @~/notes.md: Copilot CLI doesn't load ~/ paths (Copilot CLI)
+  ⚠ ./.github/instructions/no-apply.instructions.md  no applyTo, so this file never applies (Copilot CLI)
+  ⚠ ./.github/instructions/python.instructions.md  applyTo "**/*.py" matches no files (Copilot CLI)
+
+4 warnings

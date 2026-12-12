@@ -1,0 +1,31 @@
+heedcheck — fixture
+
+Claude Code · Anthropic                               ≈17 tokens
+  ✓ ./AGENTS.md
+
+Cursor · Cursor (Grok Build)                          ≈3 tokens
+  ✓ ./AGENTS.md
+
+Grok CLI · Cursor (Grok Build)                        ≈3 tokens
+  ✓ ./AGENTS.md
+
+Copilot CLI · GitHub                                  ≈3 tokens
+  ✓ ./AGENTS.md
+
+Gemini CLI · Google                                   ≈6 tokens
+  ✗ ./AGENTS.md  not read by Gemini CLI
+
+Codex CLI · OpenAI                                    ≈9 tokens
+  ✓ ./AGENTS.md
+
+User-level files
+  ✓ ~/.claude/CLAUDE.md  Claude Code
+  ✓ ~/.claude/extra.md   Claude Code
+  ○ ~/.claude/skills     1 skill · Claude Code, Cursor
+  ✓ ~/.codex/AGENTS.md   Codex CLI
+  ✓ ~/.gemini/GEMINI.md  Gemini CLI
+
+Problems
+  ⚠ .  no project instructions reach Gemini CLI; others read ./AGENTS.md
+
+1 warning

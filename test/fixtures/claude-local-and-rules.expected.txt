@@ -1,0 +1,37 @@
+heedcheck — fixture
+
+Claude Code · Anthropic                               ≈19 tokens
+  ✓ ./CLAUDE.md
+  ✓ ./CLAUDE.local.md
+  ✓ ./.claude/rules/style.md
+  ○ ./.claude/rules/api.md             when working on src/api/**/*.ts
+  ○ ./.claude/rules/frontend/react.md  when working on src/web/**/*.tsx, src/**/*.css
+
+Cursor · Cursor (Grok Build)                          ≈5 tokens
+  ✓ ./CLAUDE.md
+  ✗ ./CLAUDE.local.md  not read by Cursor
+
+Grok CLI · Cursor (Grok Build)                        ≈30 tokens
+  ✓ ./CLAUDE.md
+  ✓ ./.claude/rules/api.md
+  ✓ ./.claude/rules/style.md
+  ✗ ./.claude/rules/frontend/react.md  not loaded: Grok CLI doesn't search subdirectories of .claude/rules
+  ✗ ./CLAUDE.local.md                  not loaded: matched by .gitignore
+
+Copilot CLI · GitHub                                  ≈5 tokens
+  ✓ ./CLAUDE.md
+  ✗ ./CLAUDE.local.md  not read by Copilot CLI
+
+Gemini CLI · Google
+  ✗ ./CLAUDE.local.md  not read by Gemini CLI
+  ✗ ./CLAUDE.md        not read by Gemini CLI
+
+Codex CLI · OpenAI
+  ✗ ./CLAUDE.local.md  not read by Codex CLI
+  ✗ ./CLAUDE.md        not read by Codex CLI
+
+Problems
+  ⚠ .                       no project instructions reach Gemini CLI, Codex CLI; others read ./CLAUDE.md
+  ⚠ ./.claude/rules/api.md  paths "src/api/**/*.ts" matches no files (Claude Code)
+
+2 warnings

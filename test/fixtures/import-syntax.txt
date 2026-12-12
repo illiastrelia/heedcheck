@@ -1,0 +1,16 @@
+# Only real imports count: not in code, not emails, not quoted.
+-- CLAUDE.md --
+# Imports
+
+See @docs/real.md for details.
+Contact me at someone@example.com.
+Inline code `@docs/in-code.md` is not an import.
+A quoted "@docs/quoted.md" is not an import.
+
+```
+@docs/in-fence.md
+```
+
+@docs/missing.md
+-- docs/real.md --
+- Real.

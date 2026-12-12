@@ -45,3 +45,4 @@ https://docs.grok.com/build/agents-window/rules
 - Agents Window: nested CLAUDE.md, `AGENT.md` variants, `CLAUDE.local.md` not documented. Modelled: root `CLAUDE.md` only.
 - `.cursorrules`: whether it still loads is implied by migration advice ("matches the old behavior"). Modelled: loads at start, with a deprecation warning.
 - Terminal UI skills table omits `.claude/skills` and `.cursor/skills` but settings imply they are read.
+- "Project root" for the Agents Window is the folder opened as the workspace, so the spec uses the launch directory as its base (not the git root).

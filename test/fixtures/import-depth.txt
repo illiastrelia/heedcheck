@@ -1,0 +1,17 @@
+# Import chain of six hops: Claude Code stops at 4, Gemini CLI at 5.
+-- CLAUDE.md --
+@a.md
+-- GEMINI.md --
+@a.md
+-- a.md --
+@b.md
+-- b.md --
+@c.md
+-- c.md --
+@d.md
+-- d.md --
+@e.md
+-- e.md --
+@f.md
+-- f.md --
+- Deepest.

@@ -1,0 +1,235 @@
+{
+  "schema": 1,
+  "tool": {
+    "name": "heedcheck",
+    "version": "0.0.0"
+  },
+  "launch": ".",
+  "root": ".",
+  "home": true,
+  "agents": [
+    {
+      "id": "claude-code",
+      "name": "Claude Code",
+      "vendor": "Anthropic",
+      "tokens": 14,
+      "start": [
+        {
+          "path": "./CLAUDE.md",
+          "kind": "instructions",
+          "rule": "claude-md",
+          "tokens": 14
+        }
+      ],
+      "conditional": [],
+      "notLoaded": [
+        {
+          "path": "./.github/copilot-instructions.md",
+          "reason": "not read by Claude Code"
+        },
+        {
+          "path": "./AGENTS.md",
+          "reason": "not loaded: ./CLAUDE.md is present"
+        }
+      ]
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "vendor": "Cursor (Grok Build)",
+      "tokens": 25,
+      "start": [
+        {
+          "path": "./CLAUDE.md",
+          "kind": "instructions",
+          "rule": "claude-md",
+          "tokens": 14
+        },
+        {
+          "path": "./AGENTS.md",
+          "kind": "instructions",
+          "rule": "agents-md",
+          "tokens": 11
+        }
+      ],
+      "conditional": [
+        {
+          "path": "./.cursor/rules/api.mdc",
+          "kind": "rule",
+          "rule": "project-rules",
+          "trigger": "when a file matching src/server/** is in context",
+          "tokens": 30
+        }
+      ],
+      "notLoaded": [
+        {
+          "path": "./.github/copilot-instructions.md",
+          "reason": "not read by Cursor"
+        }
+      ]
+    },
+    {
+      "id": "grok-cli",
+      "name": "Grok CLI",
+      "vendor": "Cursor (Grok Build)",
+      "tokens": 25,
+      "start": [
+        {
+          "path": "./AGENTS.md",
+          "kind": "instructions",
+          "rule": "project",
+          "tokens": 11
+        },
+        {
+          "path": "./CLAUDE.md",
+          "kind": "instructions",
+          "rule": "project",
+          "tokens": 14
+        }
+      ],
+      "conditional": [],
+      "notLoaded": [
+        {
+          "path": "./.cursor/rules/api.mdc",
+          "reason": "ignored: Grok CLI reads only .md files here"
+        },
+        {
+          "path": "./.github/copilot-instructions.md",
+          "reason": "not read by Grok CLI"
+        }
+      ]
+    },
+    {
+      "id": "copilot-cli",
+      "name": "Copilot CLI",
+      "vendor": "GitHub",
+      "tokens": 31,
+      "start": [
+        {
+          "path": "./.github/copilot-instructions.md",
+          "kind": "instructions",
+          "rule": "standard",
+          "tokens": 6
+        },
+        {
+          "path": "./AGENTS.md",
+          "kind": "instructions",
+          "rule": "standard",
+          "tokens": 11
+        },
+        {
+          "path": "./CLAUDE.md",
+          "kind": "instructions",
+          "rule": "standard",
+          "tokens": 14
+        }
+      ],
+      "conditional": [],
+      "notLoaded": [
+        {
+          "path": "./GEMINI.md",
+          "reason": "empty file, contributes nothing"
+        }
+      ]
+    },
+    {
+      "id": "gemini-cli",
+      "name": "Gemini CLI",
+      "vendor": "Google",
+      "tokens": 0,
+      "start": [],
+      "conditional": [],
+      "notLoaded": [
+        {
+          "path": "./.github/copilot-instructions.md",
+          "reason": "not read by Gemini CLI"
+        },
+        {
+          "path": "./AGENTS.md",
+          "reason": "not read by Gemini CLI"
+        },
+        {
+          "path": "./CLAUDE.md",
+          "reason": "not read by Gemini CLI"
+        },
+        {
+          "path": "./GEMINI.md",
+          "reason": "empty file, contributes nothing"
+        }
+      ]
+    },
+    {
+      "id": "codex",
+      "name": "Codex CLI",
+      "vendor": "OpenAI",
+      "tokens": 11,
+      "start": [
+        {
+          "path": "./AGENTS.md",
+          "kind": "instructions",
+          "rule": "project",
+          "tokens": 11
+        }
+      ],
+      "conditional": [],
+      "notLoaded": [
+        {
+          "path": "./.github/copilot-instructions.md",
+          "reason": "not read by Codex CLI"
+        },
+        {
+          "path": "./CLAUDE.md",
+          "reason": "not read by Codex CLI"
+        }
+      ]
+    }
+  ],
+  "unreachable": [],
+  "findings": [
+    {
+      "check": "broken-import",
+      "severity": "error",
+      "agents": [
+        "claude-code",
+        "copilot-cli"
+      ],
+      "path": "./CLAUDE.md",
+      "line": 3,
+      "message": "import @docs/style.md: file not found",
+      "excerpt": "@docs/style.md"
+    },
+    {
+      "check": "no-instructions",
+      "severity": "warning",
+      "agents": [
+        "gemini-cli"
+      ],
+      "path": ".",
+      "message": "no project instructions reach Gemini CLI; others read ./AGENTS.md"
+    },
+    {
+      "check": "dead-glob",
+      "severity": "warning",
+      "agents": [
+        "cursor"
+      ],
+      "path": "./.cursor/rules/api.mdc",
+      "message": "glob \"src/server/**\" matches no files"
+    },
+    {
+      "check": "empty-file",
+      "severity": "warning",
+      "agents": [
+        "copilot-cli",
+        "gemini-cli"
+      ],
+      "path": "./GEMINI.md",
+      "message": "empty file"
+    }
+  ],
+  "summary": {
+    "error": 1,
+    "warning": 3,
+    "info": 0
+  }
+}

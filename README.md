@@ -2,8 +2,8 @@
 
 **Is each coding agent actually getting your instructions? And does it obey them?**
 
-> **Status: pre-alpha (M0).** Nothing below is implemented yet beyond `--version`.
-> The roadmap is in [docs/plan.md](docs/plan.md) and the design in [docs/design.md](docs/design.md).
+> **Status: pre-alpha.** The static report works; `fix`, `--ci` and `test` are on the
+> [roadmap](docs/plan.md). Design: [docs/design.md](docs/design.md).
 
 You write `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, Cursor rules, Copilot instructions and skills.
 Every agent has its own rules for which of those files it loads, from where, in what order, and
@@ -34,7 +34,7 @@ Divergence: Claude Code is told "tabs" (CLAUDE.md), Codex "2 spaces" (AGENTS.md)
 3 problems · 1 warning · run `heedcheck fix`
 ```
 
-The loading rules in this example are placeholders until they are verified against official docs in M1.
+Run it on a fixture: `npm run build && node dist/cli.js --no-home <dir>`.
 
 ## Install
 
@@ -59,20 +59,28 @@ npm install && npm run build && node dist/cli.js --version
 | `heedcheck --ci`   | Same analysis, non-zero exit on errors, `--json` / SARIF output, GitHub Action.                                                  | M5     |
 | `heedcheck test`   | Optional canary compliance tests that run your installed agents with your own keys.                                              | M6     |
 
-Launch agents: Claude Code, Codex CLI, Gemini CLI, Cursor, GitHub Copilot.
+Agents: Claude Code, Codex CLI, Gemini CLI, Cursor (Agents Window), Grok CLI (Cursor's terminal UI), GitHub Copilot CLI. Every loading rule cites its source: see [docs/research/](docs/research/).
 
 ## Checks
 
-Planned for M2–M3. Each check gets a line here when it ships (see the `add-check` skill).
+| Check | Severity | Finds |
+| --- | --- | --- |
+| load set | — | per agent: files loaded at start (✓), on demand (○, with the trigger), and not loaded (✗, with the reason) |
+| `broken-import` | error | `@path` imports whose target doesn't exist |
+| `import-too-deep` | warning | imports past an agent's maximum depth (Claude Code 4, Gemini CLI 5) |
+| `unsupported-import` | warning | imports an agent won't follow (`~/` or absolute paths, outside the project) |
+| `dead-glob` | warning | Cursor `globs`, Claude `paths` or Copilot `applyTo` that match no files |
+| `missing-apply-to` | warning | Copilot `*.instructions.md` without `applyTo`, which never apply |
+| `no-instructions` | warning | agents that get no project instructions while others do |
+| `empty-file`, `empty-shadowing` | warning | empty instruction files, including an empty override that hides a real file |
+| `truncated` | warning | instructions past an agent's size limit (Codex CLI 32 KiB) |
+| `file-too-large` | warning | files past an agent's size warning (Claude Code 40,000 characters) |
+| `deprecated-file` | warning | legacy files such as `.cursorrules` |
+| `skill-no-description` | warning | skills without a description, which can't be picked |
+| `duplicate-file` | info | instruction files with identical content |
+| unreachable | — | instruction files no agent loads from the launch directory |
 
-- [ ] Load set per agent (start set, conditional group, unreachable)
-- [ ] Shadowed and ignored files
-- [ ] Broken imports
-- [ ] Globs that match no files
-- [ ] Empty and duplicate files
-- [ ] Files one agent reads and another ignores
-- [ ] Approximate token size per agent (≈)
-- [ ] Pattern-based conflicts (indentation, package manager, test command, …)
+Token counts are approximate (≈): one token per four bytes.
 
 ## Privacy
 

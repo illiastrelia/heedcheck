@@ -1,0 +1,7 @@
+# No .git: walks stop at the launch directory for most agents; Claude Code walks all parents.
+git: false
+launch: sub
+-- AGENTS.md --
+- Parent of launch dir.
+-- sub/AGENTS.md --
+- Launch dir.

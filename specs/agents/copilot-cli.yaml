@@ -76,6 +76,7 @@ rules:
     allowAbsolute: false
     allowHome: false
     withinProject: true
-    note: import depth is not documented; 10 is a placeholder
+    relativeTo: either
+    note: import depth and what relative paths resolve against are not documented
     source: https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions
     checked: 2026-12-12

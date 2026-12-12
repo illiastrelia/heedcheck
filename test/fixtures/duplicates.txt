@@ -1,0 +1,12 @@
+# Two identical copies; one empty file.
+-- CLAUDE.md --
+# Rules
+
+- Use pnpm, not npm.
+- Run tests with pnpm test.
+-- AGENTS.md --
+# Rules
+
+- Use pnpm, not npm.
+- Run tests with pnpm test.
+-- .github/copilot-instructions.md --

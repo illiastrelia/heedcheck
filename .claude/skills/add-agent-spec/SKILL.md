@@ -27,7 +27,7 @@ sourced. Never write a rule from memory.
    `start`, `source`, `checked` (YYYY-MM-DD), and `since` if the docs give a version or date.
    Use the existing named behaviours in `specs/schema.json`. If none fits, stop and describe the
    needed core behaviour to the user before adding it to `src/simulate/` and the schema.
-4. **Add fixtures.** For each rule, a fixture under `test/fixtures/<agent>-<rule>/` that would
+4. **Add fixtures.** For each rule, a fixture `test/fixtures/<agent>-<rule>.txt` that would
    produce a different report if the rule were wrong, plus its golden expected output.
 5. **Run the tests**: `npm run typecheck && npm run lint && npm test`.
 6. **Set the status.** `status: verified` only if every rule has a `source` and `checked` date and

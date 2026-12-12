@@ -1,0 +1,12 @@
+# AGENTS.override.md shadows AGENTS.md in the same directory (Codex CLI).
+# An empty override in services/pay hides that directory's AGENTS.md.
+launch: services/pay
+-- AGENTS.md --
+- Repository rules.
+-- AGENTS.override.md --
+- Temporary override.
+-- services/AGENTS.md --
+- Services rules.
+-- services/pay/AGENTS.override.md --
+-- services/pay/AGENTS.md --
+- Payments rules.

@@ -1,0 +1,12 @@
+# The project lives under the home directory. ~/.claude/CLAUDE.md is the user file, not an
+# ancestor CLAUDE.md, so it doesn't stop Claude Code from reading ~/AGENTS.md... but the
+# project's own CLAUDE.md does.
+inside-home: true
+-- CLAUDE.md --
+- Project.
+-- ~/.claude/CLAUDE.md --
+- User defaults.
+-- ~/AGENTS.md --
+- A stray AGENTS.md in the home directory.
+-- ~/code/README.md --
+Not an instruction file.

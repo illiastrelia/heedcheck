@@ -1,0 +1,30 @@
+# Copilot CLI: repo-wide instructions with an import, path-specific instructions.
+-- .github/copilot-instructions.md --
+# Copilot
+
+@docs/conventions.md
+@~/notes.md
+-- docs/conventions.md --
+- Conventions.
+-- GEMINI.md --
+@docs/conventions.md
+-- .github/instructions/ts.instructions.md --
+---
+applyTo: "**/*.ts,**/*.tsx"
+---
+- Strict TypeScript.
+-- .github/instructions/python.instructions.md --
+---
+applyTo: "**/*.py"
+---
+- Type hints.
+-- .github/instructions/no-apply.instructions.md --
+- Missing applyTo.
+-- .github/instructions/review/only-review.instructions.md --
+---
+applyTo: "**"
+excludeAgent: "cloud-agent"
+---
+- Review only.
+-- src/index.ts --
+export {};

@@ -1,0 +1,31 @@
+heedcheck — fixture
+
+Claude Code · Anthropic                               ≈9k tokens
+  ✓ ./AGENTS.md
+  ✓ ./app/AGENTS.md
+
+Cursor · Cursor (Grok Build)                          ≈1.5k tokens
+  ✓ ./app/AGENTS.md
+  ✗ ./AGENTS.md      not read by Cursor
+
+Grok CLI · Cursor (Grok Build)                        ≈9k tokens
+  ✓ ./AGENTS.md
+  ✓ ./app/AGENTS.md
+
+Copilot CLI · GitHub                                  ≈9k tokens
+  ✓ ./AGENTS.md
+  ✓ ./app/AGENTS.md
+
+Gemini CLI · Google
+  ✗ ./AGENTS.md      not read by Gemini CLI
+  ✗ ./app/AGENTS.md  not read by Gemini CLI
+
+Codex CLI · OpenAI                                    ≈8.2k tokens
+  ✓ ./AGENTS.md
+  ✓ ./app/AGENTS.md  truncated to 2767 bytes of 6001 bytes
+
+Problems
+  ⚠ .                no project instructions reach Gemini CLI; others read ./app/AGENTS.md
+  ⚠ ./app/AGENTS.md  only the first 2767 bytes load; Codex CLI stops at 32 KiB combined (Codex CLI)
+
+2 warnings

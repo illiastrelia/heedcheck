@@ -1,10 +1,10 @@
 # heedcheck design
 
-Status: decided for v0.1, except the [open questions](#open-questions). Last updated 2026-12-12 (M0).
+Status: decided for v0.1, except the [open questions](#5-open-questions). Last updated 2026-12-12 (M2).
 
-Every statement in this document about how a specific agent loads files is **unverified** until
-M1 replaces it with a sourced rule in `specs/agents/`. Where an agent's behaviour is used as an
-example below, it illustrates the kind of rule heedcheck models, not a confirmed fact.
+Agent behaviour is described by the sourced specs in `specs/agents/` and the research notes in
+`docs/research/`, not by this document. Where an agent is used as an example below, the spec is
+the authority.
 
 ## 1. Intent and why
 
@@ -102,14 +102,17 @@ diff, writes only after confirmation, and re-runs the pipeline to print before �
 
 - One spec per **product surface** that reads files differently, grouped under its vendor in the
   report.
-- v0.1 launch set:
+- v0.1 launch set (decided in M1, see `docs/research/`):
   - Claude Code
   - Codex CLI
   - Gemini CLI
-  - Cursor: project files only. User rules stored in app settings are out of scope.
-  - GitHub Copilot: repository files, as documented.
-- If M1 finds that one product's surfaces differ in a way that matters, the product gets a second
-  spec.
+  - Cursor: the Agents Window (editor), project files only. User rules in app settings are out of
+    scope. Cursor became Grok Build in 2026, and its terminal UI reads nearly disjoint files, so it
+    has its own spec:
+  - Grok CLI (the Grok Build terminal UI)
+  - GitHub Copilot CLI: the best-documented Copilot surface, and the one the VS Code Copilot
+    harness shares. Copilot cloud agent and code review are candidates for later specs.
+- When one product's surfaces differ in a way that matters, the product gets a second spec.
 - Specs describe current behaviour. An optional `since:` per rule records when it changed.
 - v0.1 does not detect installed agent versions.
 - More agents (OpenCode, Aider, Windsurf, …) are added later by a new spec file alone whenever
@@ -187,63 +190,68 @@ Divergence: Claude Code is told "tabs" (CLAUDE.md), Codex "2 spaces" (AGENTS.md)
   - Vitest 5 for tests, with fixture repos under `test/fixtures/<scenario>/` and golden files;
   - Biome 2 for lint and format. typescript-eslint did not support TypeScript 7 at the time
     (peer range `<6.1.0`), and Biome is one fast binary with no TypeScript dependency.
-- M0 has **zero runtime dependencies** (argument parsing uses `node:util` `parseArgs`). The
-  suggested runtime libraries are chosen in M1–M2 after checking their current docs: a YAML
-  parser, a frontmatter parser, a Markdown parser (mdast/remark family), a glob matcher, a small
-  terminal color library and an approximate tokenizer. Each must justify its startup cost.
+- Runtime dependencies (chosen in M1–M2, all with zero dependencies of their own): `yaml`
+  (specs and frontmatter), `picomatch` (globs), `ignore` (.gitignore). Arguments use
+  `node:util` `parseArgs`; colors are a few ANSI codes; Markdown is scanned with a small
+  code-block-aware line scanner instead of a full mdast parser, because heedcheck only needs to
+  skip code when finding imports. The bundle is one ~400 KB file that analyzes a 10,000-file repo
+  in about 0.1 s.
+- Tokens are estimated as one per four UTF-8 bytes and always labelled "≈". Agents use different
+  tokenizers, so a real tokenizer would add megabytes for false precision.
 
 ## 4. The spec format
 
 Specs live in `specs/agents/<agent>.yaml`, are versioned with the code, and are validated against
-`specs/schema.json`. They are both the accuracy mechanism and the contributor on-ramp: community
-PRs update them when agents change.
+`specs/schema.json` by `test/specs.test.ts`. They are both the accuracy mechanism and the
+contributor on-ramp: community PRs update them when agents change.
 
-- Specs are **declarative YAML** that reference a **closed set of named behaviours built into
-  core**, for example:
-  - `walk-parents`: look for a file name in each parent directory up to the git root;
-  - `on-demand-subdir`: a file in a subdirectory loads when the agent works there;
-  - `glob-scoped`: a rule applies when a file matching its globs is in play;
-  - `description-selected`: the agent picks the file by its description;
-  - `import-syntax: <regex>`: how imports are written inside a file;
-  - `skip-if-sibling-exists: <file>`: a file is ignored when another is present.
-- An agent that reuses existing behaviours needs only a spec. A genuinely new behaviour needs a
-  small core addition in `src/simulate/` plus the spec.
-- **Every rule cites its source**: a `source` URL (official docs or changelog) and a `checked`
-  date. A spec is `status: verified` only when every rule is sourced.
+A spec is an ordered list of rules (rule order is load order). Each rule uses one of a closed set
+of **six behaviours** built into `src/simulate/`:
+
+| Behaviour | Models | Example |
+| --- | --- | --- |
+| `files` | named files in a set of directories (`base`), all of them or the first found | Codex: `AGENTS.override.md` else `AGENTS.md` in each directory from the git root to cwd |
+| `on-demand-subdir` | named files below the launch directory, loaded when the agent works there | Claude Code: a subdirectory's `CLAUDE.md` |
+| `rules-dir` | a directory of rule files with an activation mode: `always`, `paths-frontmatter`, `apply-to-frontmatter`, `cursor-mdc` | Cursor: `.cursor/rules/**/*.mdc` |
+| `skills` | `<dir>/<name>/SKILL.md` folders: description at start, body on demand | Codex: `.agents/skills` from cwd up to the root |
+| `import-syntax` | `@path` imports with depth and path limits | Claude Code: 4 hops, `~/` allowed |
+| `size-limit` | per-file and combined limits | Codex: 32 KiB combined |
+
+Bases: `home`, `project-root`, `launch`, `root-to-launch`, `filesystem-to-launch`. Modifiers:
+`unless` (skip a rule if other rules loaded something, as Claude Code does with AGENTS.md),
+`skipIfSiblings`, `firstNonEmpty`, `respectGitignore`, `deprecated`.
+
+- An agent that reuses these needs only a spec. A genuinely new behaviour needs a small core
+  addition plus a schema change.
+- **Every rule cites its source**: a `source` URL (official docs, changelog or a source-code
+  permalink) and a `checked` date. A spec is `status: verified` only when every rule is sourced.
 - An optional `since:` per rule records when the behaviour changed.
 - v0.1 ships bundled specs only. `--specs <dir>` overrides them for local testing. There is no
   remote spec loading.
 
-The M0 `schema.json` is a **placeholder**: a top-level `id`, `name`, `vendor`, `status`, `docs`,
-`research` (open questions for M1) and `rules`, where each rule has `behaviour`, `params`, `start`,
-`source`, `checked` and optional `since`. **M1 may redesign it freely.** The five M0 spec files are
-stubs with `status: unverified`, no rules, and a list of research questions.
-
 ## 5. Open questions
 
-1. **Exact loading rules per agent.** All of them are unverified until M1: file names, scopes,
-   precedence, conditions, import syntax, skill and rule discovery, start versus on-demand, and
-   whether product surfaces differ.
-2. **Which conflict patterns ship first** in M3. Candidates: indentation, package manager, test
+1. **Which conflict patterns ship first** in M3. Candidates: indentation, package manager, test
    command, language, quote style. Each needs positive and negative fixtures, and the patterns must
    have a very low false-positive rate to keep the first-run impression good.
-3. **Tokenizer choice and accuracy labelling.** One approximate tokenizer for all agents, or one
-   per model family? How large may it be given the startup requirement? The "≈" label stays
-   either way; is a ±range more honest?
-4. **SARIF vs JSON-only for v0.1.** SARIF gives GitHub code-scanning annotations but adds surface
+2. **SARIF vs JSON-only for v0.1.** SARIF gives GitHub code-scanning annotations but adds surface
    area; JSON alone may be enough for the first release.
-5. **The `test` cost model.** How to estimate spend before running, how `--budget` maps to agents
+3. **The `test` cost model.** How to estimate spend before running, how `--budget` maps to agents
    that bill per token versus per subscription, how many runs N give a useful pass-rate interval,
    and how to make restoration safe even on a crash or Ctrl-C.
-6. **Fixtures that are themselves instruction files.** `test/fixtures/` contains real
-   `CLAUDE.md` / `AGENTS.md` files, which agents developing this repo may load. M0 labels them as
-   test data and tells agents to ignore them (AGENTS.md). Should fixtures instead be stored under
-   neutral names and materialised into a temp dir at test time?
-7. **Where repo-development skills live for non-Claude agents.** They are in `.claude/skills/`
-   with standard frontmatter and AGENTS.md points to them by path. Whether other agents discover
-   skills from another directory is part of M1 research.
-8. **Runtime library choices** (YAML, frontmatter, Markdown, glob, color, tokenizer), to be made in
-   M1–M2 against the startup budget.
+4. **Undocumented details in the specs**, listed per agent under "Ambiguous" in
+   `docs/research/`: for example Copilot's import depth and base directory, the order of
+   `CLAUDE.md` and `.claude/CLAUDE.md` in one directory, and which files the Grok CLI reads from
+   `~/.grok/`. `heedcheck test` (M6) is the tool for settling them.
+
+Resolved:
+
+- *Exact loading rules per agent*: M1, `specs/agents/` and `docs/research/`.
+- *Tokenizer*: one token per four bytes, labelled "≈" (section 3.8).
+- *Fixtures that are themselves instruction files*: fixtures are single `.txt` archives unpacked
+  into a temp directory at test time, so agents working on this repo never load them.
+- *Where non-Claude agents find skills*: per agent, in each spec's `skills` rules.
+- *Runtime libraries*: section 3.8.
 
 ## 6. Approaches considered
 

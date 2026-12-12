@@ -1,0 +1,39 @@
+# Cursor Agents Window reads only .mdc in .cursor/rules; Grok CLI reads only top-level .md there.
+-- .cursorrules --
+- Legacy rules.
+-- .cursor/rules/always.mdc --
+---
+alwaysApply: true
+---
+- Always on.
+-- .cursor/rules/components.mdc --
+---
+globs: src/components/**/*.tsx
+alwaysApply: false
+---
+- Named exports.
+-- .cursor/rules/rpc.mdc --
+---
+description: RPC service conventions
+alwaysApply: false
+---
+- Validate at the boundary.
+-- .cursor/rules/migrations.mdc --
+---
+alwaysApply: false
+---
+- Reversible migrations.
+-- .cursor/rules/dead.mdc --
+---
+globs: lib/**/*.rb
+---
+- Ruby rules.
+-- .cursor/rules/notes.md --
+- Plain markdown rule.
+-- .cursor/rules/frontend/forms.mdc --
+---
+globs: src/components/forms/**
+---
+- Controlled inputs.
+-- src/components/Button.tsx --
+export {};

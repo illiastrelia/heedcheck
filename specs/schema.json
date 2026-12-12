@@ -35,7 +35,9 @@
     "url": { "type": "string", "pattern": "^https://" },
     "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
     "names": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
-    "base": { "enum": ["home", "project-root", "launch", "root-to-launch", "filesystem-to-launch"] },
+    "base": {
+      "enum": ["home", "project-root", "launch", "root-to-launch", "filesystem-to-launch"]
+    },
     "common": {
       "type": "object",
       "required": ["id", "behaviour", "source", "checked"],
@@ -63,7 +65,12 @@
             "respectGitignore": { "type": "boolean" },
             "trigger": { "type": "string" },
             "deprecated": { "type": "string" },
-            "id": true, "source": true, "checked": true, "since": true, "note": true, "unless": true
+            "id": true,
+            "source": true,
+            "checked": true,
+            "since": true,
+            "note": true,
+            "unless": true
           },
           "required": ["behaviour", "base", "names", "pick"],
           "additionalProperties": false
@@ -75,7 +82,12 @@
             "pick": { "enum": ["all", "first"] },
             "skipIfSiblings": { "$ref": "#/$defs/names" },
             "trigger": { "type": "string", "minLength": 1 },
-            "id": true, "source": true, "checked": true, "since": true, "note": true, "unless": true
+            "id": true,
+            "source": true,
+            "checked": true,
+            "since": true,
+            "note": true,
+            "unless": true
           },
           "required": ["behaviour", "names", "pick", "trigger"],
           "additionalProperties": false
@@ -88,10 +100,17 @@
             "suffixes": { "$ref": "#/$defs/names" },
             "ignoredSuffixes": { "$ref": "#/$defs/names" },
             "recursive": { "type": "boolean" },
-            "activation": { "enum": ["always", "paths-frontmatter", "apply-to-frontmatter", "cursor-mdc"] },
+            "activation": {
+              "enum": ["always", "paths-frontmatter", "apply-to-frontmatter", "cursor-mdc"]
+            },
             "excludeAgent": { "type": "string" },
             "respectGitignore": { "type": "boolean" },
-            "id": true, "source": true, "checked": true, "since": true, "note": true, "unless": true
+            "id": true,
+            "source": true,
+            "checked": true,
+            "since": true,
+            "note": true,
+            "unless": true
           },
           "required": ["behaviour", "base", "dir", "suffixes", "recursive", "activation"],
           "additionalProperties": false
@@ -102,7 +121,12 @@
             "base": { "$ref": "#/$defs/base" },
             "dirs": { "$ref": "#/$defs/names" },
             "recursive": { "type": "boolean" },
-            "id": true, "source": true, "checked": true, "since": true, "note": true, "unless": true
+            "id": true,
+            "source": true,
+            "checked": true,
+            "since": true,
+            "note": true,
+            "unless": true
           },
           "required": ["behaviour", "base", "dirs"],
           "additionalProperties": false
@@ -117,9 +141,23 @@
             "allowHome": { "type": "boolean" },
             "withinProject": { "type": "boolean" },
             "exceptNames": { "$ref": "#/$defs/names" },
-            "id": true, "source": true, "checked": true, "since": true, "note": true, "unless": true
+            "relativeTo": { "enum": ["file", "project-root", "either"] },
+            "id": true,
+            "source": true,
+            "checked": true,
+            "since": true,
+            "note": true,
+            "unless": true
           },
-          "required": ["behaviour", "syntax", "maxDepth", "in", "allowAbsolute", "allowHome", "withinProject"],
+          "required": [
+            "behaviour",
+            "syntax",
+            "maxDepth",
+            "in",
+            "allowAbsolute",
+            "allowHome",
+            "withinProject"
+          ],
           "additionalProperties": false
         },
         {
@@ -129,7 +167,12 @@
             "warnFileChars": { "type": "integer", "minimum": 1 },
             "maxTotalBytes": { "type": "integer", "minimum": 1 },
             "in": { "$ref": "#/$defs/names" },
-            "id": true, "source": true, "checked": true, "since": true, "note": true, "unless": true
+            "id": true,
+            "source": true,
+            "checked": true,
+            "since": true,
+            "note": true,
+            "unless": true
           },
           "required": ["behaviour"],
           "additionalProperties": false

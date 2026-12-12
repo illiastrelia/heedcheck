@@ -1,3 +1,208 @@
-// TODO(M2–M3): Run static checks over the simulated load sets (broken imports, dead globs, duplicates, conflicts, divergence, tokens).
-// See docs/plan.md and docs/design.md. Nothing is implemented yet.
-export {};
+import path from "node:path";
+import { comparePaths, isInside } from "../core/paths.ts";
+import type { FileKind, Finding, Severity, SkippedFile } from "../core/types.ts";
+import type { Project } from "../discover/index.ts";
+import { type Simulation, simulate } from "../simulate/index.ts";
+import type { Spec } from "../simulate/spec.ts";
+
+export interface AgentReport extends Simulation {
+  /** Kind of each loaded file, by absolute path. */
+  kinds: Map<string, FileKind>;
+}
+
+export interface Analysis {
+  project: Project;
+  agents: AgentReport[];
+  /** Instruction files in the project that no agent loads from this launch directory. */
+  unreachable: string[];
+  findings: Finding[];
+  summary: Record<Severity, number>;
+}
+
+const SEVERITY_ORDER: Record<Severity, number> = { error: 0, warning: 1, info: 2 };
+
+/** Runs every spec and the cross-agent checks. Deterministic for a given project. */
+export function analyze(specs: Spec[], project: Project): Analysis {
+  const agents: AgentReport[] = sortAgents(specs).map((spec) => {
+    const sim = simulate(spec, project);
+    const kinds = new Map<string, FileKind>();
+    const kindOf = ruleKinds(spec);
+    for (const f of [...sim.start, ...sim.conditional])
+      kinds.set(f.file, kindOf.get(f.rule) ?? "instructions");
+    return { ...sim, kinds };
+  });
+
+  const findings: Finding[] = agents.flatMap((a) => a.findings);
+  coverage(agents, project, findings);
+  emptyFiles(agents, project, findings);
+  duplicates(agents, project, findings);
+
+  const unreachable = findUnreachable(specs, agents, project);
+  const merged = mergeFindings(findings);
+  const summary: Record<Severity, number> = { error: 0, warning: 0, info: 0 };
+  for (const f of merged) summary[f.severity]++;
+  return { project, agents, unreachable, findings: merged, summary };
+}
+
+/** Grouped by vendor, then by name. */
+function sortAgents(specs: Spec[]): Spec[] {
+  return [...specs].sort((a, b) =>
+    a.vendor === b.vendor ? comparePaths(a.name, b.name) : comparePaths(a.vendor, b.vendor),
+  );
+}
+
+function ruleKinds(spec: Spec): Map<string, FileKind> {
+  const out = new Map<string, FileKind>();
+  for (const r of spec.rules) {
+    if (r.behaviour === "rules-dir") out.set(r.id, "rule");
+    else if (r.behaviour === "skills") out.set(r.id, "skill");
+    else out.set(r.id, "instructions");
+  }
+  return out;
+}
+
+const projectFile = (project: Project, file: string) => isInside(file, project.root);
+
+/**
+ * Instruction files that some agent loads at start but another doesn't read at all, and agents
+ * that get no project instructions while others do.
+ */
+function coverage(agents: AgentReport[], project: Project, findings: Finding[]): void {
+  const loadedBy = new Map<string, string[]>();
+  for (const a of agents) {
+    for (const f of a.start) {
+      if (!projectFile(project, f.file) || f.importedFrom || a.kinds.get(f.file) !== "instructions")
+        continue;
+      loadedBy.set(f.file, [...(loadedBy.get(f.file) ?? []), a.name]);
+    }
+  }
+  const shared = [...loadedBy.keys()].sort(comparePaths);
+  for (const a of agents) {
+    const known = new Set([...a.start, ...a.conditional, ...a.skipped].map((f) => f.file));
+    for (const file of shared) {
+      if (!known.has(file)) a.skipped.push({ file, reason: `not read by ${a.name}` });
+    }
+  }
+  const without = agents.filter((a) => !a.start.some((f) => projectFile(project, f.file)));
+  if (without.length > 0 && shared.length > 0) {
+    const top = [...loadedBy.entries()].sort(
+      (x, y) => y[1].length - x[1].length || comparePaths(x[0], y[0]),
+    )[0];
+    const names = without.map((a) => a.name).join(", ");
+    findings.push({
+      check: "no-instructions",
+      severity: "warning",
+      agents: without.map((a) => a.id),
+      file: project.root,
+      message: `no project instructions reach ${names}${top ? `; others read ${rel(project, top[0])}` : ""}`,
+    });
+  }
+}
+
+/** Files whose names some spec knows, that no agent loads or explains. */
+function findUnreachable(specs: Spec[], agents: AgentReport[], project: Project): string[] {
+  const names = new Set<string>();
+  const dirs: { dir: string; suffixes: string[] }[] = [];
+  for (const spec of specs) {
+    for (const r of spec.rules) {
+      if (r.behaviour === "files" && r.base !== "home") {
+        for (const n of r.names) names.add(r.dir ? `${r.dir}/${n}` : n);
+      }
+      if (r.behaviour === "on-demand-subdir") for (const n of r.names) names.add(n);
+      if (r.behaviour === "rules-dir" && r.base !== "home") {
+        dirs.push({ dir: r.dir, suffixes: [...r.suffixes, ...(r.ignoredSuffixes ?? [])] });
+      }
+    }
+  }
+  const known = new Set(
+    agents.flatMap((a) => [...a.start, ...a.conditional, ...a.skipped].map((f) => f.file)),
+  );
+  const out: string[] = [];
+  for (const rel of project.tree.files) {
+    const matchesName = [...names].some((n) => rel === n || rel.endsWith(`/${n}`));
+    const inRulesDir = dirs.some(
+      (d) =>
+        (rel.startsWith(`${d.dir}/`) || rel.includes(`/${d.dir}/`)) &&
+        d.suffixes.some((s) => rel.endsWith(s)),
+    );
+    if (!matchesName && !inRulesDir) continue;
+    const abs = path.join(project.root, rel);
+    if (!known.has(abs)) out.push(abs);
+  }
+  return out.sort(comparePaths);
+}
+
+function emptyFiles(agents: AgentReport[], project: Project, findings: Finding[]): void {
+  const empty = new Map<string, string[]>();
+  for (const a of agents) {
+    for (const s of a.skipped) {
+      if (s.reason.startsWith("empty") && projectFile(project, s.file)) {
+        empty.set(s.file, [...(empty.get(s.file) ?? []), a.id]);
+      }
+    }
+  }
+  const hiding = new Set(findings.filter((f) => f.check === "empty-shadowing").map((f) => f.file));
+  for (const [file, ids] of empty) {
+    if (hiding.has(file)) continue;
+    findings.push({
+      check: "empty-file",
+      severity: "warning",
+      agents: ids,
+      file,
+      message: "empty file",
+    });
+  }
+}
+
+function duplicates(agents: AgentReport[], project: Project, findings: Finding[]): void {
+  const files = new Set<string>();
+  for (const a of agents) {
+    for (const f of [...a.start, ...a.conditional]) {
+      if (projectFile(project, f.file) && a.kinds.get(f.file) !== "skill") files.add(f.file);
+    }
+  }
+  const byContent = new Map<string, string[]>();
+  for (const file of [...files].sort(comparePaths)) {
+    const text = (project.read(file) ?? "").replace(/\r\n/g, "\n").trim();
+    if (text.length < 20) continue;
+    byContent.set(text, [...(byContent.get(text) ?? []), file]);
+  }
+  for (const group of byContent.values()) {
+    if (group.length < 2) continue;
+    const [first, ...rest] = group;
+    for (const file of rest) {
+      findings.push({
+        check: "duplicate-file",
+        severity: "info",
+        agents: [],
+        file,
+        message: `same content as ${rel(project, first ?? "")}; import one from the other to keep them in sync`,
+      });
+    }
+  }
+}
+
+function mergeFindings(findings: Finding[]): Finding[] {
+  const byKey = new Map<string, Finding>();
+  for (const f of findings) {
+    const key = [f.check, f.file, f.line ?? 0, f.message].join("\0");
+    const existing = byKey.get(key);
+    if (existing) existing.agents = [...new Set([...existing.agents, ...f.agents])];
+    else byKey.set(key, { ...f, agents: [...f.agents] });
+  }
+  return [...byKey.values()].sort(
+    (a, b) =>
+      SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity] ||
+      comparePaths(a.file, b.file) ||
+      (a.line ?? 0) - (b.line ?? 0) ||
+      comparePaths(a.check, b.check) ||
+      comparePaths(a.message, b.message),
+  );
+}
+
+function rel(project: Project, file: string): string {
+  const r = path.relative(project.root, file).split(path.sep).join("/");
+  return r.startsWith("..") ? r : `./${r}`;
+}
+
+export type { SkippedFile };

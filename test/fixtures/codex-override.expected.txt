@@ -1,0 +1,44 @@
+heedcheck — fixture
+
+Claude Code · Anthropic                               ≈15 tokens
+  ✓ ./AGENTS.md
+  ✓ ./services/AGENTS.md
+  ✓ ./services/pay/AGENTS.md
+  ✗ ./AGENTS.override.md      not read by Claude Code
+
+Cursor · Cursor (Grok Build)                          ≈5 tokens
+  ✓ ./services/pay/AGENTS.md
+  ✗ ./AGENTS.md               not read by Cursor
+  ✗ ./AGENTS.override.md      not read by Cursor
+  ✗ ./services/AGENTS.md      not read by Cursor
+
+Grok CLI · Cursor (Grok Build)                        ≈15 tokens
+  ✓ ./AGENTS.md
+  ✓ ./services/AGENTS.md
+  ✓ ./services/pay/AGENTS.md
+  ✗ ./AGENTS.override.md      not read by Grok CLI
+
+Copilot CLI · GitHub                                  ≈15 tokens
+  ✓ ./AGENTS.md
+  ✓ ./services/AGENTS.md
+  ✓ ./services/pay/AGENTS.md
+  ✗ ./AGENTS.override.md      not read by Copilot CLI
+
+Gemini CLI · Google
+  ✗ ./AGENTS.md               not read by Gemini CLI
+  ✗ ./AGENTS.override.md      not read by Gemini CLI
+  ✗ ./services/AGENTS.md      not read by Gemini CLI
+  ✗ ./services/pay/AGENTS.md  not read by Gemini CLI
+
+Codex CLI · OpenAI                                    ≈11 tokens
+  ✓ ./AGENTS.override.md
+  ✓ ./services/AGENTS.md
+  ✗ ./AGENTS.md                        shadowed by AGENTS.override.md
+  ✗ ./services/pay/AGENTS.md           shadowed by AGENTS.override.md
+  ✗ ./services/pay/AGENTS.override.md  empty file, contributes nothing
+
+Problems
+  ⚠ .                                  no project instructions reach Gemini CLI; others read ./services/AGENTS.md
+  ⚠ ./services/pay/AGENTS.override.md  empty AGENTS.override.md hides AGENTS.md (Codex CLI)
+
+2 warnings

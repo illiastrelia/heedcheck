@@ -12,7 +12,7 @@ docs:
 rules:
   - id: cursorrules
     behaviour: files
-    base: project-root
+    base: launch
     names: [.cursorrules]
     pick: all
     deprecated: legacy .cursorrules will be deprecated; move it to .cursor/rules with alwaysApply
@@ -20,7 +20,7 @@ rules:
     checked: 2026-12-12
   - id: claude-md
     behaviour: files
-    base: project-root
+    base: launch
     names: [CLAUDE.md]
     pick: all
     note: always applied, whatever its frontmatter says
@@ -28,7 +28,7 @@ rules:
     checked: 2026-12-12
   - id: agents-md
     behaviour: files
-    base: project-root
+    base: launch
     names: [AGENTS.md]
     pick: all
     source: https://docs.grok.com/build/agents-window/rules
@@ -42,7 +42,7 @@ rules:
     checked: 2026-12-12
   - id: project-rules
     behaviour: rules-dir
-    base: project-root
+    base: launch
     dir: .cursor/rules
     suffixes: [.mdc]
     ignoredSuffixes: [.md]
@@ -53,7 +53,7 @@ rules:
     checked: 2026-12-12
   - id: skills
     behaviour: skills
-    base: project-root
+    base: launch
     dirs: [.agents/skills, .cursor/skills, .claude/skills, .codex/skills]
     recursive: true
     source: https://docs.grok.com/build/agents-window/skills

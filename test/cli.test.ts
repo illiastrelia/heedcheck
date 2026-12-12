@@ -15,10 +15,25 @@ describe("cli smoke test", () => {
     expect(stdout).toBe(`${pkg.version}\n`);
   });
 
-  it("prints the not-yet-implemented banner with no arguments", () => {
-    const { code, stdout } = run();
+  it("prints a report for a directory", () => {
+    const { code, stdout } = run("--no-home", "--no-color", "test/fixtures");
     expect(code).toBe(0);
-    expect(stdout).toBe(`${NAME} v${pkg.version} — not yet implemented\n`);
+    expect(stdout).toContain(`${NAME} — fixtures`);
+    expect(stdout).toContain("Claude Code");
+  });
+
+  it("prints valid JSON with --json", () => {
+    const { code, stdout } = run("--no-home", "--json", "test/fixtures");
+    expect(code).toBe(0);
+    const report = JSON.parse(stdout);
+    expect(report.tool).toEqual({ name: NAME, version: pkg.version });
+    expect(report.home).toBe(false);
+  });
+
+  it("exits 2 when the path is not a directory", () => {
+    const { code, stderr } = run("does-not-exist");
+    expect(code).toBe(2);
+    expect(stderr).toContain("not a directory");
   });
 
   it("prints help with --help", () => {

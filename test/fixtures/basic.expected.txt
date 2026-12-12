@@ -1,0 +1,43 @@
+heedcheck — fixture
+
+Claude Code · Anthropic                               ≈14 tokens
+  ✓ ./CLAUDE.md
+  ✗ ./.github/copilot-instructions.md  not read by Claude Code
+  ✗ ./AGENTS.md                        not loaded: ./CLAUDE.md is present
+
+Cursor · Cursor (Grok Build)                          ≈25 tokens
+  ✓ ./CLAUDE.md
+  ✓ ./AGENTS.md
+  ✗ ./.github/copilot-instructions.md  not read by Cursor
+  ○ ./.cursor/rules/api.mdc            when a file matching src/server/** is in context
+
+Grok CLI · Cursor (Grok Build)                        ≈25 tokens
+  ✓ ./AGENTS.md
+  ✓ ./CLAUDE.md
+  ✗ ./.cursor/rules/api.mdc            ignored: Grok CLI reads only .md files here
+  ✗ ./.github/copilot-instructions.md  not read by Grok CLI
+
+Copilot CLI · GitHub                                  ≈31 tokens
+  ✓ ./.github/copilot-instructions.md
+  ✓ ./AGENTS.md
+  ✓ ./CLAUDE.md
+  ✗ ./GEMINI.md                        empty file, contributes nothing
+
+Gemini CLI · Google
+  ✗ ./.github/copilot-instructions.md  not read by Gemini CLI
+  ✗ ./AGENTS.md                        not read by Gemini CLI
+  ✗ ./CLAUDE.md                        not read by Gemini CLI
+  ✗ ./GEMINI.md                        empty file, contributes nothing
+
+Codex CLI · OpenAI                                    ≈11 tokens
+  ✓ ./AGENTS.md
+  ✗ ./.github/copilot-instructions.md  not read by Codex CLI
+  ✗ ./CLAUDE.md                        not read by Codex CLI
+
+Problems
+  ✖ ./CLAUDE.md:3            import @docs/style.md: file not found (Claude Code, Copilot CLI)
+  ⚠ .                        no project instructions reach Gemini CLI; others read ./AGENTS.md
+  ⚠ ./.cursor/rules/api.mdc  glob "src/server/**" matches no files (Cursor)
+  ⚠ ./GEMINI.md              empty file (Copilot CLI, Gemini CLI)
+
+1 error · 3 warnings

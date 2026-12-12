@@ -1,0 +1,219 @@
+{
+  "schema": 1,
+  "tool": {
+    "name": "heedcheck",
+    "version": "0.0.0"
+  },
+  "launch": ".",
+  "root": ".",
+  "home": true,
+  "agents": [
+    {
+      "id": "claude-code",
+      "name": "Claude Code",
+      "vendor": "Anthropic",
+      "tokens": 0,
+      "start": [],
+      "conditional": [],
+      "notLoaded": [
+        {
+          "path": "./.cursorrules",
+          "reason": "not read by Claude Code"
+        }
+      ]
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "vendor": "Cursor (Grok Build)",
+      "tokens": 14,
+      "start": [
+        {
+          "path": "./.cursorrules",
+          "kind": "instructions",
+          "rule": "cursorrules",
+          "tokens": 4
+        },
+        {
+          "path": "./.cursor/rules/always.mdc",
+          "kind": "rule",
+          "rule": "project-rules",
+          "tokens": 10
+        }
+      ],
+      "conditional": [
+        {
+          "path": "./.cursor/rules/components.mdc",
+          "kind": "rule",
+          "rule": "project-rules",
+          "trigger": "when a file matching src/components/**/*.tsx is in context",
+          "tokens": 19
+        },
+        {
+          "path": "./.cursor/rules/dead.mdc",
+          "kind": "rule",
+          "rule": "project-rules",
+          "trigger": "when a file matching lib/**/*.rb is in context",
+          "tokens": 11
+        },
+        {
+          "path": "./.cursor/rules/frontend/forms.mdc",
+          "kind": "rule",
+          "rule": "project-rules",
+          "trigger": "when a file matching src/components/forms/** is in context",
+          "tokens": 15
+        },
+        {
+          "path": "./.cursor/rules/migrations.mdc",
+          "kind": "rule",
+          "rule": "project-rules",
+          "trigger": "only when @-mentioned",
+          "tokens": 13
+        },
+        {
+          "path": "./.cursor/rules/rpc.mdc",
+          "kind": "rule",
+          "rule": "project-rules",
+          "trigger": "when the agent picks it by description",
+          "tokens": 23
+        }
+      ],
+      "notLoaded": [
+        {
+          "path": "./.cursor/rules/notes.md",
+          "reason": "ignored: Cursor reads only .mdc files here"
+        }
+      ]
+    },
+    {
+      "id": "grok-cli",
+      "name": "Grok CLI",
+      "vendor": "Cursor (Grok Build)",
+      "tokens": 6,
+      "start": [
+        {
+          "path": "./.cursor/rules/notes.md",
+          "kind": "rule",
+          "rule": "cursor-rules",
+          "tokens": 6
+        }
+      ],
+      "conditional": [],
+      "notLoaded": [
+        {
+          "path": "./.cursor/rules/always.mdc",
+          "reason": "ignored: Grok CLI reads only .md files here"
+        },
+        {
+          "path": "./.cursor/rules/components.mdc",
+          "reason": "ignored: Grok CLI reads only .md files here"
+        },
+        {
+          "path": "./.cursor/rules/dead.mdc",
+          "reason": "ignored: Grok CLI reads only .md files here"
+        },
+        {
+          "path": "./.cursor/rules/migrations.mdc",
+          "reason": "ignored: Grok CLI reads only .md files here"
+        },
+        {
+          "path": "./.cursor/rules/rpc.mdc",
+          "reason": "ignored: Grok CLI reads only .md files here"
+        },
+        {
+          "path": "./.cursorrules",
+          "reason": "not read by Grok CLI"
+        }
+      ]
+    },
+    {
+      "id": "copilot-cli",
+      "name": "Copilot CLI",
+      "vendor": "GitHub",
+      "tokens": 0,
+      "start": [],
+      "conditional": [],
+      "notLoaded": [
+        {
+          "path": "./.cursorrules",
+          "reason": "not read by Copilot CLI"
+        }
+      ]
+    },
+    {
+      "id": "gemini-cli",
+      "name": "Gemini CLI",
+      "vendor": "Google",
+      "tokens": 0,
+      "start": [],
+      "conditional": [],
+      "notLoaded": [
+        {
+          "path": "./.cursorrules",
+          "reason": "not read by Gemini CLI"
+        }
+      ]
+    },
+    {
+      "id": "codex",
+      "name": "Codex CLI",
+      "vendor": "OpenAI",
+      "tokens": 0,
+      "start": [],
+      "conditional": [],
+      "notLoaded": [
+        {
+          "path": "./.cursorrules",
+          "reason": "not read by Codex CLI"
+        }
+      ]
+    }
+  ],
+  "unreachable": [],
+  "findings": [
+    {
+      "check": "no-instructions",
+      "severity": "warning",
+      "agents": [
+        "claude-code",
+        "copilot-cli",
+        "gemini-cli",
+        "codex"
+      ],
+      "path": ".",
+      "message": "no project instructions reach Claude Code, Copilot CLI, Gemini CLI, Codex CLI; others read ./.cursorrules"
+    },
+    {
+      "check": "dead-glob",
+      "severity": "warning",
+      "agents": [
+        "cursor"
+      ],
+      "path": "./.cursor/rules/dead.mdc",
+      "message": "glob \"lib/**/*.rb\" matches no files"
+    },
+    {
+      "check": "dead-glob",
+      "severity": "warning",
+      "agents": [
+        "cursor"
+      ],
+      "path": "./.cursor/rules/frontend/forms.mdc",
+      "message": "glob \"src/components/forms/**\" matches no files"
+    },
+    {
+      "check": "deprecated-file",
+      "severity": "warning",
+      "agents": [
+        "cursor"
+      ],
+      "path": "./.cursorrules",
+      "message": "legacy .cursorrules will be deprecated; move it to .cursor/rules with alwaysApply"
+    }
+  ],
+  "summary": {
+    "error": 0,
+    "warning": 4,
+    "info": 0
+  }
+}
