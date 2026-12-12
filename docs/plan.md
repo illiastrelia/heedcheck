@@ -153,7 +153,7 @@ writes SARIF)
 
 ---
 
-## M6 — `heedcheck test` (canary compliance) (done 2026-12-12, real-agent run pending approval)
+## M6 — `heedcheck test` (canary compliance) (done 2026-12-12)
 
 **Goal:** an optional command that checks, with the user's own agents, that instructions are both
 loaded and obeyed.
@@ -169,11 +169,12 @@ loaded and obeyed.
 - [x] Spec-mismatch detection in both directions; exit 1 on a mismatch
 - [x] Tests with a fake agent (`test/fake-agent.mjs`): pass, mismatch, not installed, budget,
       confirmation, files untouched, Ctrl-C cleanup
-- [ ] Run on a fixture with at least 2 real agents (Claude Code and Codex CLI are installed
-      here): **waiting for the user's approval**, since runs use their quota
+- [x] Run on a fixture with 2 real agents (approved by the user): Claude Code and Codex CLI
+      loaded exactly what their specs predict and obeyed the canary rule 2/2
+      ([docs/verification/2026-12-12.md](verification/2026-12-12.md))
 
 **Done when:** it runs safely on a fixture for at least 2 agents, and files are restored even on
-Ctrl-C. (Ctrl-C cleanup ✓; real-agent run pending approval)
+Ctrl-C. ✓ (Claude Code and Codex CLI; Ctrl-C cleanup tested)
 
 ---
 
