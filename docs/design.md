@@ -149,10 +149,14 @@ diff, writes only after confirmation, and re-runs the pipeline to print before �
 
 - `heedcheck [path]`: the static report. Offline, free, same output for the same input. Exits 0.
 - `heedcheck fix`: proposes fixes as a unified diff, applies them only after confirmation
-  (`--yes` skips the prompt), then re-runs and prints before → after. Example fixes:
-  - add `@AGENTS.md` to `CLAUDE.md` so both agents share one source;
-  - repair a broken import path;
-  - flag a glob that matches nothing, with suggested matches.
+  (`--yes` skips the prompt; without a terminal and without `--yes` it refuses and exits 1;
+  `--dry-run` only prints), then re-runs and prints before → after. Fix providers (M4):
+  import `AGENTS.md` from `CLAUDE.md`; move a lone `CLAUDE.md` to `AGENTS.md` for Codex; create a
+  `GEMINI.md` that imports the shared file; replace exact copies with imports; repair a broken
+  import when exactly one file has that name; migrate `.cursorrules`; delete an empty override.
+  Dead globs, missing `applyTo` and ambiguous imports are suggestions only. Fixes are planned on
+  an in-memory overlay so they compose, are idempotent (tested on every fixture), and never
+  write outside the project root.
 - `heedcheck --ci`: the same analysis, non-zero exit on errors (configurable thresholds),
   `--json` / SARIF output. A GitHub Action wraps it.
 - `heedcheck test` (M6, optional): canary compliance tests.

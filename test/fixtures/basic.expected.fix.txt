@@ -1,0 +1,30 @@
+2 fixes:
+  1. Import AGENTS.md from ./CLAUDE.md so Claude Code reads it
+  2. Create GEMINI.md importing AGENTS.md so Gemini CLI reads it
+
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -1,3 +1,5 @@
++@AGENTS.md
++
+ # Fixture project
+ 
+ @docs/style.md
+
+--- a/GEMINI.md
++++ b/GEMINI.md
+@@ -0,0 +1,1 @@
++@AGENTS.md
+
+Needs a person:
+  - CLAUDE.md:3: import @docs/style.md: file not found; create it or remove the import
+  - .cursor/rules/api.mdc: glob "src/server/**" matches no files. Existing directories: src/api/
+
+Before → after
+  errors    1 → 1
+  warnings  6 → 3
+  Claude Code   ≈14 tokens → ≈28 tokens
+  Cursor        ≈25 tokens → ≈28 tokens
+  Grok CLI      ≈25 tokens → ≈28 tokens
+  Copilot CLI   ≈31 tokens → ≈37 tokens
+  Gemini CLI    nothing → ≈14 tokens

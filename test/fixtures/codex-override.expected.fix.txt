@@ -1,0 +1,17 @@
+2 fixes:
+  1. Create GEMINI.md importing AGENTS.md so Gemini CLI reads it
+  2. Delete the empty ./services/pay/AGENTS.override.md that hides AGENTS.md
+
+--- /dev/null
++++ b/GEMINI.md
+@@ -0,0 +1,1 @@
++@AGENTS.md
+
+--- a/services/pay/AGENTS.override.md
++++ /dev/null
+
+Before → after
+  warnings  2 → 0
+  Copilot CLI   ≈15 tokens → ≈18 tokens
+  Gemini CLI    nothing → ≈8 tokens
+  Codex CLI     ≈11 tokens → ≈16 tokens

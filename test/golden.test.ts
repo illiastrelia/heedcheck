@@ -1,14 +1,14 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { materialize, parseFixture, runFixture } from "./harness.ts";
+import { fixFixture, materialize, parseFixture, runFixture } from "./harness.ts";
 
 const DIR = "test/fixtures";
 const UPDATE = process.env.UPDATE_GOLDEN === "1";
 
 describe("golden fixtures", () => {
   const names = readdirSync(DIR)
-    .filter((f) => f.endsWith(".txt") && !f.includes(".expected."))
+    .filter((f) => f.endsWith(".txt") && !f.includes(".expected"))
     .map((f) => f.slice(0, -4))
     .sort();
 
@@ -31,6 +31,17 @@ describe("golden fixtures", () => {
         }
         // Determinism: a second run over the same tree gives identical output.
         expect(runFixture(fixture, m).json).toBe(json);
+
+        // fix: golden plan and before → after, then idempotence and no new errors.
+        const fixed = fixFixture(fixture, m);
+        const file = path.join(DIR, `${name}.expected.fix.txt`);
+        if (!existsSync(file) && process.env.CI) throw new Error(`missing golden file ${file}`);
+        if (UPDATE || !existsSync(file)) writeFileSync(file, fixed.text);
+        expect(fixed.text, `${file} (run with UPDATE_GOLDEN=1 to accept)`).toBe(
+          readFileSync(file, "utf8"),
+        );
+        expect(fixed.second.fixes, "fixes must be idempotent").toEqual([]);
+        expect(fixed.after.summary.error).toBeLessThanOrEqual(fixed.before.summary.error);
       } finally {
         m.cleanup();
       }

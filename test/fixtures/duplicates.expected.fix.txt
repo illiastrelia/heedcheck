@@ -1,0 +1,26 @@
+2 fixes:
+  1. Replace the copy in ./CLAUDE.md with an import of AGENTS.md
+  2. Create GEMINI.md importing AGENTS.md so Gemini CLI reads it
+
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -1,4 +1,1 @@
+-# Rules
+-
+-- Use pnpm, not npm.
+-- Run tests with pnpm test.
++@AGENTS.md
+
+--- /dev/null
++++ b/GEMINI.md
+@@ -0,0 +1,1 @@
++@AGENTS.md
+
+Before → after
+  warnings  2 → 1
+  notes     1 → 0
+  Claude Code   ≈15 tokens → ≈18 tokens
+  Cursor        ≈30 tokens → ≈18 tokens
+  Grok CLI      ≈30 tokens → ≈18 tokens
+  Copilot CLI   ≈30 tokens → ≈21 tokens
+  Gemini CLI    nothing → ≈18 tokens

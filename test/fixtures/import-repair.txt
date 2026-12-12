@@ -1,0 +1,14 @@
+# A broken import whose file exists elsewhere is repaired; an ambiguous one is only reported.
+-- CLAUDE.md --
+@AGENTS.md
+
+@style.md
+@notes.md
+-- AGENTS.md --
+- Project.
+-- docs/style.md --
+- Style.
+-- a/notes.md --
+- A.
+-- b/notes.md --
+- B.

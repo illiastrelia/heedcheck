@@ -1,0 +1,4 @@
+Nothing to fix automatically.
+Needs a person:
+  - .github/instructions/no-apply.instructions.md: add `applyTo: "**"` (or narrower globs) to its frontmatter
+  - .github/instructions/python.instructions.md: applyTo "**/*.py" matches no files. Existing directories: docs/, src/

@@ -1,0 +1,31 @@
+2 fixes:
+  1. Move CLAUDE.md into AGENTS.md so every agent reads it; CLAUDE.md imports it
+  2. Create GEMINI.md importing AGENTS.md so Gemini CLI reads it
+
+--- /dev/null
++++ b/AGENTS.md
+@@ -0,0 +1,1 @@
++- Project rules.
+
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -1,1 +1,1 @@
+-- Project rules.
++@AGENTS.md
+
+--- /dev/null
++++ b/GEMINI.md
+@@ -0,0 +1,1 @@
++@AGENTS.md
+
+Needs a person:
+  - .claude/rules/api.md: paths "src/api/**/*.ts" matches no files. Existing directories: src/web/
+
+Before → after
+  warnings  2 → 1
+  Claude Code   ≈19 tokens → ≈22 tokens
+  Cursor        ≈5 tokens → ≈8 tokens
+  Grok CLI      ≈30 tokens → ≈33 tokens
+  Copilot CLI   ≈5 tokens → ≈11 tokens
+  Gemini CLI    nothing → ≈8 tokens
+  Codex CLI     nothing → ≈5 tokens

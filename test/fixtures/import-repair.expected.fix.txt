@@ -1,0 +1,29 @@
+2 fixes:
+  1. Create GEMINI.md importing AGENTS.md so Gemini CLI reads it
+  2. Point @style.md in ./CLAUDE.md at docs/style.md
+
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -1,4 +1,4 @@
+ @AGENTS.md
+ 
+-@style.md
++@docs/style.md
+ @notes.md
+
+--- /dev/null
++++ b/GEMINI.md
+@@ -0,0 +1,1 @@
++@AGENTS.md
+
+Needs a person:
+  - CLAUDE.md:4: import @notes.md: file not found; did you mean ./a/notes.md, ./b/notes.md?
+
+Before → after
+  errors    2 → 1
+  warnings  1 → 0
+  Claude Code   ≈11 tokens → ≈16 tokens
+  Cursor        ≈11 tokens → ≈13 tokens
+  Grok CLI      ≈11 tokens → ≈13 tokens
+  Copilot CLI   ≈11 tokens → ≈19 tokens
+  Gemini CLI    nothing → ≈6 tokens

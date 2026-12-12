@@ -1,0 +1,175 @@
+import { statSync } from "node:fs";
+import path from "node:path";
+import { parseArgs } from "node:util";
+import { loadTopics } from "./check/conflicts.ts";
+import { analyze } from "./check/index.ts";
+import { discover, type Project } from "./discover/index.ts";
+import { applyFixes, planFixes } from "./fix/index.ts";
+import { painter, renderBeforeAfter, renderPlan } from "./fix/render.ts";
+import { NAME, VERSION } from "./meta.ts";
+import { renderJson, renderText } from "./report/index.ts";
+import { loadSpecs } from "./simulate/load.ts";
+
+const HELP = `${NAME} v${VERSION}
+
+Shows which instruction files each coding agent loads, and what's broken.
+Offline and deterministic: nothing leaves your machine.
+
+Usage:
+  ${NAME} [path]            report for the project at path (default: .)
+  ${NAME} fix [path]        show fixes as a diff, apply them after you confirm
+
+Options:
+  --from <dir>              simulate launching the agent in <dir> (relative to path)
+  --json                    machine-readable output
+  --no-home                 leave out files in your home directory
+  --home                    include them (default)
+  --specs <dir>             use agent specs from <dir> instead of the bundled ones
+  --verbose                 list every skill
+  --yes                     fix: apply without asking
+  --dry-run                 fix: show the diff, change nothing
+  --no-color                disable colors (also NO_COLOR=1)
+  -v, --version             print the version
+  -h, --help                print this help
+`;
+
+export interface Io {
+  out: (text: string) => void;
+  err: (text: string) => void;
+}
+
+export interface Env {
+  cwd: string;
+  home: string;
+  isTTY: boolean;
+  /** True if stdin is a terminal, so `fix` can ask for confirmation. */
+  stdinTTY: boolean;
+  vars: Record<string, string | undefined>;
+  /** Asks a yes/no question; resolves true only on an explicit yes. */
+  confirm: (question: string) => Promise<boolean>;
+}
+
+/** Runs the CLI and returns the exit code. Kept free of process globals for testing. */
+export async function main(argv: string[], io: Io, env: Env): Promise<number> {
+  let parsed: ReturnType<typeof parse>;
+  try {
+    parsed = parse(argv);
+  } catch (error) {
+    io.err(`${NAME}: ${error instanceof Error ? error.message : String(error)}\n`);
+    io.err(`Run \`${NAME} --help\` for usage.\n`);
+    return 2;
+  }
+  const { values } = parsed;
+  const command = parsed.positionals[0] === "fix" ? "fix" : "report";
+  const positionals = command === "fix" ? parsed.positionals.slice(1) : parsed.positionals;
+  if (values.version) {
+    io.out(`${VERSION}\n`);
+    return 0;
+  }
+  if (values.help) {
+    io.out(HELP);
+    return 0;
+  }
+  if (positionals.length > 1) {
+    io.err(`${NAME}: expected at most one path, got ${positionals.length}\n`);
+    return 2;
+  }
+
+  const base = path.resolve(env.cwd, positionals[0] ?? ".");
+  const launch = path.resolve(base, values.from ?? ".");
+  for (const [label, dir] of [
+    ["path", base],
+    ["--from", launch],
+  ] as const) {
+    if (!isDir(dir)) {
+      io.err(`${NAME}: ${label} is not a directory: ${dir}\n`);
+      return 2;
+    }
+  }
+
+  let specs: ReturnType<typeof loadSpecs>;
+  let topics: ReturnType<typeof loadTopics>;
+  try {
+    const specsDir = values.specs ? path.resolve(env.cwd, values.specs) : undefined;
+    specs = loadSpecs(specsDir);
+    topics = loadTopics(specsDir);
+  } catch (error) {
+    io.err(`${NAME}: ${error instanceof Error ? error.message : String(error)}\n`);
+    return 2;
+  }
+
+  const useHome = values.home !== false;
+  const run = (): ReturnType<typeof analyze> => {
+    const project: Project = discover({
+      cwd: launch,
+      home: useHome ? env.home : null,
+      hiddenHome: env.home,
+    });
+    return analyze(specs, project, topics);
+  };
+  const analysis = run();
+  const color =
+    values.color !== false &&
+    env.vars.NO_COLOR === undefined &&
+    (env.vars.FORCE_COLOR !== undefined || env.isTTY);
+
+  if (command === "fix") {
+    const paint = painter(color);
+    const plan = planFixes(analysis);
+    io.out(renderPlan(plan, analysis, base, paint));
+    if (plan.fixes.length === 0 || values["dry-run"]) return 0;
+    if (!values.yes) {
+      if (!env.stdinTTY) {
+        io.err(`${NAME}: not applying without confirmation; re-run with --yes to apply\n`);
+        return 1;
+      }
+      const files = new Set(plan.fixes.flatMap((f) => f.changes.map((c) => c.file))).size;
+      const ok = await env.confirm(
+        `Apply ${plan.fixes.length} fix${plan.fixes.length === 1 ? "" : "es"} to ${files} file${files === 1 ? "" : "s"}? [y/N] `,
+      );
+      if (!ok) {
+        io.out("Nothing changed.\n");
+        return 0;
+      }
+    }
+    applyFixes(analysis, plan.fixes);
+    io.out(`\n${renderBeforeAfter(analysis, run(), paint)}`);
+    return 0;
+  }
+
+  if (values.json) {
+    io.out(renderJson(analysis, { base }));
+  } else {
+    io.out(renderText(analysis, { base, color, verbose: values.verbose === true }));
+  }
+  return 0;
+}
+
+function parse(argv: string[]) {
+  return parseArgs({
+    args: argv,
+    allowPositionals: true,
+    allowNegative: true,
+    strict: true,
+    options: {
+      version: { type: "boolean", short: "v" },
+      help: { type: "boolean", short: "h" },
+      json: { type: "boolean" },
+      from: { type: "string" },
+      home: { type: "boolean" },
+      specs: { type: "string" },
+      verbose: { type: "boolean" },
+      color: { type: "boolean" },
+      yes: { type: "boolean", short: "y" },
+      "dry-run": { type: "boolean" },
+    },
+  });
+}
+
+function isDir(p: string): boolean {
+  try {
+    return statSync(p).isDirectory();
+  } catch {
+    return false;
+  }
+}

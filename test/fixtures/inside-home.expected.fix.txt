@@ -1,0 +1,28 @@
+2 fixes:
+  1. Move CLAUDE.md into AGENTS.md so every agent reads it; CLAUDE.md imports it
+  2. Create GEMINI.md importing AGENTS.md so Gemini CLI reads it
+
+--- /dev/null
++++ b/AGENTS.md
+@@ -0,0 +1,1 @@
++- Project.
+
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -1,1 +1,1 @@
+-- Project.
++@AGENTS.md
+
+--- /dev/null
++++ b/GEMINI.md
+@@ -0,0 +1,1 @@
++@AGENTS.md
+
+Before → after
+  warnings  1 → 0
+  Claude Code   ≈8 tokens → ≈11 tokens
+  Cursor        ≈3 tokens → ≈6 tokens
+  Grok CLI      ≈3 tokens → ≈6 tokens
+  Copilot CLI   ≈3 tokens → ≈9 tokens
+  Gemini CLI    nothing → ≈6 tokens
+  Codex CLI     nothing → ≈3 tokens

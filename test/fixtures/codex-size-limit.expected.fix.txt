@@ -1,0 +1,12 @@
+1 fix:
+  1. Create GEMINI.md importing AGENTS.md so Gemini CLI reads it
+
+--- /dev/null
++++ b/GEMINI.md
+@@ -0,0 +1,1 @@
++@AGENTS.md
+
+Before → after
+  warnings  2 → 1
+  Copilot CLI   ≈9k tokens → ≈9k tokens
+  Gemini CLI    nothing → ≈7.5k tokens

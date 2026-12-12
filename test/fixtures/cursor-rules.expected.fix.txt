@@ -1,0 +1,24 @@
+1 fix:
+  1. Move .cursorrules to .cursor/rules/cursorrules.mdc (alwaysApply)
+
+--- /dev/null
++++ b/.cursor/rules/cursorrules.mdc
+@@ -0,0 +1,5 @@
++---
++alwaysApply: true
++---
++
++- Legacy rules.
+
+--- a/.cursorrules
++++ /dev/null
+@@ -1,1 +0,0 @@
+-- Legacy rules.
+
+Needs a person:
+  - .cursor/rules/dead.mdc: glob "lib/**/*.rb" matches no files. Existing directories: src/
+  - .cursor/rules/frontend/forms.mdc: glob "src/components/forms/**" matches no files. Closest existing directory: src/components/
+
+Before → after
+  warnings  4 → 2
+  Cursor        ≈14 tokens → ≈21 tokens
