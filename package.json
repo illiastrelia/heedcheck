@@ -12,14 +12,14 @@
     "url": "https://github.com/illiastrelia/heedcheck/issues"
   },
   "type": "module",
-  "private": true,
   "bin": {
     "heedcheck": "dist/cli.js"
   },
   "files": [
     "dist",
     "specs",
-    "skills"
+    "skills",
+    "action.yml"
   ],
   "engines": {
     "node": ">=22.18"
@@ -41,7 +41,9 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "lint": "biome ci .",
-    "format": "biome check --write ."
+    "format": "biome check --write .",
+    "prepack": "npm run build",
+    "prepublishOnly": "npm run typecheck && npm run lint && npm test"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
@@ -56,5 +58,9 @@
     "ignore": "7.0.17",
     "picomatch": "4.0.7",
     "yaml": "2.9.1"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }

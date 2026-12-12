@@ -8,5 +8,4 @@
 
 Before → after
   warnings  2 → 1
-  Copilot CLI   ≈9k tokens → ≈9k tokens
   Gemini CLI    nothing → ≈7.5k tokens

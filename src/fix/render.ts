@@ -71,11 +71,11 @@ export function renderBeforeAfter(before: Analysis, after: Analysis, paint: Pain
   for (const agentAfter of after.agents) {
     const agentBefore = before.agents.find((a) => a.id === agentAfter.id);
     if (!agentBefore) continue;
-    const tb = agentBefore.tokens;
-    const ta = agentAfter.tokens;
-    if (tb === ta) continue;
     const fmt = (n: number) => (n === 0 ? "nothing" : `≈${formatTokens(n)} tokens`);
-    out.push(`  ${agentAfter.name.padEnd(14)}${fmt(tb)} → ${fmt(ta)}`);
+    const tb = fmt(agentBefore.tokens);
+    const ta = fmt(agentAfter.tokens);
+    if (tb === ta) continue;
+    out.push(`  ${agentAfter.name.padEnd(14)}${tb} → ${ta}`);
   }
   return `${out.join("\n")}\n`;
 }

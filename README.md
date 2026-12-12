@@ -2,7 +2,7 @@
 
 **Is each coding agent actually getting your instructions? And does it obey them?**
 
-> **Status: pre-alpha.** The report and `fix` work; `--ci` and `test` are on the
+> **Status: pre-alpha.** The report, `fix`, `--ci` and the GitHub Action work; `test` is on the
 > [roadmap](docs/plan.md). Design: [docs/design.md](docs/design.md).
 
 You write `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, Cursor rules, Copilot instructions and skills.
@@ -83,6 +83,35 @@ Agents: Claude Code, Codex CLI, Gemini CLI, Cursor (Agents Window), Grok CLI (Cu
 | unreachable | — | instruction files no agent loads from the launch directory |
 
 Token counts are approximate (≈): one token per four bytes.
+
+## In CI
+
+```yaml
+# .github/workflows/heedcheck.yml
+on: [push, pull_request]
+jobs:
+  heedcheck:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write   # only for the SARIF upload
+    steps:
+      - uses: actions/checkout@v7
+      - uses: illiastrelia/heedcheck@main
+        with:
+          fail-on: error          # or warning, info, never
+          sarif-file: heedcheck.sarif
+      - uses: github/codeql-action/upload-sarif@v4
+        if: always()
+        with:
+          sarif_file: heedcheck.sarif
+```
+
+Problems then show up as code-scanning annotations on the lines they're about. Without the
+Action: `npx heedcheck --ci`.
+
+Badge: `npx heedcheck badge` prints Markdown like
+[![heedcheck: 6/6 agents get instructions](https://img.shields.io/badge/instructions-6%2F6%20agents-brightgreen)](https://github.com/illiastrelia/heedcheck).
 
 ## What `fix` repairs
 

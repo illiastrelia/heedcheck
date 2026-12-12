@@ -29,3 +29,21 @@ jobs:
       - run: npm run build
       - name: CLI prints its version
         run: node dist/cli.js --version
+
+  heedcheck:
+    name: heedcheck on this repo (action)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./
+        with:
+          fail-on: warning
+          sarif-file: heedcheck.sarif
+      - uses: github/codeql-action/upload-sarif@v4
+        if: always() && hashFiles('heedcheck.sarif') != ''
+        with:
+          sarif_file: heedcheck.sarif
+          category: heedcheck

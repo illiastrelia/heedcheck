@@ -1,4 +1,4 @@
-import { statSync } from "node:fs";
+import { statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { loadTopics } from "./check/conflicts.ts";
@@ -8,6 +8,7 @@ import { applyFixes, planFixes } from "./fix/index.ts";
 import { painter, renderBeforeAfter, renderPlan } from "./fix/render.ts";
 import { NAME, VERSION } from "./meta.ts";
 import { renderJson, renderText } from "./report/index.ts";
+import { renderBadge, renderSarif } from "./report/sarif.ts";
 import { loadSpecs } from "./simulate/load.ts";
 
 const HELP = `${NAME} v${VERSION}
@@ -18,10 +19,15 @@ Offline and deterministic: nothing leaves your machine.
 Usage:
   ${NAME} [path]            report for the project at path (default: .)
   ${NAME} fix [path]        show fixes as a diff, apply them after you confirm
+  ${NAME} badge [path]      print a Markdown badge for your README
 
 Options:
   --from <dir>              simulate launching the agent in <dir> (relative to path)
-  --json                    machine-readable output
+  --json                    machine-readable output (same as --format json)
+  --format <text|json|sarif>
+  --output <file>           write the report to <file> instead of stdout
+  --ci                      exit 1 on problems at --fail-on or worse; home left out
+  --fail-on <error|warning|info|never>   default: error
   --no-home                 leave out files in your home directory
   --home                    include them (default)
   --specs <dir>             use agent specs from <dir> instead of the bundled ones
@@ -60,8 +66,23 @@ export async function main(argv: string[], io: Io, env: Env): Promise<number> {
     return 2;
   }
   const { values } = parsed;
-  const command = parsed.positionals[0] === "fix" ? "fix" : "report";
-  const positionals = command === "fix" ? parsed.positionals.slice(1) : parsed.positionals;
+  const first = parsed.positionals[0];
+  const command = first === "fix" || first === "badge" ? first : "report";
+  const positionals = command === "report" ? parsed.positionals : parsed.positionals.slice(1);
+  const format = values.json ? "json" : (values.format ?? "text");
+  if (!["text", "json", "sarif"].includes(format)) {
+    io.err(`${NAME}: --format must be text, json or sarif\n`);
+    return 2;
+  }
+  const failOn = values["fail-on"] ?? "error";
+  if (!["error", "warning", "info", "never"].includes(failOn)) {
+    io.err(`${NAME}: --fail-on must be error, warning, info or never\n`);
+    return 2;
+  }
+  if (values.ci && command === "fix") {
+    io.err(`${NAME}: fix doesn't run with --ci; run it locally\n`);
+    return 2;
+  }
   if (values.version) {
     io.out(`${VERSION}\n`);
     return 0;
@@ -98,7 +119,8 @@ export async function main(argv: string[], io: Io, env: Env): Promise<number> {
     return 2;
   }
 
-  const useHome = values.home !== false;
+  // In CI, home is out unless asked for: the result must not depend on the runner's home.
+  const useHome = values.ci ? values.home === true : values.home !== false;
   const run = (): ReturnType<typeof analyze> => {
     const project: Project = discover({
       cwd: launch,
@@ -109,6 +131,8 @@ export async function main(argv: string[], io: Io, env: Env): Promise<number> {
   };
   const analysis = run();
   const color =
+    format === "text" &&
+    values.output === undefined &&
     values.color !== false &&
     env.vars.NO_COLOR === undefined &&
     (env.vars.FORCE_COLOR !== undefined || env.isTTY);
@@ -137,10 +161,30 @@ export async function main(argv: string[], io: Io, env: Env): Promise<number> {
     return 0;
   }
 
-  if (values.json) {
-    io.out(renderJson(analysis, { base }));
+  if (command === "badge") {
+    io.out(renderBadge(analysis));
+    return 0;
+  }
+
+  const report =
+    format === "json"
+      ? renderJson(analysis, { base })
+      : format === "sarif"
+        ? renderSarif(analysis, { base })
+        : renderText(analysis, { base, color, verbose: values.verbose === true });
+  if (values.output) {
+    writeFileSync(path.resolve(env.cwd, values.output), report);
   } else {
-    io.out(renderText(analysis, { base, color, verbose: values.verbose === true }));
+    io.out(report);
+  }
+
+  if (!values.ci || failOn === "never") return 0;
+  const rank = { error: 0, warning: 1, info: 2 } as const;
+  const limit = rank[failOn as keyof typeof rank];
+  const failing = analysis.findings.filter((f) => rank[f.severity] <= limit).length;
+  if (failing > 0) {
+    io.err(`${NAME}: ${failing} problem${failing === 1 ? "" : "s"} at ${failOn} or worse\n`);
+    return 1;
   }
   return 0;
 }
@@ -162,6 +206,10 @@ function parse(argv: string[]) {
       color: { type: "boolean" },
       yes: { type: "boolean", short: "y" },
       "dry-run": { type: "boolean" },
+      format: { type: "string" },
+      output: { type: "string" },
+      ci: { type: "boolean" },
+      "fail-on": { type: "string" },
     },
   });
 }

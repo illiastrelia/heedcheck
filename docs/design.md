@@ -161,8 +161,16 @@ diff, writes only after confirmation, and re-runs the pipeline to print before â
   Dead globs, missing `applyTo` and ambiguous imports are suggestions only. Fixes are planned on
   an in-memory overlay so they compose, are idempotent (tested on every fixture), and never
   write outside the project root.
-- `heedcheck --ci`: the same analysis, non-zero exit on errors (configurable thresholds),
-  `--json` / SARIF output. A GitHub Action wraps it.
+- `heedcheck --ci`: the same analysis, exit 1 on problems at `--fail-on` (`error` by default;
+  `warning`, `info`, `never`), home left out unless `--home`, `--format json|sarif`,
+  `--output <file>`. Decided in M5: SARIF ships in v0.1, because code-scanning annotations on the
+  offending line are the best CI experience and the renderer is small. SARIF leaves out findings
+  about files outside the repository. `fix` refuses to run with `--ci`.
+- GitHub Action (`action.yml`, composite): builds from its own checkout until heedcheck is on npm
+  (`version: source`), otherwise runs `npx heedcheck@<version>`; optional SARIF file for
+  `github/codeql-action/upload-sarif`. This repo runs it on itself in CI.
+- `heedcheck badge`: a shields.io badge (count of agents that get project instructions). The URL
+  is printed, never fetched.
 - `heedcheck test` (M6, optional): canary compliance tests.
   - Temporarily adds a canary rule (for example "start every reply with the word BANANA"), runs
     each installed agent headlessly with the user's own subscription or keys, and checks the output
@@ -243,12 +251,10 @@ Bases: `home`, `project-root`, `launch`, `root-to-launch`, `filesystem-to-launch
 
 ## 5. Open questions
 
-1. **SARIF vs JSON-only for v0.1.** SARIF gives GitHub code-scanning annotations but adds surface
-   area; JSON alone may be enough for the first release.
-2. **The `test` cost model.** How to estimate spend before running, how `--budget` maps to agents
+1. **The `test` cost model.** How to estimate spend before running, how `--budget` maps to agents
    that bill per token versus per subscription, how many runs N give a useful pass-rate interval,
    and how to make restoration safe even on a crash or Ctrl-C.
-3. **Undocumented details in the specs**, listed per agent under "Ambiguous" in
+2. **Undocumented details in the specs**, listed per agent under "Ambiguous" in
    `docs/research/`: for example Copilot's import depth and base directory, the order of
    `CLAUDE.md` and `.claude/CLAUDE.md` in one directory, and which files the Grok CLI reads from
    `~/.grok/`. `heedcheck test` (M6) is the tool for settling them.
@@ -262,6 +268,7 @@ Resolved:
 - *Where non-Claude agents find skills*: per agent, in each spec's `skills` rules.
 - *Runtime libraries*: section 3.8.
 - *Which conflict patterns ship first*: section 3.5.
+- *SARIF vs JSON-only*: both ship (section 3.7).
 
 ## 6. Approaches considered
 
