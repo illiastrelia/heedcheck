@@ -1,0 +1,28 @@
+.github/dependabot.yml
+  1017e4135f5c6f14 1-20
+
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "base_commit_sha": "560e5b24611b3209c7197738b3fc812d19b84c45",
+  "prompts": {
+    "1017e4135f5c6f14": {
+      "tool": "unknown",
+      "id": "11289d76-d889-4a45-b20f-fbf28c16243e",
+      "model": "unknown",
+      "author": {
+        "human": "Illia Strelia <illia.strelia.dev@gmail.com>"
+      },
+      "total_additions": 20,
+      "total_deletions": 0,
+      "sparkey": {
+        "attribution_precision": "commit"
+      }
+    }
+  },
+  "sparkey": {
+    "client_version": ""
+  }
+}
+Sparkey-Session-Id: 11289d76-d889-4a45-b20f-fbf28c16243e
+Sparkey-Contributor-Uuid: d9a3787c-63f0-416c-8306-ba2528498286
