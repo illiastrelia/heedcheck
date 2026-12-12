@@ -7,6 +7,6 @@
 +@AGENTS.md
 
 Before → after
-  warnings  4 → 3
-  Copilot CLI   ≈54 tokens → ≈57 tokens
-  Gemini CLI    nothing → ≈31 tokens
+  warnings  5 → 4
+  Copilot CLI   ≈79 tokens → ≈82 tokens
+  Gemini CLI    nothing → ≈38 tokens

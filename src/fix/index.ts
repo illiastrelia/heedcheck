@@ -2,6 +2,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { Analysis } from "../check/index.ts";
 import { comparePaths, isInside, toPosix } from "../core/paths.ts";
+import { refsIn, resolveRefs } from "../core/refs.ts";
 import type { Finding } from "../core/types.ts";
 import { findImports } from "../parse/imports.ts";
 
@@ -95,8 +96,7 @@ export function planFixes(analysis: Analysis): Plan {
 
   // 2. An exact copy of AGENTS.md in CLAUDE.md or GEMINI.md becomes an import of it.
   for (const f of analysis.findings.filter((x) => x.check === "duplicate-file")) {
-    const original = /same content as (\S+?);/.exec(f.message)?.[1];
-    const origAbs = original ? path.resolve(root, original) : null;
+    const origAbs = refsIn(f.message)[0] ?? null;
     if (
       origAbs &&
       path.basename(origAbs) === "AGENTS.md" &&
@@ -178,7 +178,10 @@ export function planFixes(analysis: Analysis): Plan {
         }
         break;
       case "dead-glob":
-        suggestions.push({ file: f.file, text: `${f.message}. ${globHint(f, analysis)}` });
+        suggestions.push({
+          file: f.file,
+          text: `${plainMessage(f, analysis)}. ${globHint(f, analysis)}`,
+        });
         break;
       case "missing-apply-to":
         suggestions.push({
@@ -190,7 +193,7 @@ export function planFixes(analysis: Analysis): Plan {
         suggestions.push({
           file: f.file,
           ...(f.line !== undefined ? { line: f.line } : {}),
-          text: `${f.message}; import it from a file nearer the top`,
+          text: `${plainMessage(f, analysis)}; import it from a file nearer the top`,
         });
         break;
       default:
@@ -281,6 +284,11 @@ function globHint(f: Finding, analysis: Analysis): string {
   if (children.length > 0)
     return `Existing directories: ${children.map((d) => `${d}/`).join(", ")}`;
   return base ? `Closest existing directory: ${base}/` : "Check the path.";
+}
+
+/** A finding's message with path references as root-relative paths. */
+function plainMessage(f: Finding, analysis: Analysis): string {
+  return resolveRefs(f.message, (abs) => rel(analysis, abs));
 }
 
 function rel(analysis: Analysis, file: string): string {
