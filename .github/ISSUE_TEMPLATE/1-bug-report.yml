@@ -1,0 +1,52 @@
+name: Bug report
+description: heedcheck crashed, printed something wrong, or a fix did the wrong thing.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. If heedcheck runs fine but its idea of what an agent loads is
+        wrong, use the **Spec mismatch** form instead.
+
+        Please don't paste secrets or private instruction files. A small fake repo that shows the
+        problem is the most useful thing you can send.
+  - type: input
+    id: version
+    attributes:
+      label: heedcheck version
+      description: Output of `heedcheck --version`; from a clone, `node dist/cli.js --version` and the commit.
+      placeholder: 0.0.0
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: Command
+      description: The exact command you ran.
+      placeholder: heedcheck --no-home .
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: json
+    attributes:
+      label: "`--json` output"
+      description: Run the same command with `--json` and paste the output (trim anything private).
+      render: json
+  - type: textarea
+    id: repro
+    attributes:
+      label: Files to reproduce it
+      description: The instruction files involved (paths and contents), or a link to a repo that shows it.
+  - type: input
+    id: os
+    attributes:
+      label: OS and Node.js version
+      placeholder: macOS 15, Node 22.18
+    validations:
+      required: true

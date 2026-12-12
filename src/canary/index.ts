@@ -1,4 +1,4 @@
-import { type ChildProcess, spawn } from "node:child_process";
+import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
   existsSync,
@@ -140,7 +140,12 @@ function onPath(bin: string, searchPath: string): boolean {
 export function buildWorkspace(analysis: Analysis, agent: AgentPlan, parent: string): string {
   const { project } = analysis;
   const dir = mkdtempSync(path.join(parent, `heedcheck-${agent.spec.id}-`));
-  if (project.gitRoot) mkdirSync(path.join(dir, ".git"));
+  // A real repository where git is available (agents such as Codex check for one); otherwise a
+  // bare .git marker, which is enough for project-root detection.
+  if (project.gitRoot) {
+    const init = spawnSync("git", ["init", "-q"], { cwd: dir, stdio: "ignore" });
+    if (init.status !== 0) mkdirSync(path.join(dir, ".git"), { recursive: true });
+  }
   const imported = new Set<string>();
   for (const a of analysis.agents) {
     for (const f of [...a.start, ...a.conditional]) {
@@ -174,6 +179,8 @@ function plant(text: string, line: string): string {
 
 export interface RunOutput {
   stdout: string;
+  /** Last non-empty line of stderr, to explain a failed run. */
+  error: string;
   code: number | null;
   timedOut: boolean;
 }
@@ -203,11 +210,14 @@ export class Session {
       });
       this.children.add(child);
       let stdout = "";
+      let stderr = "";
       let timedOut = false;
       child.stdout?.on("data", (d: Buffer) => {
         stdout += d.toString("utf8");
       });
-      child.stderr?.on("data", () => {});
+      child.stderr?.on("data", (d: Buffer) => {
+        stderr = (stderr + d.toString("utf8")).slice(-4000);
+      });
       const timer = setTimeout(() => {
         timedOut = true;
         kill(child);
@@ -215,9 +225,21 @@ export class Session {
       const done = (code: number | null) => {
         clearTimeout(timer);
         this.children.delete(child);
-        resolve({ stdout, code, timedOut });
+        const lines = stderr
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter(Boolean);
+        resolve({
+          stdout,
+          code,
+          timedOut,
+          error: timedOut ? "timed out" : (lines.at(-1) ?? "").slice(0, 200),
+        });
       };
-      child.on("error", () => done(null));
+      child.on("error", (e) => {
+        stderr += `\n${e.message}`;
+        done(null);
+      });
       child.on("close", (code) => done(code));
     });
   }
@@ -252,6 +274,8 @@ export interface AgentResult {
   name: string;
   runs: number;
   failedRuns: number;
+  /** The agent's own error message from the first failed run, if any. */
+  firstError: string | null;
   files: FileResult[];
   obey: { passed: number; runs: number; low: number; high: number } | null;
 }
@@ -289,10 +313,17 @@ export async function runCanaries(
       const cwd = path.join(dir, launchRel);
       const seen = new Map<string, number>();
       let failedRuns = 0;
+      let firstError: string | null = null;
+      const failed = (out: RunOutput) => {
+        if (!out.timedOut && out.code === 0) return false;
+        failedRuns++;
+        firstError ??= out.error || `exit code ${out.code ?? "none"}`;
+        return true;
+      };
       for (let i = 0; i < plan.runs; i++) {
         opts.onProgress?.(`${agent.spec.name}: load run ${i + 1}/${plan.runs}`);
         const out = await session.run(agent.command, LOAD_PROMPT, cwd, opts.timeoutMs);
-        if (out.timedOut || out.code !== 0) failedRuns++;
+        failed(out);
         for (const w of wordsIn(out.stdout)) seen.set(w, (seen.get(w) ?? 0) + 1);
       }
       let obey: AgentResult["obey"] = null;
@@ -301,7 +332,7 @@ export async function runCanaries(
         for (let i = 0; i < plan.runs; i++) {
           opts.onProgress?.(`${agent.spec.name}: obey run ${i + 1}/${plan.runs}`);
           const out = await session.run(agent.command, OBEY_PROMPT, cwd, opts.timeoutMs);
-          if (out.timedOut || out.code !== 0) failedRuns++;
+          failed(out);
           if (
             out.stdout
               .trimStart()
@@ -318,6 +349,7 @@ export async function runCanaries(
         name: agent.spec.name,
         runs: plan.runs,
         failedRuns,
+        firstError,
         obey,
         files: agent.files.map((f) => {
           const n = seen.get(f.word) ?? 0;

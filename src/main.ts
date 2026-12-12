@@ -1,4 +1,4 @@
-import { statSync, writeFileSync } from "node:fs";
+import { mkdirSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { planCanaries, renderResults, runCanaries, Session } from "./canary/index.ts";
@@ -6,7 +6,8 @@ import { loadTopics } from "./check/conflicts.ts";
 import type { Analysis } from "./check/index.ts";
 import { analyze } from "./check/index.ts";
 import { discover, type Project } from "./discover/index.ts";
-import { applyFixes, PartialWriteError, planFixes } from "./fix/index.ts";
+import { applyFixes, FixWriteError, planFixes } from "./fix/index.ts";
+import { rel } from "./fix/plan.ts";
 import { painter, renderBeforeAfter, renderPlan } from "./fix/render.ts";
 import { NAME, VERSION } from "./meta.ts";
 import { renderJson, renderText } from "./report/index.ts";
@@ -79,22 +80,12 @@ export async function main(argv: string[], io: Io, env: Env): Promise<number> {
   }
   const { values } = parsed;
   const first = parsed.positionals[0];
-  const command = first === "fix" || first === "badge" || first === "test" ? first : "report";
+  // A subcommand must come before any `--`; after it, "fix", "badge" or "test" is a directory.
+  const dashDash = argv.indexOf("--");
+  const beforeDashDash = first !== undefined && (dashDash === -1 || argv.indexOf(first) < dashDash);
+  const command =
+    beforeDashDash && (first === "fix" || first === "badge" || first === "test") ? first : "report";
   const positionals = command === "report" ? parsed.positionals : parsed.positionals.slice(1);
-  const format = values.json ? "json" : (values.format ?? "text");
-  if (!["text", "json", "sarif"].includes(format)) {
-    io.err(`${NAME}: --format must be text, json or sarif\n`);
-    return 2;
-  }
-  const failOn = values["fail-on"] ?? "error";
-  if (!["error", "warning", "info", "never"].includes(failOn)) {
-    io.err(`${NAME}: --fail-on must be error, warning, info or never\n`);
-    return 2;
-  }
-  if (values.ci && command === "fix") {
-    io.err(`${NAME}: fix doesn't run with --ci; run it locally\n`);
-    return 2;
-  }
   if (values.version) {
     io.out(`${VERSION}\n`);
     return 0;
@@ -102,6 +93,26 @@ export async function main(argv: string[], io: Io, env: Env): Promise<number> {
   if (values.help) {
     io.out(HELP);
     return 0;
+  }
+  const usage = (message: string) => {
+    io.err(`${NAME}: ${message}\n`);
+    return 2;
+  };
+  if (values.json && values.format && values.format !== "json") {
+    return usage("--json and --format disagree; use one");
+  }
+  // Empty values (an unset CI variable) mean the default.
+  const format = values.json ? "json" : values.format || "text";
+  if (!["text", "json", "sarif"].includes(format))
+    return usage("--format must be text, json or sarif");
+  const failOn = values["fail-on"] || "error";
+  if (!["error", "warning", "info", "never"].includes(failOn)) {
+    return usage("--fail-on must be error, warning, info or never");
+  }
+  if (values["fail-on"] && !values.ci) return usage("--fail-on only applies with --ci");
+  if (values.ci && command === "fix") return usage("fix doesn't run with --ci; run it locally");
+  if (command !== "report" && (values.output || values.format)) {
+    return usage(`${command} doesn't support --output or --format`);
   }
   if (positionals.length > 1) {
     io.err(`${NAME}: expected at most one path, got ${positionals.length}\n`);
@@ -132,7 +143,8 @@ export async function main(argv: string[], io: Io, env: Env): Promise<number> {
   }
 
   // In CI, home is out unless asked for: the result must not depend on the runner's home.
-  const useHome = values.ci ? values.home === true : values.home !== false;
+  // In CI and for the badge, home is out unless asked for: neither may depend on whose machine runs it.
+  const useHome = values.ci || command === "badge" ? values.home === true : values.home !== false;
   const run = (): ReturnType<typeof analyze> => {
     const project: Project = discover({
       cwd: launch,
@@ -151,10 +163,7 @@ export async function main(argv: string[], io: Io, env: Env): Promise<number> {
 
   if (command === "fix") {
     const paint = painter(color);
-    if (values.json || values.format) {
-      io.err(`${NAME}: fix prints a diff; --json and --format aren't supported here\n`);
-      return 2;
-    }
+    if (values.json) return usage("fix prints a diff; --json isn't supported here");
     const plan = planFixes(analysis, (p) => analyze(specs, p, topics));
     io.out(renderPlan(plan, analysis, paint));
     if (plan.fixes.length === 0 || values["dry-run"]) return 0;
@@ -175,9 +184,13 @@ export async function main(argv: string[], io: Io, env: Env): Promise<number> {
     try {
       applyFixes(plan);
     } catch (error) {
-      io.err(
-        `${NAME}: ${error instanceof Error ? error.message : String(error)}; nothing was written\n`,
-      );
+      if (!(error instanceof FixWriteError)) throw error;
+      const show = (abs: string) => rel(analysis.project, abs);
+      const written =
+        error.written.length > 0
+          ? `; already written: ${error.written.map(show).join(", ")}`
+          : "; nothing was written";
+      io.err(`${NAME}: ${show(error.file)}: ${error.reason}${written}\n`);
       return 1;
     }
     io.out(`\n${renderBeforeAfter(analysis, run(), paint)}`);
@@ -200,7 +213,14 @@ export async function main(argv: string[], io: Io, env: Env): Promise<number> {
         ? renderSarif(analysis, { base })
         : renderText(analysis, { base, color, verbose: values.verbose === true });
   if (values.output) {
-    writeFileSync(path.resolve(env.cwd, values.output), report);
+    const file = path.resolve(env.cwd, values.output);
+    try {
+      mkdirSync(path.dirname(file), { recursive: true });
+      writeFileSync(file, report);
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      return usage(`cannot write ${values.output}: ${reason}`);
+    }
   } else {
     io.out(report);
   }

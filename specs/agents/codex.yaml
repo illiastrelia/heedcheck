@@ -11,8 +11,9 @@ docs:
   - https://learn.chatgpt.com/docs/build-skills
   - https://learn.chatgpt.com/docs/non-interactive-mode
 headless:
-  command: [codex, exec, "{prompt}"]
-  source: https://learn.chatgpt.com/docs/non-interactive-mode
+  # --skip-git-repo-check: heedcheck test runs in a temporary copy, which Codex doesn't trust.
+  command: [codex, exec, --skip-git-repo-check, "{prompt}"]
+  source: https://learn.chatgpt.com/docs/developer-commands?surface=cli
   checked: 2026-12-12
 rules:
   - id: global

@@ -8,6 +8,7 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  statSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
@@ -196,6 +197,30 @@ describe("fix safety", () => {
     m.cleanup();
   });
 
+  it.skipIf(process.platform === "win32")("keeps a file's permissions", async () => {
+    const m = materialize(
+      specsFixture("-- AGENTS.md --\n- Shared.\n-- CLAUDE.md --\n- Private rules.\n"),
+    );
+    chmodSync(path.join(m.project, "CLAUDE.md"), 0o600);
+    await plan(m);
+    expect(readFileSync(path.join(m.project, "CLAUDE.md"), "utf8")).toContain("@AGENTS.md");
+    expect(statSync(path.join(m.project, "CLAUDE.md")).mode & 0o777).toBe(0o600);
+    m.cleanup();
+  });
+
+  it("refuses to create a file where a directory exists, and says nothing was written", async () => {
+    const m = materialize(specsFixture("-- CLAUDE.md --\n- Lone rules.\n"));
+    mkdirSync(path.join(m.project, "GEMINI.md"));
+    const r = await plan(m);
+    expect(r.code).toBe(1);
+    expect(r.err).toContain(
+      "./GEMINI.md: something already exists at this path; nothing was written",
+    );
+    expect(r.err).not.toContain(m.dir);
+    expect(existsSync(path.join(m.project, "AGENTS.md"))).toBe(false);
+    m.cleanup();
+  });
+
   it("keeps CRLF line endings", async () => {
     const m = materialize(specsFixture("-- AGENTS.md --\n- Shared.\n"));
     writeFileSync(path.join(m.project, "CLAUDE.md"), "- Claude rules.\r\n- More.\r\n");
@@ -250,30 +275,36 @@ describe("unifiedDiff applies with git", () => {
     return rand(3) === 0 ? text : text === "" ? "" : `${text}\n`;
   };
 
-  it.skipIf(!hasGit)("for 200 random pairs", () => {
-    const dir = mkdtempSync(path.join(os.tmpdir(), "heedcheck-diff-"));
-    try {
-      spawnSync("git", ["init", "-q"], { cwd: dir });
-      let checked = 0;
-      for (let i = 0; i < 200; i++) {
-        const before = make();
-        const after = make();
-        const patch = unifiedDiff(
-          "f.md",
-          before === "" ? null : before,
-          after === "" ? null : after,
-        );
-        if (patch === "" || before === "" || after === "") continue;
-        writeFileSync(path.join(dir, "f.md"), before);
-        writeFileSync(path.join(dir, "p.diff"), patch);
-        const r = spawnSync("git", ["apply", "p.diff"], { cwd: dir, encoding: "utf8" });
-        expect(r.status, `${JSON.stringify({ before, after, patch, err: r.stderr })}`).toBe(0);
-        expect(readFileSync(path.join(dir, "f.md"), "utf8")).toBe(after);
-        checked++;
+  it.skipIf(!hasGit)(
+    "for 200 random pairs",
+    () => {
+      const dir = mkdtempSync(path.join(os.tmpdir(), "heedcheck-diff-"));
+      try {
+        spawnSync("git", ["init", "-q"], { cwd: dir });
+        // Windows runners default to autocrlf, which would rewrite line endings on apply.
+        spawnSync("git", ["config", "core.autocrlf", "false"], { cwd: dir });
+        let checked = 0;
+        for (let i = 0; i < 200; i++) {
+          const before = make();
+          const after = make();
+          const patch = unifiedDiff(
+            "f.md",
+            before === "" ? null : before,
+            after === "" ? null : after,
+          );
+          if (patch === "" || before === "" || after === "") continue;
+          writeFileSync(path.join(dir, "f.md"), before);
+          writeFileSync(path.join(dir, "p.diff"), patch);
+          const r = spawnSync("git", ["apply", "p.diff"], { cwd: dir, encoding: "utf8" });
+          expect(r.status, `${JSON.stringify({ before, after, patch, err: r.stderr })}`).toBe(0);
+          expect(readFileSync(path.join(dir, "f.md"), "utf8")).toBe(after);
+          checked++;
+        }
+        expect(checked).toBeGreaterThan(50);
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
       }
-      expect(checked).toBeGreaterThan(50);
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
-  });
+    },
+    120_000,
+  );
 });

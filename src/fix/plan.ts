@@ -321,11 +321,24 @@ export function planFixes(analysis: Analysis, reanalyze?: Reanalyze): Plan {
       }
     }
   };
-  for (let pass = 0; pass < (reanalyze ? 5 : 1); pass++) {
+  // Each pass that continues accepts at least one fix, and each finding yields at most one, so
+  // this bound is never reached in practice; if it is, say so rather than stop silently.
+  const maxPasses = reanalyze ? analysis.findings.length + 5 : 1;
+  let settled = !reanalyze;
+  for (let pass = 0; pass < maxPasses; pass++) {
     const accepted = fixes.length;
     suggestions = [];
     runProviders(current);
-    if (fixes.length === accepted) break;
+    if (fixes.length === accepted) {
+      settled = true;
+      break;
+    }
+  }
+  if (!settled) {
+    skipNotes.push({
+      file: root,
+      text: "more fixes may be possible; run fix again after applying these",
+    });
   }
   const titles = new Set(fixes.map((f) => f.title));
   const seen = new Set<string>();
@@ -374,9 +387,14 @@ function regression(
   const lost = [...blocked(after)].find((id) => !was.has(id));
   if (lost)
     return `leave ${after.agents.find((a) => a.id === lost)?.name ?? lost} without project instructions`;
-  // Content that moves (CLAUDE.md into AGENTS.md) takes its findings along; same text isn't new.
-  const key = (f: Finding) => `${f.check}\0${plain(f, project)}`;
-  const had = new Set(before.findings.map(key));
+  // Findings are compared per file. Content that moves (CLAUDE.md into AGENTS.md) takes its
+  // findings along, so for a move the old file's findings count as the new file's.
+  const key = (f: Finding, file = f.file) => `${f.check}\0${file}\0${plain(f, project)}`;
+  const movedTo = (file: string) => {
+    if (fixId !== "adopt-agents-md") return file;
+    return path.basename(file) === "CLAUDE.md" ? path.join(path.dirname(file), "AGENTS.md") : file;
+  };
+  const had = new Set(before.findings.flatMap((f) => [key(f), key(f, movedTo(f.file))]));
   const added = after.findings.find(
     (f) => !CONTENT_CHECKS.has(f.check) && f.check !== "no-instructions" && !had.has(key(f)),
   );

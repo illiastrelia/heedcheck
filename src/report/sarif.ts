@@ -1,6 +1,6 @@
 import type { Analysis } from "../check/index.ts";
-import { type DisplayRoots, displayPath } from "../core/paths.ts";
-import { resolveRefs } from "../core/refs.ts";
+import { type DisplayRoots, displayPath, isInside } from "../core/paths.ts";
+import { refsIn, resolveRefs } from "../core/refs.ts";
 import type { Severity } from "../core/types.ts";
 import { NAME, VERSION } from "../meta.ts";
 
@@ -33,14 +33,20 @@ const RULES: Record<string, string> = {
  * about files outside the project (home, parents) are left out, since code scanning can't show them.
  */
 export function renderSarif(analysis: Analysis, opts: { base: string }): string {
-  const roots: DisplayRoots = { cwd: opts.base, home: analysis.project.home };
+  // %SRCROOT% is the repository root, whatever path was passed on the command line.
+  const root = analysis.project.gitRoot ?? opts.base;
+  const roots: DisplayRoots = { cwd: root, home: analysis.project.home };
   const show = (abs: string) => displayPath(abs, roots);
-  const ids = [...new Set(analysis.findings.map((f) => f.check))].sort();
   const results = analysis.findings
-    .map((f) => ({ f, p: show(f.file) }))
-    .filter(({ p }) => p === "." || p.startsWith("./"))
+    .map((f) => {
+      // "No project instructions" is about the project, not a file: point at the shared file the
+      // other agents read, which is where the fix goes.
+      const target = f.check === "no-instructions" ? (refsIn(f.message)[0] ?? f.file) : f.file;
+      return { f, p: show(target) };
+    })
+    .filter(({ p }) => p.startsWith("./"))
     .map(({ f, p }) => {
-      const uri = p === "." ? "." : p.slice(2);
+      const uri = p.slice(2).split("/").map(encodeURIComponent).join("/");
       const region = f.line ? { region: { startLine: f.line } } : {};
       return {
         ruleId: f.check,
@@ -52,6 +58,7 @@ export function renderSarif(analysis: Analysis, opts: { base: string }): string 
         ...(f.agents.length > 0 ? { properties: { agents: f.agents } } : {}),
       };
     });
+  const ids = [...new Set(results.map((r) => r.ruleId))].sort();
   const sarif = {
     $schema: "https://json.schemastore.org/sarif-2.1.0.json",
     version: "2.1.0",
@@ -82,7 +89,9 @@ export function renderBadge(analysis: Analysis): string {
   const blocked = new Set(
     analysis.findings.find((f) => f.check === "no-instructions")?.agents ?? [],
   );
-  const ok = analysis.agents.filter((a) => !blocked.has(a.id) && a.start.length > 0).length;
+  const ok = analysis.agents.filter(
+    (a) => !blocked.has(a.id) && a.start.some((f) => isInside(f.file, analysis.project.root)),
+  ).length;
   const color =
     analysis.summary.error > 0 ? "red" : ok === total ? "brightgreen" : ok > 0 ? "yellow" : "red";
   const message = encodeURIComponent(`${ok}/${total} agents`).replace(/-/g, "--");

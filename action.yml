@@ -25,11 +25,24 @@ inputs:
 runs:
   using: composite
   steps:
+    # Use the job's own Node.js when it is new enough, so later steps keep the version the
+    # caller set up; otherwise install one (without touching the caller's npm cache).
+    - name: Check Node.js
+      id: node
+      shell: bash
+      run: |
+        if node -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>=24||(a===22&&b>=18)?0:1)' 2>/dev/null; then
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "ok=false" >> "$GITHUB_OUTPUT"
+        fi
     - uses: actions/setup-node@v7
+      if: steps.node.outputs.ok != 'true'
       with:
         node-version: 24
+        package-manager-cache: false
     - name: Build heedcheck from source
-      if: inputs.version == 'source'
+      if: inputs.version == 'source' || inputs.version == ''
       shell: bash
       working-directory: ${{ github.action_path }}
       run: npm ci --no-audit --no-fund --loglevel=error && npm run build
@@ -43,14 +56,16 @@ runs:
         HC_SARIF: ${{ inputs.sarif-file }}
         HC_ACTION_PATH: ${{ github.action_path }}
       run: |
-        if [ "$HC_VERSION" = "source" ]; then
+        if [ -z "$HC_VERSION" ] || [ "$HC_VERSION" = "source" ]; then
           hc=(node "$HC_ACTION_PATH/dist/cli.js")
         else
           hc=(npx --yes "heedcheck@$HC_VERSION")
         fi
-        args=("$HC_PATH")
-        if [ -n "$HC_FROM" ]; then args+=(--from "$HC_FROM"); fi
+        opts=()
+        if [ -n "$HC_FROM" ]; then opts+=("--from=$HC_FROM"); fi
+        # The path goes last, after --, so a value starting with "-" isn't read as an option.
+        target=(-- "${HC_PATH:-.}")
         if [ -n "$HC_SARIF" ]; then
-          "${hc[@]}" "${args[@]}" --ci --fail-on never --format sarif --output "$HC_SARIF"
+          "${hc[@]}" "${opts[@]}" --ci --fail-on never --format sarif --output "$HC_SARIF" "${target[@]}"
         fi
-        "${hc[@]}" "${args[@]}" --ci --fail-on "$HC_FAIL_ON"
+        "${hc[@]}" "${opts[@]}" --ci --fail-on "${HC_FAIL_ON:-error}" "${target[@]}"

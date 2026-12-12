@@ -52,12 +52,14 @@ npm install && npm run build && node dist/cli.js --version
 
 ## Commands
 
-| Command            | What it does                                                                                                                     | Status |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| `heedcheck [path]` | Static report: per agent, the files loaded at start, the files loaded on demand, and the problems. Offline, free, deterministic. | M2     |
-| `heedcheck fix`    | Proposes fixes as a unified diff, applies them after confirmation (`--yes` skips it), then prints before → after.                | M4     |
-| `heedcheck --ci`   | Same analysis, non-zero exit on errors, `--json` / SARIF output, GitHub Action.                                                  | M5     |
-| `heedcheck test`   | Optional canary compliance tests that run your installed agents with your own keys.                                              | M6     |
+| Command | What it does | Status |
+| --- | --- | --- |
+| `heedcheck [path]` | Static report: per agent, the files loaded at start, the files loaded on demand, and the problems. Offline, free, deterministic. `--from <dir>` simulates launching in a subdirectory, `--no-home` leaves out `~`. | ✓ |
+| `heedcheck fix [path]` | Proposes fixes as a unified diff, applies them after confirmation (`--yes` skips it, `--dry-run` only shows them), then prints before → after. | ✓ |
+| `heedcheck --ci` | Same analysis, exits 1 on problems at `--fail-on` (`error`, `warning`, `info` or `never`; default `error`) or worse; home left out unless `--home`. | ✓ |
+| `--format text\|json\|sarif`, `--output <file>` | Output format (SARIF for GitHub code scanning), written to a file instead of stdout. | ✓ |
+| `heedcheck badge [path]` | Prints a README badge: how many agents get your project instructions. | ✓ |
+| `heedcheck test` | Optional canary compliance tests that run your installed agents with your own keys. | M6 |
 
 Agents: Claude Code, Codex CLI, Gemini CLI, Cursor (Agents Window), Grok CLI (Cursor's terminal UI), GitHub Copilot CLI. Every loading rule cites its source: see [docs/research/](docs/research/).
 
@@ -102,13 +104,14 @@ jobs:
           fail-on: error          # or warning, info, never
           sarif-file: heedcheck.sarif
       - uses: github/codeql-action/upload-sarif@v4
-        if: always()
+        if: always() && hashFiles('heedcheck.sarif') != ''
         with:
           sarif_file: heedcheck.sarif
 ```
 
-Problems then show up as code-scanning annotations on the lines they're about. Without the
-Action: `npx heedcheck --ci`.
+Problems then show up as code-scanning annotations on the lines they're about (code scanning is
+free for public repositories; private ones need GitHub Advanced Security). Once heedcheck is
+published to npm, `npx heedcheck --ci` works without the Action.
 
 Badge: `npx heedcheck badge` prints Markdown like
 [![heedcheck: 6/6 agents get instructions](https://img.shields.io/badge/instructions-6%2F6%20agents-brightgreen)](https://github.com/illiastrelia/heedcheck).
