@@ -26,5 +26,13 @@ process.exitCode = await main(
     stdinTTY: process.stdin.isTTY === true,
     vars: process.env,
     confirm,
+    onInterrupt: (cleanup) => {
+      for (const signal of ["SIGINT", "SIGTERM"] as const) {
+        process.once(signal, () => {
+          cleanup();
+          process.exit(130);
+        });
+      }
+    },
   },
 );

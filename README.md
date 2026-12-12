@@ -2,8 +2,8 @@
 
 **Is each coding agent actually getting your instructions? And does it obey them?**
 
-> **Status: pre-alpha.** The report, `fix`, `--ci` and the GitHub Action work; `test` is on the
-> [roadmap](docs/plan.md). Design: [docs/design.md](docs/design.md).
+> **Status: pre-alpha.** The report, `fix`, `--ci`, the GitHub Action and `test` work. Roadmap:
+> [docs/plan.md](docs/plan.md). Design: [docs/design.md](docs/design.md).
 
 You write `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, Cursor rules, Copilot instructions and skills.
 Every agent has its own rules for which of those files it loads, from where, in what order, and
@@ -128,10 +128,30 @@ Badge: `npx heedcheck badge` prints Markdown like
 Dead globs, missing `applyTo` and ambiguous imports are listed under "Needs a person" with hints.
 `fix` never writes outside the project and never touches your home directory.
 
+## `heedcheck test`
+
+The static report is a simulation. `heedcheck test` checks it against the real agents you have
+installed (Claude Code, Codex CLI, Gemini CLI, Grok CLI and Copilot CLI have documented headless
+modes):
+
+1. It copies your instruction files into a temporary folder. **Your files are never modified.**
+2. Each copy gets a unique canary word (`HC3F9A21`), and the agent's first file gets the rule
+   "Start every reply with the exact word HCOBEY".
+3. It runs each agent `--runs` times (default 3) with a prompt asking for the canary words, and
+   again with a plain question to see whether the rule was obeyed.
+4. Replies are checked by exact string match: no model judges another model. You get, per file,
+   how often the agent saw it, and an obey rate with a 95% interval.
+5. If the agent sees a file the simulation says it doesn't load (or misses one it should), that's
+   a **spec mismatch**: please open an issue with the output.
+
+It shows the plan and asks before running (`--yes` to skip), caps the total number of agent runs
+with `--budget` (default 12), and deletes the temporary folder when done, also on Ctrl-C.
+
 ## Privacy
 
-The default and `--ci` modes never send anything over the network. Only `heedcheck test` (which runs
-your own agents) and the future opt-in `--deep` mode do, and only when you run them.
+The default, `fix` and `--ci` modes never send anything over the network. Only `heedcheck test`
+does, by running your own agents (which send the copied instruction files to their model), and
+only after you confirm.
 
 ## Roadmap
 

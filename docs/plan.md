@@ -146,22 +146,27 @@ has an `.expected.fix.txt`; applying the plan and planning again yields no fixes
 
 ---
 
-## M6 — `heedcheck test` (canary compliance)
+## M6 — `heedcheck test` (canary compliance) (done 2026-12-12, real-agent run pending approval)
 
 **Goal:** an optional command that checks, with the user's own agents, that instructions are both
 loaded and obeyed.
 
-- [ ] Detect which launch agents are installed; run only those
-- [ ] Headless runner per agent, using each agent's documented non-interactive mode
-- [ ] Canary rules with deterministic checks (string or file), no LLM judge
-- [ ] N runs per agent with a pass-rate interval
-- [ ] Cost estimate up front and `--budget` cap (design open question 5)
-- [ ] Guaranteed file restoration, including on Ctrl-C and crashes
-- [ ] Spec-mismatch detection: simulation says a file loads but the agent didn't see it
-- [ ] macOS and Linux first; Windows best-effort
+- [x] Find installed agents on PATH; run only those with a documented headless command (Cursor's
+      editor has none, so it's skipped)
+- [x] Headless runner per agent from each spec's `headless.command`
+- [x] Canaries: a unique `HC…` word per instruction file, an obey rule in the first loaded file;
+      deterministic checks (exact words, reply prefix), no LLM judge
+- [x] `--runs` per agent and probe, Wilson 95% interval for the obey rate
+- [x] `--budget` caps total invocations (runs are reduced to fit); plan shown and confirmed first
+- [x] Never edits the user's files: works on a temporary copy, deleted afterwards and on Ctrl-C
+- [x] Spec-mismatch detection in both directions; exit 1 on a mismatch
+- [x] Tests with a fake agent (`test/fake-agent.mjs`): pass, mismatch, not installed, budget,
+      confirmation, files untouched, Ctrl-C cleanup
+- [ ] Run on a fixture with at least 2 real agents (Claude Code and Codex CLI are installed
+      here): **waiting for the user's approval**, since runs use their quota
 
 **Done when:** it runs safely on a fixture for at least 2 agents, and files are restored even on
-Ctrl-C.
+Ctrl-C. (Ctrl-C cleanup ✓; real-agent run pending approval)
 
 ---
 
