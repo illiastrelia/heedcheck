@@ -1,0 +1,70 @@
+src/check/index.ts
+  2d671dc7f1dca60a 76,78,104,106-111,193-194,196-198
+
+src/parse/frontmatter.ts
+  2d671dc7f1dca60a 8-15,28,31,37-39,47-48,52-81
+
+src/simulate/index.ts
+  2d671dc7f1dca60a 242-250,257-258,597-608,612-614
+
+test/fixtures/frontmatter-alias.expected.fix.txt
+  2d671dc7f1dca60a 9-11
+
+test/fixtures/frontmatter-alias.expected.json
+  2d671dc7f1dca60a 51,150,154,160
+
+test/fixtures/frontmatter-alias.expected.txt
+  2d671dc7f1dca60a 9,26-28
+
+test/fixtures/frontmatter-cursor-style.expected.fix.txt
+  2d671dc7f1dca60a 1-12
+
+test/fixtures/frontmatter-cursor-style.expected.json
+  2d671dc7f1dca60a 1-154
+
+test/fixtures/frontmatter-cursor-style.expected.txt
+  2d671dc7f1dca60a 1-29
+
+test/fixtures/frontmatter-cursor-style.txt
+  2d671dc7f1dca60a 1-26
+
+test/fixtures/import-not-a-path.expected.fix.txt
+  2d671dc7f1dca60a 7,11-12,18,22-23,34-35,39-45
+
+test/fixtures/import-not-a-path.expected.json
+  2d671dc7f1dca60a 15,21-28,45,47-52,57,67,73,77-82,88,94-101,122-125,140-143,161,174-182,187
+
+test/fixtures/import-not-a-path.expected.txt
+  2d671dc7f1dca60a 3,5,8-9,12,14,16,18,22-23,26-27,30-32,34
+
+test/fixtures/import-not-a-path.txt
+  2d671dc7f1dca60a 6-7,10-11
+
+test/symlink.test.ts
+  2d671dc7f1dca60a 18-34
+
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "base_commit_sha": "15ce134aa84fdc8c5de976e412533dce74ff990f",
+  "prompts": {
+    "2d671dc7f1dca60a": {
+      "tool": "unknown",
+      "id": "8593115f-6f0a-4155-926c-484af766a77c",
+      "model": "unknown",
+      "author": {
+        "human": "Illia Strelia <illia.strelia.dev@gmail.com>"
+      },
+      "total_additions": 421,
+      "total_deletions": 55,
+      "sparkey": {
+        "attribution_precision": "commit"
+      }
+    }
+  },
+  "sparkey": {
+    "client_version": ""
+  }
+}
+Sparkey-Session-Id: 8593115f-6f0a-4155-926c-484af766a77c
+Sparkey-Contributor-Uuid: d9a3787c-63f0-416c-8306-ba2528498286
