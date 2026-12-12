@@ -1,0 +1,55 @@
+.github/workflows/ci.yml
+  2d671dc7f1dca60a 50-78
+
+AGENTS.md
+  2d671dc7f1dca60a 33
+
+README.md
+  2d671dc7f1dca60a 105,110-112
+
+action.yml
+  2d671dc7f1dca60a 28-38,40,43,45,59,64-67,69,71
+
+docs/design.md
+  2d671dc7f1dca60a 83
+
+docs/plan.md
+  2d671dc7f1dca60a 144-146,150-152
+
+package.json
+  2d671dc7f1dca60a 21,62
+
+src/main.ts
+  2d671dc7f1dca60a 1,81-100,130-131,150,196-203
+
+src/report/sarif.ts
+  2d671dc7f1dca60a 2-3,36-38,41-47,49,61,92-94
+
+test/ci.test.ts
+  2d671dc7f1dca60a 56-111,131-168
+
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "base_commit_sha": "8655c1c02260615549df1d8f1f7486482334e8d2",
+  "prompts": {
+    "2d671dc7f1dca60a": {
+      "tool": "unknown",
+      "id": "8593115f-6f0a-4155-926c-484af766a77c",
+      "model": "unknown",
+      "author": {
+        "human": "Illia Strelia <illia.strelia.dev@gmail.com>"
+      },
+      "total_additions": 207,
+      "total_deletions": 48,
+      "sparkey": {
+        "attribution_precision": "commit"
+      }
+    }
+  },
+  "sparkey": {
+    "client_version": ""
+  }
+}
+Sparkey-Session-Id: 8593115f-6f0a-4155-926c-484af766a77c
+Sparkey-Contributor-Uuid: d9a3787c-63f0-416c-8306-ba2528498286
