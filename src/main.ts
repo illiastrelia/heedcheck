@@ -1,8 +1,19 @@
-import { mkdirSync, statSync, writeFileSync } from "node:fs";
+import { mkdirSync, realpathSync, statSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
+import {
+  foreignInstructions,
+  nothingMeasured,
+  planCanaries,
+  renderResults,
+  runCanaries,
+  Session,
+} from "./canary/index.ts";
 import { loadTopics } from "./check/conflicts.ts";
+import type { Analysis } from "./check/index.ts";
 import { analyze } from "./check/index.ts";
+import { isInside } from "./core/paths.ts";
 import { discover, type Project } from "./discover/index.ts";
 import { applyFixes, FixWriteError, planFixes } from "./fix/index.ts";
 import { rel } from "./fix/plan.ts";
@@ -11,6 +22,7 @@ import { NAME, VERSION } from "./meta.ts";
 import { renderJson, renderText } from "./report/index.ts";
 import { renderBadge, renderSarif } from "./report/sarif.ts";
 import { loadSpecs } from "./simulate/load.ts";
+import type { Spec } from "./simulate/spec.ts";
 
 const HELP = `${NAME} v${VERSION}
 
@@ -21,6 +33,7 @@ Usage:
   ${NAME} [path]            report for the project at path (default: .)
   ${NAME} fix [path]        show fixes as a diff, apply them after you confirm
   ${NAME} badge [path]      print a Markdown badge for your README
+  ${NAME} test [path]       run installed agents headlessly with canary words (uses your quota)
 
 Options:
   --from <dir>              simulate launching the agent in <dir> (relative to path)
@@ -29,11 +42,16 @@ Options:
   --output <file>           write the report to <file> instead of stdout
   --ci                      exit 1 on problems at --fail-on or worse; home left out
   --fail-on <error|warning|info|never>   default: error
+  --agents <ids>            test: only these agents (comma-separated spec ids)
+  --runs <n>                test: runs per agent and probe (default 3)
+  --budget <n>              test: most agent invocations in total (default 12)
+  --timeout <seconds>       test: per run (default 180)
+  --workdir <dir>           test: where temporary copies go (default: the system temp dir)
   --no-home                 leave out files in your home directory
   --home                    include them (default)
   --specs <dir>             use agent specs from <dir> instead of the bundled ones
   --verbose                 list every skill
-  --yes                     fix: apply without asking
+  --yes                     fix, test: go ahead without asking
   --dry-run                 fix: show the diff, change nothing
   --no-color                disable colors (also NO_COLOR=1)
   -v, --version             print the version
@@ -46,6 +64,12 @@ export interface Io {
 }
 
 export interface Env {
+  /** PATH, for finding installed agents. */
+  path?: string;
+  /** Directory for temporary workspaces (`heedcheck test`); defaults to the system temp dir. */
+  tmpdir?: string;
+  /** Called with a cleanup function that must run on exit and on SIGINT/SIGTERM/SIGHUP. */
+  onInterrupt?: (cleanup: () => void) => void;
   cwd: string;
   home: string;
   isTTY: boolean;
@@ -68,10 +92,11 @@ export async function main(argv: string[], io: Io, env: Env): Promise<number> {
   }
   const { values } = parsed;
   const first = parsed.positionals[0];
-  // A subcommand must come before any `--`; after it, "fix" or "badge" is a directory name.
+  // A subcommand must come before any `--`; after it, "fix", "badge" or "test" is a directory.
   const dashDash = argv.indexOf("--");
   const beforeDashDash = first !== undefined && (dashDash === -1 || argv.indexOf(first) < dashDash);
-  const command = beforeDashDash && (first === "fix" || first === "badge") ? first : "report";
+  const command =
+    beforeDashDash && (first === "fix" || first === "badge" || first === "test") ? first : "report";
   const positionals = command === "report" ? parsed.positionals : parsed.positionals.slice(1);
   if (values.version) {
     io.out(`${VERSION}\n`);
@@ -98,6 +123,10 @@ export async function main(argv: string[], io: Io, env: Env): Promise<number> {
   }
   if (values["fail-on"] && !values.ci) return usage("--fail-on only applies with --ci");
   if (values.ci && command === "fix") return usage("fix doesn't run with --ci; run it locally");
+  const testOnly = ["agents", "runs", "budget", "timeout", "workdir"] as const;
+  if (command !== "test" && testOnly.some((k) => values[k] !== undefined)) {
+    return usage("--agents, --runs, --budget, --timeout and --workdir only apply to test");
+  }
   if (command !== "report" && (values.output || values.format)) {
     return usage(`${command} doesn't support --output or --format`);
   }
@@ -184,6 +213,10 @@ export async function main(argv: string[], io: Io, env: Env): Promise<number> {
     return 0;
   }
 
+  if (command === "test") {
+    return runTestCommand(values, analysis, specs, io, env);
+  }
+
   if (command === "badge") {
     io.out(renderBadge(analysis));
     return 0;
@@ -240,6 +273,11 @@ function parse(argv: string[]) {
       output: { type: "string" },
       ci: { type: "boolean" },
       "fail-on": { type: "string" },
+      agents: { type: "string" },
+      runs: { type: "string" },
+      budget: { type: "string" },
+      timeout: { type: "string" },
+      workdir: { type: "string" },
     },
   });
 }
@@ -249,5 +287,147 @@ function isDir(p: string): boolean {
     return statSync(p).isDirectory();
   } catch {
     return false;
+  }
+}
+
+async function runTestCommand(
+  values: ReturnType<typeof parse>["values"],
+  analysis: Analysis,
+  specs: Spec[],
+  io: Io,
+  env: Env,
+): Promise<number> {
+  const usage = (message: string) => {
+    io.err(`${NAME}: ${message}\n`);
+    return 2;
+  };
+  const num = (v: string | undefined, d: number, max: number) => {
+    if (v === undefined) return d;
+    if (!/^\d+$/.test(v)) return Number.NaN;
+    const n = Number(v);
+    return n >= 1 && n <= max ? n : Number.NaN;
+  };
+  const runs = num(values.runs, 3, 100);
+  const budget = num(values.budget, 12, 10_000);
+  const timeout = num(values.timeout, 180, 86_400);
+  if (![runs, budget, timeout].every(Number.isInteger)) {
+    return usage("--runs (1–100), --budget (1–10000) and --timeout (1–86400 s) take whole numbers");
+  }
+  const wanted = values.agents
+    ?.split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const unknown = wanted?.filter((id) => !specs.some((s) => s.id === id)) ?? [];
+  if (unknown.length > 0) {
+    return usage(
+      `unknown agent ${unknown.join(", ")}; known: ${specs.map((s) => s.id).join(", ")}`,
+    );
+  }
+
+  // The temporary workspaces go outside the project, in a directory with no instruction files
+  // above it (agents that walk parents would load those).
+  const parent = path.resolve(env.cwd, values.workdir ?? env.tmpdir ?? os.tmpdir());
+  if (!isDir(parent)) return usage(`--workdir is not a directory: ${parent}`);
+  // Compare real paths (macOS /var is /private/var; symlinks can point into the project). A
+  // project inside the temp directory is fine: the workspace is a sibling, not a child.
+  if (isInside(realpathSync(parent), realpathSync(analysis.project.root))) {
+    return usage("--workdir must be outside the project");
+  }
+  const selected = wanted ? specs.filter((s) => wanted.includes(s.id)) : specs;
+  const names = [
+    ...new Set(selected.flatMap((s) => s.rules.flatMap((r) => ("names" in r ? r.names : [])))),
+  ];
+  const dirs = [
+    ...new Set(
+      selected.flatMap((s) => s.rules.flatMap((r) => (r.behaviour === "rules-dir" ? [r.dir] : []))),
+    ),
+  ];
+  const foreign = foreignInstructions(parent, names, dirs);
+  if (foreign.length > 0) {
+    return usage(
+      `instruction files above the temporary directory would be loaded by agents: ${foreign.join(", ")}; pick another --workdir`,
+    );
+  }
+
+  const plan = planCanaries(analysis, specs, {
+    ...(wanted ? { agents: wanted } : {}),
+    runs,
+    budget,
+    path: env.path ?? env.vars.PATH ?? "",
+    cwd: env.cwd,
+  });
+  // With --json, stdout carries only the JSON document; everything else goes to stderr.
+  const say = values.json ? io.err : io.out;
+  if (plan.agents.length === 0 && plan.skipped.some((x) => x.reason === "over --budget")) {
+    for (const x of plan.skipped) io.err(`  ${x.name}: ${x.reason}\n`);
+    return usage(`--budget ${budget} is too small to run any agent once`);
+  }
+  if (plan.agents.length === 0) {
+    say("No installed agent with a documented headless mode to test.\n");
+    for (const s of plan.skipped) say(`  ${s.name}: ${s.reason}\n`);
+    if (values.json)
+      io.out(
+        `${JSON.stringify({ schema: 1, runs: 0, results: [], skipped: plan.skipped }, null, 2)}\n`,
+      );
+    return 0;
+  }
+  const probes = plan.agents
+    .map(
+      (a) =>
+        `${a.spec.name} ${a.obeyIn ? `${plan.runs} load + ${plan.runs} obey` : `${plan.runs} load`}`,
+    )
+    .join(", ");
+  say(
+    `Will run headlessly: ${probes}; ${plan.invocations} invocation(s) in total (--budget ${budget}).\n` +
+      "Your files are not modified: instruction files are copied to a temporary folder with canary words.\n" +
+      "Each run uses your agent's subscription or API key and may cost money. Agents may also keep\n" +
+      "their own session records about the temporary folder in your home directory.\n",
+  );
+  for (const s of plan.skipped) say(`  ${s.name}: skipped (${s.reason})\n`);
+  if (values["dry-run"]) {
+    if (values.json) {
+      const agents = plan.agents.map((a) => ({ id: a.spec.id, name: a.spec.name }));
+      const dry = {
+        schema: 1,
+        dryRun: true,
+        runs: plan.runs,
+        invocations: plan.invocations,
+        agents,
+        skipped: plan.skipped,
+      };
+      io.out(`${JSON.stringify(dry, null, 2)}\n`);
+    }
+    return 0;
+  }
+  if (!values.yes) {
+    if (!env.stdinTTY)
+      return usage("not running agents without confirmation; re-run with --yes") - 1;
+    if (!(await env.confirm("Run them now? [y/N] "))) {
+      say("Nothing run.\n");
+      return 0;
+    }
+  }
+  const session = new Session();
+  env.onInterrupt?.(() => session.cleanup());
+  try {
+    const results = await runCanaries(analysis, plan, session, {
+      timeoutMs: timeout * 1000,
+      parent,
+      home: env.home,
+      onProgress: (t) => io.err(`${t}\n`),
+    });
+    io.out(
+      values.json
+        ? `${JSON.stringify({ schema: 1, runs: plan.runs, results, skipped: plan.skipped }, null, 2)}\n`
+        : renderResults(results, plan),
+    );
+    if (results.some((r) => r.files.some((f) => f.mismatch))) return 1;
+    if (nothingMeasured(results)) {
+      io.err(`${NAME}: an agent failed every run, so nothing was measured\n`);
+      return 1;
+    }
+    return 0;
+  } finally {
+    session.cleanup();
   }
 }

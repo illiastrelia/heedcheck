@@ -18,7 +18,7 @@ Checked 2026-12-12 against https://code.claude.com/docs/en/memory (M), /skills, 
 | Files over 4 MiB skipped; warning above 40,000 characters per file (200K context) | M |
 | Block-level HTML comments are stripped before injection | M |
 | Skills: `.claude/skills/*/SKILL.md` from cwd up to repo root, `~/.claude/skills/`, nested `<subdir>/.claude/skills/` on demand; description in context at start, body on invocation; `disable-model-invocation: true` → description not in context; description + when_to_use truncated at 1,536 chars | /skills |
-| Headless: `claude -p "<prompt>" --output-format text|json`; `-p` loads the same instruction files | /headless |
+| Headless: `claude -p "<prompt>" --output-format text|json`; `-p` loads the same instruction files; `--tools ""` disables the built-in tools and `--disallowedTools "mcp__*"` the MCP tools; `--strict-mcp-config` skips the user's MCP servers; `--no-session-persistence` saves no session (print mode only). `heedcheck test` passes all four | /headless; /cli-reference |
 
 ## Not modelled (out of scope for a static repo check)
 

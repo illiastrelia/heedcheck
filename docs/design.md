@@ -173,12 +173,20 @@ diff, writes only after confirmation, and re-runs the pipeline to print before �
   `github/codeql-action/upload-sarif`. This repo runs it on itself in CI.
 - `heedcheck badge`: a shields.io badge (count of agents that get project instructions). The URL
   is printed, never fetched.
-- `heedcheck test` (M6, optional): canary compliance tests.
-  - Temporarily adds a canary rule (for example "start every reply with the word BANANA"), runs
-    each installed agent headlessly with the user's own subscription or keys, and checks the output
-    **deterministically** (string or file check, no LLM judge).
-  - Runs N times and reports a pass rate; `--budget` caps spend; files are always restored.
-  - Also detects wrong specs: the simulation says a file loads, but the agent doesn't see it.
+- `heedcheck test` (M6, optional): canary compliance tests. Decided in M6: it **never edits the
+  user's files**. It copies the instruction files (and what they import) into a temporary
+  workspace with a `.git` marker, plants canaries in the copies, runs the agent there, and deletes
+  the workspace afterwards and on SIGINT/SIGTERM (agents run in their own process group and are
+  killed too). This removes the restore problem instead of solving it. Trade-off: files above the
+  project root (parent directories) aren't copied, so they're not tested.
+  - Each instruction-file copy gets a unique canary word; the first loaded file also gets an
+    obey rule ("Start every reply with the exact word HCOBEY"). Each installed agent runs
+    headlessly in its documented read-only or no-tools mode with the user's own subscription or
+    keys, and replies are checked **deterministically** (exact words, reply prefix; no LLM judge).
+  - Runs N times and reports, per file, how often the agent saw it (completed runs only) and an
+    obey rate with a Wilson interval; `--budget` is a hard cap on invocations.
+  - Detects wrong specs in both directions: a file the simulation says loads that the agent
+    didn't see, and a file it says doesn't load that the agent did.
 - `--deep` (future, explicitly opt-in): LLM-assisted detection of semantic conflicts ("minimal
   comments" vs "document every function").
 
@@ -253,9 +261,9 @@ Bases: `home`, `project-root`, `launch`, `root-to-launch`, `filesystem-to-launch
 
 ## 5. Open questions
 
-1. **The `test` cost model.** How to estimate spend before running, how `--budget` maps to agents
-   that bill per token versus per subscription, how many runs N give a useful pass-rate interval,
-   and how to make restoration safe even on a crash or Ctrl-C.
+1. **The `test` cost model.** `--budget` caps the number of agent invocations, not money: agents
+   bill per token or per subscription and don't report cost in headless mode. Is a token estimate
+   (≈ start-set tokens × runs) worth printing?
 2. **Undocumented details in the specs**, listed per agent under "Ambiguous" in
    `docs/research/`: for example Copilot's import depth and base directory, the order of
    `CLAUDE.md` and `.claude/CLAUDE.md` in one directory, and which files the Grok CLI reads from
@@ -271,6 +279,7 @@ Resolved:
 - *Runtime libraries*: section 3.8.
 - *Which conflict patterns ship first*: section 3.5.
 - *SARIF vs JSON-only*: both ship (section 3.7).
+- *Restoring files after `test`*: nothing to restore; it works on a temporary copy (section 3.7).
 
 ## 6. Approaches considered
 
