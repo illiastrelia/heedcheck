@@ -1,0 +1,40 @@
+src/simulate/index.ts
+  2d671dc7f1dca60a 389-392,579-585
+
+test/fixtures/import-not-a-path.expected.fix.txt
+  2d671dc7f1dca60a 1-42
+
+test/fixtures/import-not-a-path.expected.json
+  2d671dc7f1dca60a 1-148
+
+test/fixtures/import-not-a-path.expected.txt
+  2d671dc7f1dca60a 1-27
+
+test/fixtures/import-not-a-path.txt
+  2d671dc7f1dca60a 1-12
+
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "base_commit_sha": "e2ea474b070837d91f27872aa000b3570f032544",
+  "prompts": {
+    "2d671dc7f1dca60a": {
+      "tool": "unknown",
+      "id": "8593115f-6f0a-4155-926c-484af766a77c",
+      "model": "unknown",
+      "author": {
+        "human": "Illia Strelia <illia.strelia.dev@gmail.com>"
+      },
+      "total_additions": 237,
+      "total_deletions": 0,
+      "sparkey": {
+        "attribution_precision": "commit"
+      }
+    }
+  },
+  "sparkey": {
+    "client_version": ""
+  }
+}
+Sparkey-Session-Id: 8593115f-6f0a-4155-926c-484af766a77c
+Sparkey-Contributor-Uuid: d9a3787c-63f0-416c-8306-ba2528498286
