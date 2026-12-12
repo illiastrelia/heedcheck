@@ -12,19 +12,19 @@
       "id": "claude-code",
       "name": "Claude Code",
       "vendor": "Anthropic",
-      "tokens": 54,
+      "tokens": 79,
       "start": [
         {
           "path": "./CLAUDE.md",
           "kind": "instructions",
           "rule": "claude-md",
-          "tokens": 26
+          "tokens": 44
         },
         {
           "path": "./AGENTS.md",
           "kind": "instructions",
           "rule": "claude-md",
-          "tokens": 28,
+          "tokens": 35,
           "importedFrom": "./CLAUDE.md"
         }
       ],
@@ -35,19 +35,19 @@
       "id": "cursor",
       "name": "Cursor",
       "vendor": "Cursor (Grok Build)",
-      "tokens": 54,
+      "tokens": 79,
       "start": [
         {
           "path": "./CLAUDE.md",
           "kind": "instructions",
           "rule": "claude-md",
-          "tokens": 26
+          "tokens": 44
         },
         {
           "path": "./AGENTS.md",
           "kind": "instructions",
           "rule": "agents-md",
-          "tokens": 28
+          "tokens": 35
         }
       ],
       "conditional": [],
@@ -57,19 +57,19 @@
       "id": "grok-cli",
       "name": "Grok CLI",
       "vendor": "Cursor (Grok Build)",
-      "tokens": 54,
+      "tokens": 79,
       "start": [
         {
           "path": "./AGENTS.md",
           "kind": "instructions",
           "rule": "project",
-          "tokens": 28
+          "tokens": 35
         },
         {
           "path": "./CLAUDE.md",
           "kind": "instructions",
           "rule": "project",
-          "tokens": 26
+          "tokens": 44
         }
       ],
       "conditional": [],
@@ -79,19 +79,19 @@
       "id": "copilot-cli",
       "name": "Copilot CLI",
       "vendor": "GitHub",
-      "tokens": 54,
+      "tokens": 79,
       "start": [
         {
           "path": "./AGENTS.md",
           "kind": "instructions",
           "rule": "standard",
-          "tokens": 28
+          "tokens": 35
         },
         {
           "path": "./CLAUDE.md",
           "kind": "instructions",
           "rule": "standard",
-          "tokens": 26
+          "tokens": 44
         }
       ],
       "conditional": [],
@@ -119,13 +119,13 @@
       "id": "codex",
       "name": "Codex CLI",
       "vendor": "OpenAI",
-      "tokens": 28,
+      "tokens": 35,
       "start": [
         {
           "path": "./AGENTS.md",
           "kind": "instructions",
           "rule": "project",
-          "tokens": 28
+          "tokens": 35
         }
       ],
       "conditional": [],
@@ -158,20 +158,6 @@
         "copilot-cli"
       ],
       "path": "./CLAUDE.md",
-      "line": 3,
-      "message": "test runner: Jest (./AGENTS.md:1) vs Vitest (./CLAUDE.md:3)",
-      "excerpt": "- Tests run with Vitest."
-    },
-    {
-      "check": "conflict",
-      "severity": "warning",
-      "agents": [
-        "claude-code",
-        "cursor",
-        "grok-cli",
-        "copilot-cli"
-      ],
-      "path": "./CLAUDE.md",
       "line": 4,
       "message": "semicolons: semicolons (./AGENTS.md:2) vs no semicolons (./CLAUDE.md:4)",
       "excerpt": "- Omit semicolons."
@@ -189,11 +175,39 @@
       "line": 5,
       "message": "Python package manager: pip (./AGENTS.md:3) vs poetry (./CLAUDE.md:5)",
       "excerpt": "- Install dependencies with `poetry install`."
+    },
+    {
+      "check": "conflict",
+      "severity": "warning",
+      "agents": [
+        "claude-code",
+        "cursor",
+        "grok-cli",
+        "copilot-cli"
+      ],
+      "path": "./CLAUDE.md",
+      "line": 6,
+      "message": "JavaScript package manager: npm (./AGENTS.md:4) vs bun (./CLAUDE.md:6)",
+      "excerpt": "- Start the dev server with `bun run dev`."
+    },
+    {
+      "check": "conflict",
+      "severity": "warning",
+      "agents": [
+        "claude-code",
+        "cursor",
+        "grok-cli",
+        "copilot-cli"
+      ],
+      "path": "./CLAUDE.md",
+      "line": 7,
+      "message": "test runner: Jest (./AGENTS.md:1) vs Vitest (./CLAUDE.md:3) vs Mocha (./CLAUDE.md:7)",
+      "excerpt": "- Old suites still use Mocha."
     }
   ],
   "summary": {
     "error": 0,
-    "warning": 4,
+    "warning": 5,
     "info": 0
   }
 }

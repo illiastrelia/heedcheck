@@ -2,7 +2,8 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { parse } from "yaml";
 import { comparePaths } from "../core/paths.ts";
-import type { Finding } from "../core/types.ts";
+import { ref } from "../core/refs.ts";
+import type { Finding, LoadedFile } from "../core/types.ts";
 import type { Project } from "../discover/index.ts";
 import { parseFrontmatter } from "../parse/frontmatter.ts";
 import { proseLines } from "../parse/markdown.ts";
@@ -15,7 +16,7 @@ export interface Topic {
   values: { value: string; match: RegExp[] }[];
 }
 
-interface Evidence {
+export interface Evidence {
   topic: string;
   value: string;
   file: string;
@@ -23,71 +24,133 @@ interface Evidence {
   excerpt: string;
 }
 
-/** Loads conflict patterns from `specs/conflicts.yaml` next to the agent specs. */
-export function loadTopics(specsDir: string = bundledSpecsDir()): Topic[] {
-  const file = path.join(path.dirname(specsDir), "conflicts.yaml");
-  if (!existsSync(file)) return [];
-  const data = parse(readFileSync(file, "utf8")) as {
-    topics: { id: string; label: string; values: { value: string; match: string[] }[] }[];
-  };
-  return data.topics.map((t) => ({
-    id: t.id,
-    label: t.label,
-    values: t.values.map((v) => ({
-      value: v.value,
-      match: v.match.map((m) => new RegExp(m, "gi")),
-    })),
-  }));
+interface RawTopics {
+  topics?: { id?: unknown; label?: unknown; values?: { value?: unknown; match?: unknown }[] }[];
 }
 
+/**
+ * Loads conflict patterns from `conflicts.yaml` next to the agent specs directory, falling back
+ * to the bundled file when a `--specs` directory has none.
+ */
+export function loadTopics(specsDir?: string): Topic[] {
+  const candidates = [
+    ...(specsDir ? [path.join(path.dirname(specsDir), "conflicts.yaml")] : []),
+    path.join(path.dirname(bundledSpecsDir()), "conflicts.yaml"),
+  ];
+  const file = candidates.find((f) => existsSync(f));
+  if (!file) return [];
+  return parseTopics(readFileSync(file, "utf8"), file);
+}
+
+export function parseTopics(text: string, file = "conflicts.yaml"): Topic[] {
+  const data = parse(text) as RawTopics;
+  if (!data || !Array.isArray(data.topics)) throw new Error(`${file}: expected a "topics" list`);
+  return data.topics.map((t, i) => {
+    if (typeof t.id !== "string" || typeof t.label !== "string" || !Array.isArray(t.values)) {
+      throw new Error(`${file}: topic ${i + 1} needs id, label and values`);
+    }
+    return {
+      id: t.id,
+      label: t.label,
+      values: t.values.map((v) => {
+        if (typeof v.value !== "string" || !Array.isArray(v.match)) {
+          throw new Error(`${file}: topic "${t.id}" has a value without value/match`);
+        }
+        return {
+          value: v.value,
+          match: v.match.map((m) => new RegExp(String(m), "dgi")),
+        };
+      }),
+    };
+  });
+}
+
+/**
+ * A negation shortly before the value word: "not", "never use", "don't ever run", "instead of",
+ * "migrated from". Up to two words may sit between it and the value.
+ */
 const NEGATION =
-  /\b(?:not|never|no|don't|do not|avoid|instead of|rather than|without)\b(?:\s+(?:use|using|run|running))?\s*$/i;
+  /\b(?:not|never|no|don't|do not|doesn't|avoid|instead of|rather than|without|replace|replaced|replacing|switched from|moved from|migrated from)\b(?:\s+[\w-]+){0,2}\s*$/i;
+
+/** Markdown delimiters that can sit between a negation and a value: `code`, **bold**, "quotes". */
+function plain(line: string): string {
+  return line.replace(/[`*"“”()[\]]/g, " ");
+}
 
 /** Every topic value a file states, with the line it's on. */
 export function scanFile(text: string, file: string, topics: Topic[]): Evidence[] {
   const fm = parseFrontmatter(text);
   const out: Evidence[] = [];
+  let inComment = false;
   // Fenced code blocks are often examples, so only prose (with inline code) counts.
   for (const line of proseLines(fm.body, fm.bodyLine)) {
-    const raw = line.raw;
+    let raw = line.raw;
+    // HTML comments are notes for maintainers, not instructions (agents strip them too).
+    if (inComment) {
+      const end = raw.indexOf("-->");
+      if (end === -1) continue;
+      raw = raw.slice(end + 3);
+      inComment = false;
+    }
+    raw = raw.replace(/<!--.*?-->/g, " ");
+    const open = raw.indexOf("<!--");
+    if (open !== -1) {
+      raw = raw.slice(0, open);
+      inComment = true;
+    }
+    const text = plain(raw);
     for (const topic of topics) {
-      for (const { value, match } of topic.values) {
-        for (const re of match) {
-          re.lastIndex = 0;
-          let hit = false;
-          for (let m = re.exec(raw); m !== null; m = re.exec(raw)) {
-            const before = raw.slice(Math.max(0, m.index - 30), m.index);
-            if (!NEGATION.test(before)) {
-              hit = true;
-              break;
-            }
-          }
-          if (hit) {
-            out.push({
-              topic: topic.id,
-              value,
-              file,
-              line: line.n,
-              excerpt: raw.trim().slice(0, 120),
-            });
-            break;
-          }
-        }
-      }
+      const found = topic.values.filter(({ match }) => matchesValue(text, match));
+      // A line naming two values of one topic ("single quotes for strings, double for JSX") is
+      // a scoped rule, not a preference, so it isn't evidence either way.
+      if (found.length !== 1 || !found[0]) continue;
+      out.push({
+        topic: topic.id,
+        value: found[0].value,
+        file,
+        line: line.n,
+        excerpt: line.raw.trim().slice(0, 120),
+      });
     }
   }
   return out;
 }
 
+function matchesValue(text: string, patterns: RegExp[]): boolean {
+  for (const re of patterns) {
+    re.lastIndex = 0;
+    for (let m = re.exec(text); m !== null; m = re.exec(text)) {
+      if (m[0] === "") re.lastIndex++;
+      // Negation is checked right before the value word (named group `v`), not the match start.
+      const at = m.indices?.groups?.v?.[0] ?? m.index;
+      if (!NEGATION.test(text.slice(Math.max(0, at - 40), at))) return true;
+    }
+  }
+  return false;
+}
+
 /**
- * Conflicts: one agent's start set states two values for a topic. Divergence: agents' start sets
- * each state one value, and the values differ.
+ * The directory level an instruction comes from: the folder of the file (or of the file that
+ * imports it), with hidden config folders such as `.claude/rules` or `.github` folded into the
+ * folder that contains them.
+ */
+function level(entry: LoadedFile, byFile: Map<string, LoadedFile>): string {
+  let top = entry;
+  for (let i = 0; i < 10 && top.importedFrom; i++) top = byFile.get(top.importedFrom) ?? top;
+  const parts = path.dirname(top.file).split(path.sep);
+  const hidden = parts.findIndex((p, i) => i > 0 && p.startsWith("."));
+  return hidden === -1 ? parts.join(path.sep) : parts.slice(0, hidden).join(path.sep);
+}
+
+/**
+ * Conflicts: one agent's start set states two values for a topic in files at the same directory
+ * level (nearer files override farther ones, so different levels don't conflict). Divergence:
+ * agents' start sets each state one value, and the values differ.
  */
 export function conflictFindings(
   agents: AgentReport[],
   project: Project,
   topics: Topic[],
-  show: (abs: string) => string,
 ): Finding[] {
   if (topics.length === 0) return [];
   const cache = new Map<string, Evidence[]>();
@@ -95,22 +158,38 @@ export function conflictFindings(
     if (!cache.has(file)) cache.set(file, scanFile(project.read(file) ?? "", file, topics));
     return cache.get(file) ?? [];
   };
+  const earliest = (ev: Evidence[]) =>
+    [...ev].sort((a, b) => comparePaths(a.file, b.file) || a.line - b.line)[0];
   const findings: Finding[] = [];
-  /** topic → agent id → its single value and where it came from. */
+  /** topic → agent id → its single value, with canonical evidence. */
   const told = new Map<string, Map<string, Evidence>>();
 
   for (const agent of agents) {
-    const ev = agent.start.flatMap((f) => evidenceFor(f.file));
+    const byFile = new Map(agent.start.map((f) => [f.file, f]));
+    const tagged = agent.start.flatMap((f) =>
+      evidenceFor(f.file).map((e) => ({ e, lvl: level(f, byFile) })),
+    );
     for (const topic of topics) {
-      const mine = ev.filter((e) => e.topic === topic.id);
-      const values = [...new Set(mine.map((e) => e.value))];
-      if (values.length > 1) {
-        // One canonical message per conflict, whatever order the agent loads files in.
-        const first = values
-          .map((v) => mine.find((e) => e.value === v))
-          .filter((e): e is Evidence => !!e)
+      const mine = tagged.filter((t) => t.e.topic === topic.id);
+      if (mine.length === 0) continue;
+      const values = [...new Set(mine.map((t) => t.e.value))].sort(comparePaths);
+
+      // Conflicting values at one level, not all from the same line.
+      let conflict: Evidence[] | null = null;
+      for (const lvl of [...new Set(mine.map((t) => t.lvl))].sort(comparePaths)) {
+        const here = mine.filter((t) => t.lvl === lvl).map((t) => t.e);
+        const hereValues = [...new Set(here.map((e) => e.value))].sort(comparePaths);
+        if (hereValues.length < 2) continue;
+        const lines = new Set(here.map((e) => `${e.file}\0${e.line}`));
+        if (lines.size < 2) continue;
+        conflict = hereValues
+          .map((v) => earliest(here.filter((e) => e.value === v)))
+          .filter((e): e is Evidence => e !== undefined)
           .sort((a, b) => comparePaths(a.file, b.file) || a.line - b.line);
-        const at = first.at(-1);
+        break;
+      }
+      if (conflict) {
+        const at = conflict.at(-1);
         if (!at) continue;
         findings.push({
           check: "conflict",
@@ -118,12 +197,23 @@ export function conflictFindings(
           agents: [agent.id],
           file: at.file,
           line: at.line,
-          message: `${topic.label}: ${first.map((e) => `${e.value} (${show(e.file)}:${e.line})`).join(" vs ")}`,
+          message: `${topic.label}: ${conflict.map((e) => `${e.value} (${ref(e.file)}:${e.line})`).join(" vs ")}`,
           excerpt: at.excerpt,
         });
-      } else if (values.length === 1 && mine[0]) {
+        continue;
+      }
+      // One effective value: the nearest level wins when levels differ.
+      if (values.length >= 1) {
+        const nearest = [...mine].sort(
+          (a, b) => b.lvl.length - a.lvl.length || comparePaths(a.e.file, b.e.file),
+        )[0];
+        if (!nearest) continue;
+        const sameLevel = mine
+          .filter((t) => t.lvl === nearest.lvl && t.e.value === nearest.e.value)
+          .map((t) => t.e);
+        const ev = earliest(sameLevel) ?? nearest.e;
         const byAgent = told.get(topic.id) ?? new Map<string, Evidence>();
-        byAgent.set(agent.id, mine[0]);
+        byAgent.set(agent.id, ev);
         told.set(topic.id, byAgent);
       }
     }
@@ -137,21 +227,20 @@ export function conflictFindings(
     for (const [id, ev] of byAgent) {
       const g = groups.get(ev.value) ?? { agents: [], ev };
       g.agents.push(id);
+      if (comparePaths(ev.file, g.ev.file) < 0) g.ev = ev;
       groups.set(ev.value, g);
     }
     if (groups.size < 2) continue;
-    const parts = [...groups.entries()]
-      .sort((a, b) => comparePaths(a[0], b[0]))
-      .map(
-        ([value, g]) =>
-          `${g.agents.map((id) => names.get(id) ?? id).join(", ")}: ${value} (${show(g.ev.file)})`,
-      );
-    const first = [...groups.values()][0];
+    const sorted = [...groups.entries()].sort((a, b) => comparePaths(a[0], b[0]));
+    const parts = sorted.map(
+      ([value, g]) =>
+        `${g.agents.map((id) => names.get(id) ?? id).join(", ")}: ${value} (${ref(g.ev.file)})`,
+    );
     findings.push({
       check: "divergence",
       severity: "warning",
       agents: [...byAgent.keys()],
-      file: first?.ev.file ?? project.root,
+      file: sorted[0]?.[1].ev.file ?? project.root,
       message: `agents are told different ${topic.label}: ${parts.join("; ")}`,
     });
   }

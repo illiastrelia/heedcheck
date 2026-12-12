@@ -106,13 +106,13 @@
       "id": "copilot-cli",
       "name": "Copilot CLI",
       "vendor": "GitHub",
-      "tokens": 65,
+      "tokens": 71,
       "start": [
         {
           "path": "./.github/copilot-instructions.md",
           "kind": "instructions",
           "rule": "standard",
-          "tokens": 4
+          "tokens": 6
         },
         {
           "path": "./AGENTS.md",
@@ -130,7 +130,7 @@
           "path": "./GEMINI.md",
           "kind": "instructions",
           "rule": "standard",
-          "tokens": 16
+          "tokens": 20
         }
       ],
       "conditional": [],
@@ -140,13 +140,13 @@
       "id": "gemini-cli",
       "name": "Gemini CLI",
       "vendor": "Google",
-      "tokens": 16,
+      "tokens": 20,
       "start": [
         {
           "path": "./GEMINI.md",
           "kind": "instructions",
           "rule": "workspace",
-          "tokens": 16
+          "tokens": 20
         }
       ],
       "conditional": [],
@@ -201,14 +201,11 @@
       "check": "divergence",
       "severity": "warning",
       "agents": [
-        "claude-code",
-        "cursor",
-        "grok-cli",
         "gemini-cli",
         "codex"
       ],
       "path": "./AGENTS.md",
-      "message": "agents are told different string quotes: Gemini CLI: double quotes (./GEMINI.md); Claude Code, Cursor, Grok CLI, Codex CLI: single quotes (./AGENTS.md)"
+      "message": "agents are told different indentation: Codex CLI: 2 spaces (./AGENTS.md); Gemini CLI: 4 spaces (./GEMINI.md)"
     },
     {
       "check": "conflict",
@@ -252,11 +249,14 @@
       "check": "divergence",
       "severity": "warning",
       "agents": [
+        "claude-code",
+        "cursor",
+        "grok-cli",
         "gemini-cli",
         "codex"
       ],
       "path": "./GEMINI.md",
-      "message": "agents are told different indentation: Codex CLI: 2 spaces (./AGENTS.md); Gemini CLI: 4 spaces (./GEMINI.md)"
+      "message": "agents are told different string quotes: Gemini CLI: double quotes (./GEMINI.md); Claude Code, Cursor, Grok CLI, Codex CLI: single quotes (./AGENTS.md)"
     },
     {
       "check": "conflict",

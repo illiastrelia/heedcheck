@@ -13,8 +13,8 @@
 - Run `npm test` before committing.
 - Prefer single quotes.
 -- GEMINI.md --
-- Use 4 spaces.
+- Use 4 spaces for indentation.
 - Always use double quotes.
 - Tests use Jest.
 -- .github/copilot-instructions.md --
-- Use 4 spaces.
+- Indent with 4 spaces.

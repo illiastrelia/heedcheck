@@ -118,7 +118,7 @@
         "gemini-cli"
       ],
       "path": "./sub",
-      "message": "no project instructions reach Gemini CLI; others read ./AGENTS.md"
+      "message": "no project instructions reach Gemini CLI; others read ./sub/AGENTS.md"
     }
   ],
   "summary": {

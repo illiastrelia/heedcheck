@@ -1,5 +1,6 @@
 import path from "node:path";
 import { comparePaths, isInside } from "../core/paths.ts";
+import { ref } from "../core/refs.ts";
 import type { FileKind, Finding, Severity, SkippedFile } from "../core/types.ts";
 import type { Project } from "../discover/index.ts";
 import { type Simulation, simulate } from "../simulate/index.ts";
@@ -37,7 +38,7 @@ export function analyze(specs: Spec[], project: Project, topics: Topic[] = []): 
   coverage(agents, project, findings);
   emptyFiles(agents, project, findings);
   duplicates(agents, project, findings);
-  findings.push(...conflictFindings(agents, project, topics, (f) => rel(project, f)));
+  findings.push(...conflictFindings(agents, project, topics));
 
   const unreachable = findUnreachable(specs, agents, project);
   const merged = mergeFindings(findings);
@@ -96,7 +97,7 @@ function coverage(agents: AgentReport[], project: Project, findings: Finding[]):
       severity: "warning",
       agents: without.map((a) => a.id),
       file: project.root,
-      message: `no project instructions reach ${names}${top ? `; others read ${rel(project, top[0])}` : ""}`,
+      message: `no project instructions reach ${names}${top ? `; others read ${ref(top[0])}` : ""}`,
     });
   }
 }
@@ -178,7 +179,7 @@ function duplicates(agents: AgentReport[], project: Project, findings: Finding[]
         severity: "info",
         agents: [],
         file,
-        message: `same content as ${rel(project, first ?? "")}; import one from the other to keep them in sync`,
+        message: `same content as ${ref(first ?? "")}; import one from the other to keep them in sync`,
       });
     }
   }
@@ -200,11 +201,6 @@ function mergeFindings(findings: Finding[]): Finding[] {
       comparePaths(a.check, b.check) ||
       comparePaths(a.message, b.message),
   );
-}
-
-function rel(project: Project, file: string): string {
-  const r = path.relative(project.root, file).split(path.sep).join("/");
-  return r.startsWith("..") ? r : `./${r}`;
 }
 
 export type { SkippedFile };

@@ -18,13 +18,13 @@ Grok CLI · Cursor (Grok Build)                        ≈45 tokens
   ✗ ./.github/copilot-instructions.md  not read by Grok CLI
   ✗ ./GEMINI.md                        not read by Grok CLI
 
-Copilot CLI · GitHub                                  ≈65 tokens
+Copilot CLI · GitHub                                  ≈71 tokens
   ✓ ./.github/copilot-instructions.md
   ✓ ./AGENTS.md
   ✓ ./CLAUDE.md
   ✓ ./GEMINI.md
 
-Gemini CLI · Google                                   ≈16 tokens
+Gemini CLI · Google                                   ≈20 tokens
   ✓ ./GEMINI.md
   ✗ ./.github/copilot-instructions.md  not read by Gemini CLI
   ✗ ./AGENTS.md                        not read by Gemini CLI
@@ -37,11 +37,11 @@ Codex CLI · OpenAI                                    ≈26 tokens
   ✗ ./GEMINI.md                        not read by Codex CLI
 
 Problems
-  ⚠ ./AGENTS.md    agents are told different string quotes: Gemini CLI: double quotes (./GEMINI.md); Claude Code, Cursor, Grok CLI, Codex CLI: single quotes (./AGENTS.md)
+  ⚠ ./AGENTS.md    agents are told different indentation: Codex CLI: 2 spaces (./AGENTS.md); Gemini CLI: 4 spaces (./GEMINI.md)
   ⚠ ./CLAUDE.md:5  indentation: 2 spaces (./AGENTS.md:3) vs tabs (./CLAUDE.md:5) (Claude Code, Cursor, Grok CLI)
   ⚠ ./CLAUDE.md:5  indentation: 4 spaces (./.github/copilot-instructions.md:1) vs 2 spaces (./AGENTS.md:3) vs tabs (./CLAUDE.md:5) (Copilot CLI)
   ⚠ ./CLAUDE.md:6  JavaScript package manager: npm (./AGENTS.md:4) vs pnpm (./CLAUDE.md:6) (Claude Code, Cursor, Grok CLI, Copilot CLI)
-  ⚠ ./GEMINI.md    agents are told different indentation: Codex CLI: 2 spaces (./AGENTS.md); Gemini CLI: 4 spaces (./GEMINI.md)
+  ⚠ ./GEMINI.md    agents are told different string quotes: Gemini CLI: double quotes (./GEMINI.md); Claude Code, Cursor, Grok CLI, Codex CLI: single quotes (./AGENTS.md)
   ⚠ ./GEMINI.md:2  string quotes: single quotes (./AGENTS.md:5) vs double quotes (./GEMINI.md:2) (Copilot CLI)
 
 6 warnings
