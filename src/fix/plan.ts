@@ -4,7 +4,7 @@ import type { Analysis } from "../check/index.ts";
 import { comparePaths, isInside, toPosix } from "../core/paths.ts";
 import { refsIn, resolveRefs } from "../core/refs.ts";
 import type { Finding } from "../core/types.ts";
-import { type Project, withEdits } from "../discover/index.ts";
+import { ignoredByGitignore, type Project, withEdits } from "../discover/index.ts";
 import { findImports } from "../parse/imports.ts";
 
 /** One file edit. `before`/`after` null mean the file doesn't exist before / is deleted after. */
@@ -113,7 +113,10 @@ export function planFixes(analysis: Analysis, reanalyze?: Reanalyze): Plan {
   const writeRoot = writeRootOf(project);
   const overlay = new Overlay(project);
   const fixes: Fix[] = [];
-  const suggestions: Suggestion[] = [];
+  /** Suggestions from the current pass (only the last pass's are kept). */
+  let suggestions: Suggestion[] = [];
+  /** Fixes that were considered and skipped, with the reason (kept across passes). */
+  const skipNotes: Suggestion[] = [];
   const at = (name: string) => path.join(writeRoot, name);
   const show = (abs: string) => rel(project, abs);
   let current = analysis;
@@ -123,19 +126,33 @@ export function planFixes(analysis: Analysis, reanalyze?: Reanalyze): Plan {
     if (!c) return;
     const edits = c.edits.filter(([file, after]) => overlay.read(file) !== after);
     if (edits.length === 0) return;
-    for (const [file] of edits) {
+    for (const [file, after] of edits) {
+      if (project.realHome && isInside(project.realHome, writeRoot)) {
+        skipNotes.push({
+          file,
+          text: `skipped "${c.title}": heedcheck doesn't edit your home directory`,
+        });
+        return;
+      }
+      if (after !== null && overlay.original(file) === null && ignoredByGitignore(root, file)) {
+        skipNotes.push({
+          file,
+          text: `skipped "${c.title}": ${show(file)} would be ignored by .gitignore`,
+        });
+        return;
+      }
       if (
         !isInside(file, writeRoot) ||
         (project.realHome && isInside(file, project.realHome) && !isInside(file, project.cwd))
       ) {
-        suggestions.push({
+        skipNotes.push({
           file,
           text: `skipped "${c.title}": ${show(file)} is outside the project`,
         });
         return;
       }
       if (throughLink(file, writeRoot)) {
-        suggestions.push({
+        skipNotes.push({
           file,
           text: `skipped "${c.title}": ${show(file)} is a symlink (or inside one); edit its target yourself`,
         });
@@ -146,9 +163,9 @@ export function planFixes(analysis: Analysis, reanalyze?: Reanalyze): Plan {
       const next = new Map(overlay.edits);
       for (const [file, after] of edits) next.set(file, after);
       const after = reanalyze(withEdits(project, next));
-      const worse = regression(current, after, next, project);
+      const worse = regression(current, after, next, project, c.id);
       if (worse) {
-        suggestions.push({
+        skipNotes.push({
           file: edits[0]?.[0] ?? root,
           text: `skipped "${c.title}": it would ${worse}`,
         });
@@ -165,142 +182,163 @@ export function planFixes(analysis: Analysis, reanalyze?: Reanalyze): Plan {
     fixes.push({ id: c.id, title: c.title, changes });
   };
 
-  // 1. Line-based repairs first, before any fix moves or prepends lines.
-  for (const f of analysis.findings.filter((x) => x.check === "broken-import")) {
-    offer(repairImport(f, analysis, overlay, suggestions));
-  }
+  // Providers run until a pass accepts nothing new (a fixpoint), each pass on the analysis of
+  // the project with the fixes accepted so far, so running fix twice never finds more to do.
+  const runProviders = (a: Analysis) => {
+    // 1. Line-based repairs first, before any fix moves or prepends lines.
+    for (const f of a.findings.filter((x) => x.check === "broken-import")) {
+      offer(repairImport(f, a, overlay, suggestions));
+    }
 
-  // 2. An exact copy of AGENTS.md in CLAUDE.md or GEMINI.md becomes an import of it.
-  for (const f of analysis.findings.filter((x) => x.check === "duplicate-file")) {
-    const origAbs = refsIn(f.message)[0];
+    // 2. An exact copy of AGENTS.md in CLAUDE.md or GEMINI.md becomes an import of it.
+    for (const f of a.findings.filter((x) => x.check === "duplicate-file")) {
+      const origAbs = refsIn(f.message)[0];
+      if (
+        origAbs &&
+        path.basename(origAbs) === "AGENTS.md" &&
+        path.dirname(origAbs) === path.dirname(f.file) &&
+        ["CLAUDE.md", "GEMINI.md"].includes(path.basename(f.file))
+      ) {
+        offer({
+          id: "dedupe",
+          title: `Replace the copy in ${show(f.file)} with an import of AGENTS.md`,
+          edits: [[f.file, `@AGENTS.md${eolOf(overlay.read(f.file))}`]],
+        });
+      }
+    }
+
+    const claudeMd = at("CLAUDE.md");
+    const agentsMd = at("AGENTS.md");
+    const noInstr = a.findings.find((f) => f.check === "no-instructions");
+
+    // 3. Codex CLI reads only AGENTS.md: move a lone CLAUDE.md into AGENTS.md and import it back.
+    const claudeText = overlay.read(claudeMd);
     if (
-      origAbs &&
-      path.basename(origAbs) === "AGENTS.md" &&
-      path.dirname(origAbs) === path.dirname(f.file) &&
-      ["CLAUDE.md", "GEMINI.md"].includes(path.basename(f.file))
+      noInstr?.agents.includes("codex") &&
+      !isBlank(claudeText) &&
+      !isImportOnly(claudeText) &&
+      !project.isIgnored(claudeMd) &&
+      !overlay.exists(agentsMd) &&
+      !overlay.exists(at("AGENTS.override.md"))
     ) {
       offer({
-        id: "dedupe",
-        title: `Replace the copy in ${show(f.file)} with an import of AGENTS.md`,
-        edits: [[f.file, `@AGENTS.md${eolOf(overlay.read(f.file))}`]],
+        id: "adopt-agents-md",
+        title: "Move CLAUDE.md into AGENTS.md so every agent reads it; CLAUDE.md imports it",
+        edits: [
+          [agentsMd, claudeText],
+          [claudeMd, `@AGENTS.md${eolOf(claudeText)}`],
+        ],
       });
     }
-  }
 
-  const claudeMd = at("CLAUDE.md");
-  const agentsMd = at("AGENTS.md");
-  const noInstr = analysis.findings.find((f) => f.check === "no-instructions");
-
-  // 3. Codex CLI reads only AGENTS.md: move a lone CLAUDE.md into AGENTS.md and import it back.
-  const claudeText = overlay.read(claudeMd);
-  if (
-    noInstr?.agents.includes("codex") &&
-    !isBlank(claudeText) &&
-    !isImportOnly(claudeText) &&
-    !project.isIgnored(claudeMd) &&
-    !overlay.exists(agentsMd) &&
-    !overlay.exists(at("AGENTS.override.md"))
-  ) {
-    offer({
-      id: "adopt-agents-md",
-      title: "Move CLAUDE.md into AGENTS.md so every agent reads it; CLAUDE.md imports it",
-      edits: [
-        [agentsMd, claudeText],
-        [claudeMd, `@AGENTS.md${eolOf(claudeText)}`],
-      ],
-    });
-  }
-
-  // 4. Claude Code skips AGENTS.md when a CLAUDE.md exists: import it from that CLAUDE.md.
-  const claude = analysis.agents.find((a) => a.id === "claude-code");
-  for (const file of (claude?.skipped ?? [])
-    .filter((s) => path.basename(s.file) === "AGENTS.md" && s.reason.startsWith("not loaded:"))
-    .map((s) => s.file)
-    .filter((f) => isInside(f, writeRoot))
-    .sort(comparePaths)) {
-    const dir = path.dirname(file);
-    const target = [path.join(dir, "CLAUDE.md"), path.join(dir, ".claude", "CLAUDE.md")].find((f) =>
-      overlay.exists(f),
-    );
-    const agentsText = overlay.read(file);
-    if (!target || isBlank(agentsText)) continue;
-    // AGENTS.md that imports the CLAUDE.md would make a cycle.
-    if (importTargets(agentsText ?? "", file).includes(target)) continue;
-    const text = overlay.read(target) ?? "";
-    if (importTargets(text, target).includes(file)) continue;
-    const spec = toPosix(path.relative(path.dirname(target), file));
-    const eol = eolOf(text);
-    offer({
-      id: "import-agents-md",
-      title: `Import ${spec} from ${show(target)} so Claude Code reads it`,
-      edits: [[target, `@${spec}${eol}${eol}${text}`]],
-    });
-  }
-
-  // 5. Gemini CLI reads only GEMINI.md: create one that imports the shared file.
-  if (noInstr?.agents.includes("gemini-cli")) {
-    const gemini = at("GEMINI.md");
-    const source = [agentsMd, claudeMd].find(
-      (f) => !isBlank(overlay.read(f)) && !isImportOnly(overlay.read(f)),
-    );
-    if (source && isBlank(overlay.read(gemini))) {
-      const name = path.basename(source);
+    // 4. Claude Code skips AGENTS.md when a CLAUDE.md exists: import it from that CLAUDE.md.
+    const claude = a.agents.find((a) => a.id === "claude-code");
+    for (const file of (claude?.skipped ?? [])
+      .filter((s) => path.basename(s.file) === "AGENTS.md" && s.reason.startsWith("not loaded:"))
+      .map((s) => s.file)
+      .filter((f) => isInside(f, writeRoot))
+      .sort(comparePaths)) {
+      const dir = path.dirname(file);
+      const target = [path.join(dir, "CLAUDE.md"), path.join(dir, ".claude", "CLAUDE.md")].find(
+        (f) => overlay.exists(f),
+      );
+      const agentsText = overlay.read(file);
+      if (!target || isBlank(agentsText)) continue;
+      // AGENTS.md that imports the CLAUDE.md would make a cycle.
+      if (importTargets(agentsText ?? "", file).includes(target)) continue;
+      const text = overlay.read(target) ?? "";
+      if (importTargets(text, target).includes(file)) continue;
+      const spec = toPosix(path.relative(path.dirname(target), file));
+      const eol = eolOf(text);
       offer({
-        id: "gemini-import",
-        title: `Create GEMINI.md importing ${name} so Gemini CLI reads it`,
-        edits: [[gemini, `@${name}${eolOf(overlay.read(source))}`]],
+        id: "import-agents-md",
+        title: `Import ${spec} from ${show(target)} so Claude Code reads it`,
+        edits: [[target, `@${spec}${eol}${eol}${text}`]],
       });
     }
-  }
 
-  for (const f of analysis.findings) {
-    switch (f.check) {
-      case "deprecated-file": {
-        if (path.basename(f.file) !== ".cursorrules") break;
-        const target = path.join(path.dirname(f.file), ".cursor", "rules", "cursorrules.mdc");
-        const body = overlay.read(f.file);
-        if (overlay.exists(target) || body === null) break;
-        const eol = eolOf(body);
+    // 5. Gemini CLI reads only GEMINI.md: create one that imports the shared file.
+    if (noInstr?.agents.includes("gemini-cli")) {
+      const gemini = at("GEMINI.md");
+      const source = [agentsMd, claudeMd].find(
+        (f) => !isBlank(overlay.read(f)) && !isImportOnly(overlay.read(f)) && !project.isIgnored(f),
+      );
+      if (source && isBlank(overlay.read(gemini))) {
+        const name = path.basename(source);
         offer({
-          id: "migrate-cursorrules",
-          title: "Move .cursorrules to .cursor/rules/cursorrules.mdc (alwaysApply)",
-          edits: [
-            [target, `---${eol}alwaysApply: true${eol}---${eol}${eol}${body}`],
-            [f.file, null],
-          ],
+          id: "gemini-import",
+          title: `Create GEMINI.md importing ${name} so Gemini CLI reads it`,
+          edits: [[gemini, `@${name}${eolOf(overlay.read(source))}`]],
         });
-        break;
       }
-      case "empty-shadowing":
-        if (overlay.exists(f.file) && isBlank(overlay.read(f.file))) {
-          offer({
-            id: "remove-empty-override",
-            title: `Delete the empty ${show(f.file)} that hides AGENTS.md`,
-            edits: [[f.file, null]],
-          });
-        }
-        break;
-      case "dead-glob":
-        suggestions.push({ file: f.file, text: `${plain(f, project)}. ${globHint(f, analysis)}` });
-        break;
-      case "missing-apply-to":
-        suggestions.push({
-          file: f.file,
-          text: 'add `applyTo: "**"` (or narrower globs) to its frontmatter',
-        });
-        break;
-      case "import-too-deep":
-        suggestions.push({
-          file: f.file,
-          ...(f.line !== undefined ? { line: f.line } : {}),
-          text: `${plain(f, project)}; import it from a file nearer the top`,
-        });
-        break;
-      default:
-        break;
     }
+
+    for (const f of a.findings) {
+      switch (f.check) {
+        case "deprecated-file": {
+          if (path.basename(f.file) !== ".cursorrules") break;
+          const target = path.join(path.dirname(f.file), ".cursor", "rules", "cursorrules.mdc");
+          const body = overlay.read(f.file);
+          if (overlay.exists(target) || body === null) break;
+          const eol = eolOf(body);
+          offer({
+            id: "migrate-cursorrules",
+            title: "Move .cursorrules to .cursor/rules/cursorrules.mdc (alwaysApply)",
+            edits: [
+              [target, `---${eol}alwaysApply: true${eol}---${eol}${eol}${body}`],
+              [f.file, null],
+            ],
+          });
+          break;
+        }
+        case "empty-shadowing":
+          if (overlay.exists(f.file) && isBlank(overlay.read(f.file))) {
+            offer({
+              id: "remove-empty-override",
+              title: `Delete the empty ${show(f.file)} that hides AGENTS.md`,
+              edits: [[f.file, null]],
+            });
+          }
+          break;
+        case "dead-glob":
+          suggestions.push({ file: f.file, text: `${plain(f, project)}. ${globHint(f, a)}` });
+          break;
+        case "missing-apply-to":
+          suggestions.push({
+            file: f.file,
+            text: 'add `applyTo: "**"` (or narrower globs) to its frontmatter',
+          });
+          break;
+        case "import-too-deep":
+          suggestions.push({
+            file: f.file,
+            ...(f.line !== undefined ? { line: f.line } : {}),
+            text: `${plain(f, project)}; import it from a file nearer the top`,
+          });
+          break;
+        default:
+          break;
+      }
+    }
+  };
+  for (let pass = 0; pass < (reanalyze ? 5 : 1); pass++) {
+    const accepted = fixes.length;
+    suggestions = [];
+    runProviders(current);
+    if (fixes.length === accepted) break;
   }
-  return { fixes, suggestions, writeRoot };
+  const titles = new Set(fixes.map((f) => f.title));
+  const seen = new Set<string>();
+  const notes = [
+    ...skipNotes.filter((n) => ![...titles].some((t) => n.text.includes(`"${t}"`))),
+    ...suggestions,
+  ].filter((n) => {
+    const k = `${n.file}\0${n.line ?? 0}\0${n.text}`;
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+  return { fixes, suggestions: notes, writeRoot };
 }
 
 /** Why `after` is worse than `before`, or null. */
@@ -309,6 +347,7 @@ function regression(
   after: Analysis,
   edits: Map<string, string | null>,
   project: Project,
+  fixId: string,
 ): string | null {
   for (const a of before.agents) {
     const b = after.agents.find((x) => x.id === a.id);
@@ -317,6 +356,14 @@ function regression(
     for (const f of [...a.start, ...a.conditional]) {
       if (edits.has(f.file) && edits.get(f.file) === null) continue;
       if (!now.has(f.file)) return `stop ${a.name} from loading ${rel(project, f.file)}`;
+    }
+  }
+  // A fix that moves content must not shrink what an agent receives.
+  if (fixId === "adopt-agents-md" || fixId === "migrate-cursorrules") {
+    for (const a of before.agents) {
+      const b = after.agents.find((x) => x.id === a.id);
+      if (b && b.tokens < a.tokens)
+        return `reduce what ${a.name} receives (≈${a.tokens} → ≈${b.tokens} tokens)`;
     }
   }
   // "No project instructions" is one finding whose agent list shrinks as fixes land; it's only

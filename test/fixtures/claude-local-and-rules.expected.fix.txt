@@ -18,7 +18,7 @@
 @@ -0,0 +1,1 @@
 +@AGENTS.md
 
-Needs a person:
+Needs a person (after these fixes):
   - ./.claude/rules/api.md: paths "src/api/**/*.ts" matches no files. Existing directories: ./src/web/
 
 Before → after

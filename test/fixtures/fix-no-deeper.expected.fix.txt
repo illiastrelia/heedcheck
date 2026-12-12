@@ -6,7 +6,7 @@
 @@ -0,0 +1,1 @@
 +@CLAUDE.md
 
-Needs a person:
+Needs a person (after these fixes):
   - ./AGENTS.md: skipped "Move CLAUDE.md into AGENTS.md so every agent reads it; CLAUDE.md imports it": it would stop Claude Code from loading ./d.md
 
 Before → after

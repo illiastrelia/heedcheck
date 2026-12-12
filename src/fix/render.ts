@@ -34,7 +34,12 @@ export function renderPlan(plan: Plan, analysis: Analysis, paint: Paint): string
     }
   }
   if (plan.suggestions.length > 0) {
-    out.push(paint("bold", "Needs a person:"));
+    out.push(
+      paint(
+        "bold",
+        plan.fixes.length > 0 ? "Needs a person (after these fixes):" : "Needs a person:",
+      ),
+    );
     for (const s of plan.suggestions) {
       out.push(`  - ${show(s.file)}${s.line ? `:${s.line}` : ""}: ${s.text}`);
     }

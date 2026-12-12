@@ -4,7 +4,7 @@ import { parseArgs } from "node:util";
 import { loadTopics } from "./check/conflicts.ts";
 import { analyze } from "./check/index.ts";
 import { discover, type Project } from "./discover/index.ts";
-import { applyFixes, planFixes } from "./fix/index.ts";
+import { applyFixes, PartialWriteError, planFixes } from "./fix/index.ts";
 import { painter, renderBeforeAfter, renderPlan } from "./fix/render.ts";
 import { NAME, VERSION } from "./meta.ts";
 import { renderJson, renderText } from "./report/index.ts";

@@ -1,4 +1,14 @@
-import { lstatSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  accessSync,
+  constants,
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import path from "node:path";
 import { comparePaths, isInside } from "../core/paths.ts";
 import { combinedChanges, type Fix, type Plan, throughLink } from "./plan.ts";
@@ -21,17 +31,57 @@ export function applyFixes(plan: Plan): string[] {
     if (current(c.file) !== c.before) {
       throw new Error(`${c.file} changed since the plan was made; run fix again`);
     }
-  }
-  for (const c of changes) {
-    if (c.after === null) {
-      rmSync(c.file, { force: true });
-    } else {
-      mkdirSync(path.dirname(c.file), { recursive: true });
-      writeFileSync(c.file, c.after, { flag: c.before === null ? "wx" : "w" });
+    if (c.before !== null) {
+      try {
+        accessSync(c.file, constants.W_OK);
+      } catch {
+        throw new Error(`${c.file} is not writable`);
+      }
     }
   }
-  return changes.map((c) => c.file);
+  // Stage every new content in a temporary file next to its target, then rename them all. A
+  // failure while staging leaves the project untouched; renaming replaces the directory entry,
+  // so hardlinked files elsewhere are not modified.
+  const staged: { tmp: string; file: string }[] = [];
+  const createdDirs: string[] = [];
+  try {
+    for (const c of changes) {
+      if (c.after === null) continue;
+      const dir = path.dirname(c.file);
+      if (!existsSync(dir)) {
+        mkdirSync(dir, { recursive: true });
+        createdDirs.push(dir);
+      }
+      const tmp = path.join(dir, `.${path.basename(c.file)}.heedcheck-${process.pid}.tmp`);
+      writeFileSync(tmp, c.after, { flag: "wx" });
+      staged.push({ tmp, file: c.file });
+    }
+  } catch (error) {
+    for (const s of staged) rmSync(s.tmp, { force: true });
+    for (const d of createdDirs.reverse()) rmSync(d, { recursive: true, force: true });
+    throw error;
+  }
+  const done: string[] = [];
+  try {
+    for (const s of staged) {
+      renameSync(s.tmp, s.file);
+      done.push(s.file);
+    }
+    for (const c of changes) {
+      if (c.after !== null) continue;
+      rmSync(c.file, { force: true });
+      done.push(c.file);
+    }
+  } catch (error) {
+    for (const s of staged) rmSync(s.tmp, { force: true });
+    const message = error instanceof Error ? error.message : String(error);
+    throw new PartialWriteError(`${message}; already written: ${done.join(", ") || "none"}`);
+  }
+  return done;
 }
+
+/** Thrown when some files were already replaced before an error. */
+export class PartialWriteError extends Error {}
 
 function current(file: string): string | null {
   try {

@@ -1,5 +1,6 @@
 import { type Dirent, existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
+import ignore from "ignore";
 import { isInside, toPosix } from "../core/paths.ts";
 import { type WalkResult, walk } from "./walk.ts";
 
@@ -160,10 +161,21 @@ export function withEdits(project: Project, edits: Map<string, string | null>): 
       dirs.add(rel(d));
     }
   }
+  const ignored = new Set(project.tree.ignored);
+  for (const [abs, content] of edits) {
+    if (
+      content !== null &&
+      isInside(abs, root) &&
+      !project.exists(abs) &&
+      ignoredByGitignore(root, abs)
+    ) {
+      ignored.add(rel(abs));
+    }
+  }
   const tree: WalkResult = {
     files: [...files].sort(),
     dirs: [...dirs].sort(),
-    ignored: project.tree.ignored,
+    ignored,
     truncated: project.tree.truncated,
   };
   const read = (abs: string) => (edits.has(abs) ? (edits.get(abs) ?? null) : project.read(abs));
@@ -171,6 +183,26 @@ export function withEdits(project: Project, edits: Map<string, string | null>): 
     edits.has(abs) ? Buffer.byteLength(edits.get(abs) ?? "", "utf8") : project.size(abs);
   const hidden = project.home === null ? project.realHome : null;
   return makeProject(project, tree, hidden, read, size);
+}
+
+/** True if a .gitignore between `root` and the file's directory ignores it (new files too). */
+export function ignoredByGitignore(root: string, abs: string): boolean {
+  if (!isInside(abs, root)) return false;
+  for (const dir of chain(root, path.dirname(abs))) {
+    let text: string;
+    try {
+      text = readFileSync(path.join(dir, ".gitignore"), "utf8");
+    } catch {
+      continue;
+    }
+    if (
+      ignore()
+        .add(text)
+        .ignores(toPosix(path.relative(dir, abs)))
+    )
+      return true;
+  }
+  return false;
 }
 
 function findGitRoot(cwd: string, ceiling: string | null): string | null {

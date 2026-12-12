@@ -1,8 +1,11 @@
 import { spawnSync } from "node:child_process";
 import {
+  chmodSync,
   existsSync,
+  linkSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
   symlinkSync,
@@ -145,6 +148,54 @@ describe("fix safety", () => {
     m.cleanup();
   });
 
+  it("doesn't edit the home directory when run from it", async () => {
+    const m = materialize(
+      specsFixture("-- ~/AGENTS.md --\n- Home rules.\n-- ~/.claude/CLAUDE.md --\n- Global.\n"),
+    );
+    let out = "";
+    await main(
+      ["fix", m.home, "--no-color", "--yes"],
+      { out: (t) => (out += t), err: () => {} },
+      {
+        cwd: m.home,
+        home: m.home,
+        isTTY: false,
+        stdinTTY: false,
+        vars: {},
+        confirm: async () => false,
+      },
+    );
+    expect(out).toContain("doesn't edit your home directory");
+    expect(existsSync(path.join(m.home, "GEMINI.md"))).toBe(false);
+    expect(readFileSync(path.join(m.home, ".claude", "CLAUDE.md"), "utf8")).toBe("- Global.\n");
+    m.cleanup();
+  });
+
+  it.skipIf(process.platform === "win32")("writes nothing when a target is read-only", async () => {
+    const m = materialize(specsFixture("-- CLAUDE.md --\n- Lone rules.\n"));
+    chmodSync(path.join(m.project, "CLAUDE.md"), 0o444);
+    const r = await plan(m);
+    expect(r.code).toBe(1);
+    expect(r.err).toContain("nothing was written");
+    expect(existsSync(path.join(m.project, "AGENTS.md"))).toBe(false);
+    expect(readdirSync(m.project).filter((f) => f.includes("heedcheck"))).toEqual([]);
+    chmodSync(path.join(m.project, "CLAUDE.md"), 0o644);
+    m.cleanup();
+  });
+
+  it.skipIf(process.platform === "win32")("doesn't write through a hardlink", async () => {
+    const m = materialize(specsFixture("-- AGENTS.md --\n- Shared.\n"));
+    const outside = path.join(m.dir, "outside-CLAUDE.md");
+    writeFileSync(outside, "- Claude rules.\n");
+    linkSync(outside, path.join(m.project, "CLAUDE.md"));
+    await plan(m);
+    expect(readFileSync(path.join(m.project, "CLAUDE.md"), "utf8")).toBe(
+      "@AGENTS.md\n\n- Claude rules.\n",
+    );
+    expect(readFileSync(outside, "utf8")).toBe("- Claude rules.\n");
+    m.cleanup();
+  });
+
   it("keeps CRLF line endings", async () => {
     const m = materialize(specsFixture("-- AGENTS.md --\n- Shared.\n"));
     writeFileSync(path.join(m.project, "CLAUDE.md"), "- Claude rules.\r\n- More.\r\n");
@@ -201,21 +252,28 @@ describe("unifiedDiff applies with git", () => {
 
   it.skipIf(!hasGit)("for 200 random pairs", () => {
     const dir = mkdtempSync(path.join(os.tmpdir(), "heedcheck-diff-"));
-    spawnSync("git", ["init", "-q"], { cwd: dir });
-    let checked = 0;
-    for (let i = 0; i < 200; i++) {
-      const before = make();
-      const after = make();
-      const patch = unifiedDiff("f.md", before === "" ? null : before, after === "" ? null : after);
-      if (patch === "" || before === "" || after === "") continue;
-      writeFileSync(path.join(dir, "f.md"), before);
-      writeFileSync(path.join(dir, "p.diff"), patch);
-      const r = spawnSync("git", ["apply", "p.diff"], { cwd: dir, encoding: "utf8" });
-      expect(r.status, `${JSON.stringify({ before, after, patch, err: r.stderr })}`).toBe(0);
-      expect(readFileSync(path.join(dir, "f.md"), "utf8")).toBe(after);
-      checked++;
+    try {
+      spawnSync("git", ["init", "-q"], { cwd: dir });
+      let checked = 0;
+      for (let i = 0; i < 200; i++) {
+        const before = make();
+        const after = make();
+        const patch = unifiedDiff(
+          "f.md",
+          before === "" ? null : before,
+          after === "" ? null : after,
+        );
+        if (patch === "" || before === "" || after === "") continue;
+        writeFileSync(path.join(dir, "f.md"), before);
+        writeFileSync(path.join(dir, "p.diff"), patch);
+        const r = spawnSync("git", ["apply", "p.diff"], { cwd: dir, encoding: "utf8" });
+        expect(r.status, `${JSON.stringify({ before, after, patch, err: r.stderr })}`).toBe(0);
+        expect(readFileSync(path.join(dir, "f.md"), "utf8")).toBe(after);
+        checked++;
+      }
+      expect(checked).toBeGreaterThan(50);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
     }
-    expect(checked).toBeGreaterThan(50);
-    rmSync(dir, { recursive: true, force: true });
   });
 });

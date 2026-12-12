@@ -16,8 +16,8 @@
 @@ -0,0 +1,1 @@
 +@AGENTS.md
 
-Needs a person:
-  - ./CLAUDE.md:3: import @docs/style.md: file not found; create it or remove the import
+Needs a person (after these fixes):
+  - ./CLAUDE.md:5: import @docs/style.md: file not found; create it or remove the import
   - ./.cursor/rules/api.mdc: glob "src/server/**" matches no files. Existing directories: ./src/api/
 
 Before → after
