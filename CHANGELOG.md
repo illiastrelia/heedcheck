@@ -8,8 +8,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
 ### Changed
 
 - No runtime dependencies: `yaml`, `picomatch` and `ignore` are bundled into `dist/cli.js`, so
-  installing heedcheck adds one package instead of four.
-- README: install instructions for `npx`, global and per-project use.
+  installing heedcheck adds one package instead of four. Their license notices ship in
+  `dist/THIRD_PARTY_LICENSES.txt`. A security fix in one of them now arrives with a heedcheck
+  release rather than through `npm update`.
 
 ## [0.1.0] - 2026-12-12
 
@@ -28,4 +29,5 @@ First release.
 - `heedcheck test`: optional canary compliance tests against installed agents, in a temporary
   copy, with deterministic checks.
 
+[Unreleased]: https://github.com/illiastrelia/heedcheck/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/illiastrelia/heedcheck/releases/tag/v0.1.0

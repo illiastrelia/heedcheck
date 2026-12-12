@@ -220,8 +220,11 @@ Divergence: Claude Code is told "tabs" (CLAUDE.md), Codex "2 spaces" (AGENTS.md)
   - Vitest 5 for tests, with fixture repos under `test/fixtures/<scenario>/` and golden files;
   - Biome 2 for lint and format. typescript-eslint did not support TypeScript 7 at the time
     (peer range `<6.1.0`), and Biome is one fast binary with no TypeScript dependency.
-- Runtime dependencies (chosen in M1–M2, all with zero dependencies of their own): `yaml`
-  (specs and frontmatter), `picomatch` (globs), `ignore` (.gitignore). Arguments use
+- Libraries (chosen in M1–M2, all with zero dependencies of their own): `yaml` (specs and
+  frontmatter), `picomatch` (globs), `ignore` (.gitignore). esbuild bundles them into
+  `dist/cli.js`, so they are `devDependencies` and the published package has no runtime
+  dependencies; their notices go to `dist/THIRD_PARTY_LICENSES.txt`, and CI installs the packed
+  tarball alone to prove it runs. Arguments use
   `node:util` `parseArgs`; colors are a few ANSI codes; Markdown is scanned with a small
   code-block-aware line scanner instead of a full mdast parser, because heedcheck only needs to
   skip code when finding imports. The bundle is one ~400 KB file that analyzes a 10,000-file repo

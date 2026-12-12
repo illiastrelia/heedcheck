@@ -24,8 +24,8 @@ nothing at all, a Cursor rule never applies, and two agents are told to indent d
 
 ## Install
 
-Requires Node.js 22.18 or newer. heedcheck has no runtime dependencies: everything it needs is
-bundled into one file.
+Requires Node.js 22.18 or newer. From 0.1.1 heedcheck has no runtime dependencies: everything it
+needs is bundled into one file.
 
 **Run it once, without installing:**
 
@@ -49,8 +49,9 @@ npm install --save-dev heedcheck
 npx heedcheck --ci       # uses the project's copy
 ```
 
-No `sudo` needed: heedcheck only reads your project (and `fix` writes only inside it). If
-`npm install -g` asks for root, install Node.js with a version manager such as nvm instead.
+Don't use `sudo`: heedcheck never needs root, and `fix` writes only inside your project. If
+`npm install -g` fails with `EACCES`, install Node.js with a version manager such as nvm, or set
+an npm prefix in your home directory.
 
 Nothing is sent anywhere: the report is computed from your files and the specs bundled in the
 package.

@@ -64,7 +64,8 @@ schema that can express all of them.
 
 **Goal:** `heedcheck [path]` prints a correct, screenshot-sized report per agent.
 
-- [x] Runtime libraries: `yaml`, `picomatch`, `ignore` (zero transitive dependencies)
+- [x] Libraries: `yaml`, `picomatch`, `ignore` (zero transitive dependencies; bundled into
+      `dist/cli.js` and kept in `devDependencies` since 0.1.1)
 - [x] `discover`: walk cwd, parents up to the git root (or filesystem), and home; all injected;
       .gitignore-aware; `--no-home` hides home files from parent walks too
 - [x] `parse`: frontmatter, code-aware Markdown scanning, `@path` imports
