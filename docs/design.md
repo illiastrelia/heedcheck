@@ -159,8 +159,10 @@ diff, writes only after confirmation, and re-runs the pipeline to print before â
   `GEMINI.md` that imports the shared file; replace exact copies with imports; repair a broken
   import when exactly one file has that name; migrate `.cursorrules`; delete an empty override.
   Dead globs, missing `applyTo` and ambiguous imports are suggestions only. Fixes are planned on
-  an in-memory overlay so they compose, are idempotent (tested on every fixture), and never
-  write outside the project root.
+  an in-memory overlay so they compose; each one is re-simulated (`withEdits`) and kept only if
+  no agent loses a loaded file and no structural problem appears (conflicts it surfaces are
+  shown as "new:"). They are idempotent (tested on every fixture) and never write outside the
+  project, through symlinks, or into home.
 - `heedcheck --ci`: the same analysis, non-zero exit on errors (configurable thresholds),
   `--json` / SARIF output. A GitHub Action wraps it.
 - `heedcheck test` (M6, optional): canary compliance tests.

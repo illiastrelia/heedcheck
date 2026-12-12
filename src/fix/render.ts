@@ -1,8 +1,10 @@
 import type { Analysis } from "../check/index.ts";
-import { type DisplayRoots, displayPath } from "../core/paths.ts";
+import { resolveRefs } from "../core/refs.ts";
 import { formatTokens } from "../core/tokens.ts";
+import type { Finding } from "../core/types.ts";
 import { unifiedDiff } from "./diff.ts";
-import { type Change, combinedChanges, type Plan } from "./index.ts";
+import { combinedChanges, type Plan } from "./index.ts";
+import { rel } from "./plan.ts";
 
 type Paint = (style: "red" | "green" | "cyan" | "bold" | "dim", text: string) => string;
 
@@ -12,10 +14,12 @@ export function painter(enabled: boolean): Paint {
     enabled ? `\u001b[${codes[style][0]}m${text}\u001b[${codes[style][1]}m` : text;
 }
 
-/** The plan as a numbered list of fixes, one unified diff per file, and suggestions. */
-export function renderPlan(plan: Plan, analysis: Analysis, base: string, paint: Paint): string {
-  const roots: DisplayRoots = { cwd: base, home: analysis.project.home };
-  const show = (abs: string) => displayPath(abs, roots).replace(/^\.\//, "");
+/**
+ * The plan as a numbered list of fixes, one unified diff per file (paths relative to the project
+ * root, so the output applies with `git apply`), and suggestions.
+ */
+export function renderPlan(plan: Plan, analysis: Analysis, paint: Paint): string {
+  const show = (abs: string) => rel(analysis.project, abs);
   const out: string[] = [];
   if (plan.fixes.length === 0) {
     out.push("Nothing to fix automatically.");
@@ -25,7 +29,9 @@ export function renderPlan(plan: Plan, analysis: Analysis, base: string, paint: 
       out.push(`  ${i + 1}. ${f.title}`);
     });
     out.push("");
-    for (const c of combinedChanges(plan.fixes)) out.push(colorDiff(diffOf(c, show), paint));
+    for (const c of combinedChanges(plan.fixes)) {
+      out.push(colorDiff(unifiedDiff(show(c.file).replace(/^\.\//, ""), c.before, c.after), paint));
+    }
   }
   if (plan.suggestions.length > 0) {
     out.push(paint("bold", "Needs a person:"));
@@ -35,10 +41,6 @@ export function renderPlan(plan: Plan, analysis: Analysis, base: string, paint: 
     out.push("");
   }
   return `${out.join("\n").replace(/\n+$/, "")}\n`;
-}
-
-function diffOf(c: Change, show: (abs: string) => string): string {
-  return unifiedDiff(show(c.file), c.before, c.after);
 }
 
 function colorDiff(diff: string, paint: Paint): string {
@@ -58,7 +60,7 @@ function colorDiff(diff: string, paint: Paint): string {
     .join("\n");
 }
 
-/** Before → after summary after fixes are applied. */
+/** Before → after summary after fixes are applied, including any problem the fixes surfaced. */
 export function renderBeforeAfter(before: Analysis, after: Analysis, paint: Paint): string {
   const out: string[] = [paint("bold", "Before → after")];
   for (const key of ["error", "warning", "info"] as const) {
@@ -71,11 +73,18 @@ export function renderBeforeAfter(before: Analysis, after: Analysis, paint: Pain
   for (const agentAfter of after.agents) {
     const agentBefore = before.agents.find((a) => a.id === agentAfter.id);
     if (!agentBefore) continue;
-    const tb = agentBefore.tokens;
-    const ta = agentAfter.tokens;
-    if (tb === ta) continue;
     const fmt = (n: number) => (n === 0 ? "nothing" : `≈${formatTokens(n)} tokens`);
-    out.push(`  ${agentAfter.name.padEnd(14)}${fmt(tb)} → ${fmt(ta)}`);
+    const tb = fmt(agentBefore.tokens);
+    const ta = fmt(agentAfter.tokens);
+    if (tb !== ta) out.push(`  ${agentAfter.name.padEnd(14)}${tb} → ${ta}`);
   }
+  const text = (f: Finding) => resolveRefs(f.message, (abs) => rel(after.project, abs));
+  const had = new Set(before.findings.map((f) => `${f.check}\0${text(f)}`));
+  const surfaced = new Set(
+    after.findings
+      .filter((f) => f.check !== "no-instructions" && !had.has(`${f.check}\0${text(f)}`))
+      .map(text),
+  );
+  for (const t of surfaced) out.push(`  new: ${t}`);
   return `${out.join("\n")}\n`;
 }

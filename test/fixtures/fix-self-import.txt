@@ -1,0 +1,6 @@
+# The only file named notes.md is the importing file itself: no repair.
+-- AGENTS.md --
+@docs/notes.md
+-- docs/notes.md --
+- Notes.
+@archive/notes.md

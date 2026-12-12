@@ -16,8 +16,8 @@
 -- Legacy rules.
 
 Needs a person:
-  - .cursor/rules/dead.mdc: glob "lib/**/*.rb" matches no files. Existing directories: src/
-  - .cursor/rules/frontend/forms.mdc: glob "src/components/forms/**" matches no files. Closest existing directory: src/components/
+  - ./.cursor/rules/dead.mdc: glob "lib/**/*.rb" matches no files. Existing directories: ./src/
+  - ./.cursor/rules/frontend/forms.mdc: glob "src/components/forms/**" matches no files. Closest existing directory: ./src/components/
 
 Before → after
   warnings  4 → 2

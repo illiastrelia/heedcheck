@@ -1,0 +1,12 @@
+1 fix:
+  1. Create GEMINI.md importing CLAUDE.md so Gemini CLI reads it
+
+--- /dev/null
++++ b/code/project/GEMINI.md
+@@ -0,0 +1,1 @@
++@CLAUDE.md
+
+Before → after
+  warnings  1 → 0
+  Copilot CLI   ≈15 tokens → ≈18 tokens
+  Gemini CLI    nothing → ≈6 tokens

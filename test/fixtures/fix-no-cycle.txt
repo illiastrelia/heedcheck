@@ -1,0 +1,5 @@
+# AGENTS.md already imports CLAUDE.md: importing AGENTS.md back would make a cycle.
+-- CLAUDE.md --
+- Rules.
+-- AGENTS.md --
+@CLAUDE.md

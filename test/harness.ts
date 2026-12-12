@@ -137,13 +137,15 @@ export function analyzeFixture(fixture: Fixture, m: Materialized): Analysis {
 /** Plans fixes, renders them, applies them, and returns the plan, the summary and a second plan. */
 export function fixFixture(fixture: Fixture, m: Materialized) {
   const before = analyzeFixture(fixture, m);
-  const plan = planFixes(before);
+  const reanalyze = (p: Parameters<typeof analyze>[1]) =>
+    analyze(loadSpecs("specs/agents"), p, loadTopics("specs/agents"));
+  const plan = planFixes(before, reanalyze);
   const paint = painter(false);
-  let text = renderPlan(plan, before, m.project, paint);
-  applyFixes(before, plan.fixes);
+  let text = renderPlan(plan, before, paint);
+  applyFixes(plan);
   const after = analyzeFixture(fixture, m);
   if (plan.fixes.length > 0) text += `\n${renderBeforeAfter(before, after, paint)}`;
-  return { before, after, plan, text, second: planFixes(after) };
+  return { before, after, plan, text, second: planFixes(after, reanalyze) };
 }
 
 export function runFixture(fixture: Fixture, m: Materialized): FixtureRun {

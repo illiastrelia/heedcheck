@@ -1,0 +1,19 @@
+2 fixes:
+  1. Point @guides/style.md in ./CLAUDE.md at docs/style.md
+  2. Import AGENTS.md from ./CLAUDE.md so Claude Code reads it
+
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -1,2 +1,4 @@
++@AGENTS.md
++
+ - Rules.
+-@guides/style.md
++@docs/style.md
+
+Before → after
+  errors    1 → 0
+  Claude Code   ≈7 tokens → ≈15 tokens
+  Cursor        ≈10 tokens → ≈12 tokens
+  Grok CLI      ≈10 tokens → ≈12 tokens
+  Copilot CLI   ≈13 tokens → ≈18 tokens

@@ -97,7 +97,12 @@ Token counts are approximate (≈): one token per four bytes.
 | empty `AGENTS.override.md` hiding `AGENTS.md` | delete it |
 
 Dead globs, missing `applyTo` and ambiguous imports are listed under "Needs a person" with hints.
-`fix` never writes outside the project and never touches your home directory.
+
+Every fix is re-simulated before it's offered: if it would make any agent lose a file it loads
+today, or add a problem, it's skipped and listed with the reason. `fix` never writes outside the
+project, through a symlink, or into your home directory (if home is itself a git repository, it
+only writes inside the directory you run it in), keeps your line endings, and writes nothing if a
+file changed while you were reading the diff. The diff applies with `git apply`.
 
 ## Privacy
 

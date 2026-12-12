@@ -1,0 +1,32 @@
+3 fixes:
+  1. Point @guides/style.md in ./CLAUDE.md at docs/style.md
+  2. Move CLAUDE.md into AGENTS.md so every agent reads it; CLAUDE.md imports it
+  3. Create GEMINI.md importing AGENTS.md so Gemini CLI reads it
+
+--- /dev/null
++++ b/AGENTS.md
+@@ -0,0 +1,2 @@
++- Rules.
++@docs/style.md
+
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -1,2 +1,1 @@
+-- Rules.
+-@guides/style.md
++@AGENTS.md
+
+--- /dev/null
++++ b/GEMINI.md
+@@ -0,0 +1,1 @@
++@AGENTS.md
+
+Before → after
+  errors    1 → 0
+  warnings  1 → 0
+  Claude Code   ≈7 tokens → ≈12 tokens
+  Cursor        ≈7 tokens → ≈9 tokens
+  Grok CLI      ≈7 tokens → ≈9 tokens
+  Copilot CLI   ≈7 tokens → ≈15 tokens
+  Gemini CLI    nothing → ≈12 tokens
+  Codex CLI     nothing → ≈6 tokens

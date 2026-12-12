@@ -2,7 +2,7 @@
   1. Create GEMINI.md importing AGENTS.md so Gemini CLI reads it
 
 --- /dev/null
-+++ b/sub/GEMINI.md
++++ b/GEMINI.md
 @@ -0,0 +1,1 @@
 +@AGENTS.md
 

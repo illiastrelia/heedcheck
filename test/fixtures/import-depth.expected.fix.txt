@@ -1,4 +1,4 @@
 Nothing to fix automatically.
 Needs a person:
-  - d.md:1: import @e.md is 5 hops deep; Claude Code stops at 4; import it from a file nearer the top
-  - e.md:1: import @f.md is 6 hops deep; Gemini CLI stops at 5; import it from a file nearer the top
+  - ./d.md:1: import @e.md is 5 hops deep; Claude Code stops at 4; import it from a file nearer the top
+  - ./e.md:1: import @f.md is 6 hops deep; Gemini CLI stops at 5; import it from a file nearer the top

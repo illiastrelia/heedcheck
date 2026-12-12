@@ -115,8 +115,12 @@ export async function main(argv: string[], io: Io, env: Env): Promise<number> {
 
   if (command === "fix") {
     const paint = painter(color);
-    const plan = planFixes(analysis);
-    io.out(renderPlan(plan, analysis, base, paint));
+    if (values.json) {
+      io.err(`${NAME}: fix prints a diff; --json isn't supported here\n`);
+      return 2;
+    }
+    const plan = planFixes(analysis, (p) => analyze(specs, p, topics));
+    io.out(renderPlan(plan, analysis, paint));
     if (plan.fixes.length === 0 || values["dry-run"]) return 0;
     if (!values.yes) {
       if (!env.stdinTTY) {
@@ -132,7 +136,14 @@ export async function main(argv: string[], io: Io, env: Env): Promise<number> {
         return 0;
       }
     }
-    applyFixes(analysis, plan.fixes);
+    try {
+      applyFixes(plan);
+    } catch (error) {
+      io.err(
+        `${NAME}: ${error instanceof Error ? error.message : String(error)}; nothing was written\n`,
+      );
+      return 1;
+    }
     io.out(`\n${renderBeforeAfter(analysis, run(), paint)}`);
     return 0;
   }

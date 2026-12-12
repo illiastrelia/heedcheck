@@ -1,0 +1,15 @@
+1 fix:
+  1. Create GEMINI.md importing CLAUDE.md so Gemini CLI reads it
+
+--- /dev/null
++++ b/GEMINI.md
+@@ -0,0 +1,1 @@
++@CLAUDE.md
+
+Needs a person:
+  - ./AGENTS.md: skipped "Move CLAUDE.md into AGENTS.md so every agent reads it; CLAUDE.md imports it": it would stop Claude Code from loading ./d.md
+
+Before → after
+  warnings  1 → 1
+  Copilot CLI   ≈13 tokens → ≈16 tokens
+  Gemini CLI    nothing → ≈16 tokens
