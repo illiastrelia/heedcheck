@@ -386,6 +386,10 @@ function expandImports(rule: ImportsRule, st: State): void {
             continue;
           }
           if (!project.exists(target)) {
+            // `@cypress/react`, `@types/node` or `@cb.tasks_config` are package names and
+            // decorators, not file imports. Only a target that looks like a file path (an
+            // extension, or ./ ../ ~/ /) is reported when it doesn't resolve.
+            if (!looksLikeFile(imp.target)) continue;
             st.findings.push(
               finding(
                 st,
@@ -570,6 +574,13 @@ export function globList(value: unknown): string[] {
     .filter((v): v is string => typeof v === "string")
     .map((s) => s.trim())
     .filter(Boolean);
+}
+
+/** True for an import target written like a file path: `x.md`, `docs/x.txt`, `./x`, `~/x`. */
+export function looksLikeFile(target: string): boolean {
+  if (/^(\.{1,2}\/|~\/|\/)/.test(target)) return true;
+  const last = target.split("/").at(-1) ?? "";
+  return /\.[A-Za-z0-9]{1,6}$/.test(last);
 }
 
 function isBlank(text: string | null): boolean {

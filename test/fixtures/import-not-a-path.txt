@@ -1,0 +1,12 @@
+# Package names and decorators after @ aren't file imports; real paths still are.
+-- CLAUDE.md --
+- Component tests use @cypress/react and @testing-library/jest-dom.
+- Types come from @types/node.
+- Tasks are registered with @cb.tasks_config.
+- See @README for an overview.
+- Style: @docs/style.md
+- Missing: @docs/missing.md
+-- README --
+Overview.
+-- docs/style.md --
+- Style.

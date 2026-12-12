@@ -1,0 +1,42 @@
+2 fixes:
+  1. Move CLAUDE.md into AGENTS.md so every agent reads it; CLAUDE.md imports it
+  2. Create GEMINI.md importing AGENTS.md so Gemini CLI reads it
+
+--- /dev/null
++++ b/AGENTS.md
+@@ -0,0 +1,6 @@
++- Component tests use @cypress/react and @testing-library/jest-dom.
++- Types come from @types/node.
++- Tasks are registered with @cb.tasks_config.
++- See @README for an overview.
++- Style: @docs/style.md
++- Missing: @docs/missing.md
+
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -1,6 +1,1 @@
+-- Component tests use @cypress/react and @testing-library/jest-dom.
+-- Types come from @types/node.
+-- Tasks are registered with @cb.tasks_config.
+-- See @README for an overview.
+-- Style: @docs/style.md
+-- Missing: @docs/missing.md
++@AGENTS.md
+
+--- /dev/null
++++ b/GEMINI.md
+@@ -0,0 +1,1 @@
++@AGENTS.md
+
+Needs a person (after these fixes):
+  - ./AGENTS.md:6: import @docs/missing.md: file not found; create it or remove the import
+
+Before → after
+  errors    1 → 1
+  warnings  1 → 0
+  Claude Code   ≈60 tokens → ≈63 tokens
+  Cursor        ≈57 tokens → ≈60 tokens
+  Grok CLI      ≈57 tokens → ≈60 tokens
+  Copilot CLI   ≈60 tokens → ≈66 tokens
+  Gemini CLI    nothing → ≈63 tokens
+  Codex CLI     nothing → ≈57 tokens
