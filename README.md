@@ -149,6 +149,12 @@ The default, `fix` and `--ci` modes never send anything over the network. Only `
 does, by running your own agents (which send the copied instruction files to their model), and
 only after you confirm.
 
+## What popular repos get wrong
+
+Of the 1,000 most-starred GitHub repositories, 164 ship both `CLAUDE.md` and `AGENTS.md`; in 35
+of them the two files differ and Claude Code never loads the `AGENTS.md`. More findings and the
+method: [docs/launch/analysis.md](docs/launch/analysis.md).
+
 ## Roadmap
 
 M0 bootstrap → M1 verified agent specs → M2 static core → M3 conflicts → M4 `fix` → M5 CI and

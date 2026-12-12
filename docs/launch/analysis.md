@@ -1,11 +1,8 @@
-# Draft: "1 in 5 repos with both CLAUDE.md and AGENTS.md never give Claude Code the AGENTS.md"
+# 1 in 5 repos with both CLAUDE.md and AGENTS.md never give Claude Code the AGENTS.md
 
-> Draft for the maintainer to review and publish. Numbers from a run on 2026-12-12 with
-> heedcheck 0.1.0, corrected by hand where the fetch method couldn't resolve a symlink (the tool's
-> raw output says 34 for Codex and 15 for all six agents; see the method section); method and scripts in `scripts/survey/`. Every number below was checked by
-> hand against the files, not only taken from the tool's output. No repository is named.
-
----
+*December 2026. Data from 2026-12-12, gathered with [heedcheck](https://github.com/illiastrelia/heedcheck)
+0.1.0; scripts in [`scripts/survey/`](../../scripts/survey/). Every number was checked by hand
+against the files. No repository is named.*
 
 Coding agents read instruction files: `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, Cursor rules,
 Copilot instructions. Each agent has its own rules for which of those it loads, and they don't

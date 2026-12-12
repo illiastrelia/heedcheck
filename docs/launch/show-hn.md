@@ -29,7 +29,7 @@ fix is a small PR.
 
 I ran it on the 1,000 most-starred GitHub repos: of the 164 that have both CLAUDE.md and
 AGENTS.md, 35 keep two different files, so Claude Code never loads the AGENTS.md. Write-up with
-the method: <link to the analysis post>.
+the method: https://github.com/illiastrelia/heedcheck/blob/main/docs/launch/analysis.md.
 
 Supports Claude Code, Codex CLI, Gemini CLI, Cursor, Grok CLI and Copilot CLI so far. Adding an
 agent is usually a YAML file. Feedback on the specs especially welcome: they're only as good as
