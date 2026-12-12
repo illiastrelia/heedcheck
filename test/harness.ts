@@ -4,6 +4,8 @@ import path from "node:path";
 import { loadTopics } from "../src/check/conflicts.ts";
 import { type Analysis, analyze } from "../src/check/index.ts";
 import { discover } from "../src/discover/index.ts";
+import { applyFixes, planFixes } from "../src/fix/index.ts";
+import { painter, renderBeforeAfter, renderPlan } from "../src/fix/render.ts";
 import { renderJson, renderText } from "../src/report/index.ts";
 import { loadSpecs } from "../src/simulate/load.ts";
 
@@ -119,6 +121,31 @@ export interface FixtureRun {
   analysis: Analysis;
   text: string;
   json: string;
+}
+
+export function analyzeFixture(fixture: Fixture, m: Materialized): Analysis {
+  const specs = loadSpecs("specs/agents");
+  const project = discover({
+    cwd: path.join(m.project, fixture.launch),
+    home: fixture.home ? m.home : null,
+    hiddenHome: m.home,
+    ceiling: fixture.insideHome ? m.dir : m.project,
+  });
+  return analyze(specs, project, loadTopics("specs/agents"));
+}
+
+/** Plans fixes, renders them, applies them, and returns the plan, the summary and a second plan. */
+export function fixFixture(fixture: Fixture, m: Materialized) {
+  const before = analyzeFixture(fixture, m);
+  const reanalyze = (p: Parameters<typeof analyze>[1]) =>
+    analyze(loadSpecs("specs/agents"), p, loadTopics("specs/agents"));
+  const plan = planFixes(before, reanalyze);
+  const paint = painter(false);
+  let text = renderPlan(plan, before, paint);
+  applyFixes(plan);
+  const after = analyzeFixture(fixture, m);
+  if (plan.fixes.length > 0) text += `\n${renderBeforeAfter(before, after, paint)}`;
+  return { before, after, plan, text, second: planFixes(after, reanalyze) };
 }
 
 export function runFixture(fixture: Fixture, m: Materialized): FixtureRun {

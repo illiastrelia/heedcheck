@@ -2,7 +2,7 @@
 
 **Is each coding agent actually getting your instructions? And does it obey them?**
 
-> **Status: pre-alpha.** The static report works; `fix`, `--ci` and `test` are on the
+> **Status: pre-alpha.** The report and `fix` work; `--ci` and `test` are on the
 > [roadmap](docs/plan.md). Design: [docs/design.md](docs/design.md).
 
 You write `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, Cursor rules, Copilot instructions and skills.
@@ -83,6 +83,26 @@ Agents: Claude Code, Codex CLI, Gemini CLI, Cursor (Agents Window), Grok CLI (Cu
 | unreachable | — | instruction files no agent loads from the launch directory |
 
 Token counts are approximate (≈): one token per four bytes.
+
+## What `fix` repairs
+
+| Problem | Fix |
+| --- | --- |
+| Claude Code skips `AGENTS.md` because a `CLAUDE.md` exists | add `@AGENTS.md` to that `CLAUDE.md` |
+| Codex CLI gets nothing because there is only a `CLAUDE.md` | move it to `AGENTS.md`; `CLAUDE.md` becomes `@AGENTS.md` |
+| Gemini CLI gets nothing | create `GEMINI.md` with `@AGENTS.md` |
+| `CLAUDE.md` or `GEMINI.md` is a copy of `AGENTS.md` | replace the copy with `@AGENTS.md` |
+| broken import whose file exists elsewhere (one match) | point the import at it |
+| legacy `.cursorrules` | move it to `.cursor/rules/cursorrules.mdc` with `alwaysApply: true` |
+| empty `AGENTS.override.md` hiding `AGENTS.md` | delete it |
+
+Dead globs, missing `applyTo` and ambiguous imports are listed under "Needs a person" with hints.
+
+Every fix is re-simulated before it's offered: if it would make any agent lose a file it loads
+today, or add a problem, it's skipped and listed with the reason. `fix` never writes outside the
+project, through a symlink, or into your home directory (if home is itself a git repository, it
+only writes inside the directory you run it in), keeps your line endings, and writes nothing if a
+file changed while you were reading the diff. The diff applies with `git apply`.
 
 ## Privacy
 

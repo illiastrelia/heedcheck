@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "tool": {
+    "name": "heedcheck",
+    "version": "0.0.0"
+  },
+  "launch": ".",
+  "root": ".",
+  "home": true,
+  "agents": [
+    {
+      "id": "claude-code",
+      "name": "Claude Code",
+      "vendor": "Anthropic",
+      "tokens": 8,
+      "start": [
+        {
+          "path": "./CLAUDE.md",
+          "kind": "instructions",
+          "rule": "claude-md",
+          "tokens": 8
+        }
+      ],
+      "conditional": [],
+      "notLoaded": []
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "vendor": "Cursor (Grok Build)",
+      "tokens": 8,
+      "start": [
+        {
+          "path": "./CLAUDE.md",
+          "kind": "instructions",
+          "rule": "claude-md",
+          "tokens": 8
+        }
+      ],
+      "conditional": [],
+      "notLoaded": []
+    },
+    {
+      "id": "grok-cli",
+      "name": "Grok CLI",
+      "vendor": "Cursor (Grok Build)",
+      "tokens": 8,
+      "start": [
+        {
+          "path": "./CLAUDE.md",
+          "kind": "instructions",
+          "rule": "project",
+          "tokens": 8
+        }
+      ],
+      "conditional": [],
+      "notLoaded": []
+    },
+    {
+      "id": "copilot-cli",
+      "name": "Copilot CLI",
+      "vendor": "GitHub",
+      "tokens": 8,
+      "start": [
+        {
+          "path": "./CLAUDE.md",
+          "kind": "instructions",
+          "rule": "standard",
+          "tokens": 8
+        }
+      ],
+      "conditional": [],
+      "notLoaded": []
+    },
+    {
+      "id": "gemini-cli",
+      "name": "Gemini CLI",
+      "vendor": "Google",
+      "tokens": 0,
+      "start": [],
+      "conditional": [],
+      "notLoaded": [
+        {
+          "path": "./CLAUDE.md",
+          "reason": "not read by Gemini CLI"
+        }
+      ]
+    },
+    {
+      "id": "codex",
+      "name": "Codex CLI",
+      "vendor": "OpenAI",
+      "tokens": 0,
+      "start": [],
+      "conditional": [],
+      "notLoaded": [
+        {
+          "path": "./CLAUDE.md",
+          "reason": "not read by Codex CLI"
+        }
+      ]
+    }
+  ],
+  "unreachable": [],
+  "findings": [
+    {
+      "check": "no-instructions",
+      "severity": "warning",
+      "agents": [
+        "gemini-cli",
+        "codex"
+      ],
+      "path": ".",
+      "message": "no project instructions reach Gemini CLI, Codex CLI; others read ./CLAUDE.md"
+    }
+  ],
+  "summary": {
+    "error": 0,
+    "warning": 1,
+    "info": 0
+  }
+}

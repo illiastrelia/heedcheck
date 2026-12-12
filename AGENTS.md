@@ -35,7 +35,8 @@ One pipeline, one folder per stage under `src/`:
 
 Other places:
 
-- `src/cli.ts`: entry and argument parsing. `src/meta.ts`: the name and version constants. Use
+- `src/cli.ts`: process entry (real stdin/stdout, home, cwd). `src/main.ts`: argument parsing and
+  commands, with everything injected so tests can call it. `src/meta.ts`: name and version. Use
   `NAME` instead of writing the project name in code.
 - `specs/agents/<agent>.yaml`: one loading spec per agent product surface. `specs/schema.json`
   validates them. Specs use a closed set of named behaviours built into `src/simulate/`.
@@ -54,8 +55,8 @@ Other places:
    invent loading rules; if you can't cite it, it is not a rule. A spec is `status: verified` only
    when every rule is sourced.
 4. `fix` always shows a unified diff and gets confirmation (or `--yes`) before writing anything.
-5. Discovery takes `home` and `cwd` as parameters. Never read `os.homedir()` or `process.cwd()`
-   below `src/cli.ts`, so tests stay hermetic.
+5. Discovery takes `home` and `cwd` as parameters. Never read `os.homedir()`, `process.cwd()`
+   or `process.env` below `src/cli.ts`, so tests stay hermetic.
 6. Output is POSIX paths on every OS. Home paths are always shown as `~/…`. JSON and SARIF never
    contain absolute home paths or file contents beyond the excerpt of the offending line.
 7. Keep startup fast: few runtime dependencies, check a library's current docs and version before

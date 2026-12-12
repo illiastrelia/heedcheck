@@ -1,0 +1,54 @@
+2 fixes:
+  1. Move CLAUDE.md into AGENTS.md so every agent reads it; CLAUDE.md imports it
+  2. Create GEMINI.md importing AGENTS.md so Gemini CLI reads it
+
+--- /dev/null
++++ b/AGENTS.md
+@@ -0,0 +1,12 @@
++# Imports
++
++See @docs/real.md for details.
++Contact me at someone@example.com.
++Inline code `@docs/in-code.md` is not an import.
++A quoted "@docs/quoted.md" is not an import.
++
++```
++@docs/in-fence.md
++```
++
++@docs/missing.md
+
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -1,12 +1,1 @@
+-# Imports
+-
+-See @docs/real.md for details.
+-Contact me at someone@example.com.
+-Inline code `@docs/in-code.md` is not an import.
+-A quoted "@docs/quoted.md" is not an import.
+-
+-```
+-@docs/in-fence.md
+-```
+-
+-@docs/missing.md
++@AGENTS.md
+
+--- /dev/null
++++ b/GEMINI.md
+@@ -0,0 +1,1 @@
++@AGENTS.md
+
+Needs a person (after these fixes):
+  - ./AGENTS.md:12: import @docs/missing.md: file not found; create it or remove the import
+
+Before → after
+  errors    1 → 1
+  warnings  1 → 0
+  Claude Code   ≈56 tokens → ≈59 tokens
+  Cursor        ≈54 tokens → ≈57 tokens
+  Grok CLI      ≈54 tokens → ≈57 tokens
+  Copilot CLI   ≈56 tokens → ≈62 tokens
+  Gemini CLI    nothing → ≈59 tokens
+  Codex CLI     nothing → ≈54 tokens

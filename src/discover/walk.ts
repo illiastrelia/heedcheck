@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import ignore, { type Ignore } from "ignore";
 import { toPosix } from "../core/paths.ts";
@@ -53,7 +53,8 @@ export function walk(root: string, maxEntries = 100_000): WalkResult {
       const abs = path.join(absDir, entry.name);
       const isDir = entry.isDirectory();
       if (isDir && ALWAYS_SKIP.has(entry.name)) continue;
-      if (!isDir && !entry.isFile()) continue;
+      // Symlinked files are listed (agents read them); symlinked directories are not followed.
+      if (!isDir && !entry.isFile() && !(entry.isSymbolicLink() && isFileTarget(abs))) continue;
       const isIgn = isIgnored(abs, isDir, here);
       const rel = toPosix(path.relative(root, abs));
       if (isDir) {
@@ -71,6 +72,14 @@ export function walk(root: string, maxEntries = 100_000): WalkResult {
   files.sort();
   dirs.sort();
   return { files, ignored, dirs, truncated };
+}
+
+function isFileTarget(abs: string): boolean {
+  try {
+    return statSync(abs).isFile();
+  } catch {
+    return false;
+  }
 }
 
 function readGitignore(dir: string): Ignore | null {

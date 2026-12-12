@@ -1,0 +1,10 @@
+# A broken import in CLAUDE.md, plus a fix that prepends to CLAUDE.md: the repair must not be lost.
+-- CLAUDE.md --
+- Rules.
+@guides/style.md
+-- AGENTS.md --
+- Shared.
+-- GEMINI.md --
+@AGENTS.md
+-- docs/style.md --
+- Style.

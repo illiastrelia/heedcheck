@@ -1,0 +1,5 @@
+# AGENTS.md is gitignored: moving CLAUDE.md's rules there would hide them from teammates.
+-- .gitignore --
+AGENTS.md
+-- CLAUDE.md --
+- Project rules for everyone.

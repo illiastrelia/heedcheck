@@ -106,18 +106,29 @@ different agents receive.
 
 ---
 
-## M4 — `fix`
+## M4 — `fix` (done 2026-12-12)
 
 **Goal:** `heedcheck fix` repairs what it safely can, never without showing the change first.
 
-- [ ] Fix-provider interface per finding type
-- [ ] Providers: add `@AGENTS.md` to `CLAUDE.md` (or the verified equivalent); repair a broken
-      import path; flag a dead glob with suggested matches
-- [ ] Unified diff preview; interactive confirmation; `--yes` to skip it
-- [ ] Re-run the report after writing and print a before → after summary
-- [ ] Never write in `--ci` mode
+- [x] Fix-provider planning on an in-memory overlay (`src/fix/index.ts`), so fixes compose
+- [x] Providers: import AGENTS.md from CLAUDE.md; move a lone CLAUDE.md to AGENTS.md; create
+      GEMINI.md importing it; replace copies with imports; repair a broken import (one match);
+      migrate `.cursorrules`; delete an empty override
+- [x] Suggestions (no edit): dead globs with nearby directories, missing `applyTo`, ambiguous
+      or missing imports, imports too deep
+- [x] Unified diff preview (`src/fix/diff.ts`, no dependency); confirmation; `--yes`;
+      `--dry-run`; refuses without a terminal unless `--yes`
+- [x] Re-run after writing and print before → after (problem counts, tokens per agent)
+- [x] Never writes outside the project root, through a symlink, or into home (when home is a git
+      repo, only inside the launch directory); checked when planning and again when writing
+- [x] Each fix is re-simulated on top of the accepted ones and skipped if any agent would lose a
+      loaded file or gain a structural problem; repairs run before moves and prepends
+- [x] Keeps CRLF; writes nothing if a file changed during the prompt; diff verified with
+      `git apply` on 200 generated pairs, including files without a final newline
+- [x] `fix` is not part of `--ci` (M5 keeps `--ci` read-only)
 
-**Done when:** every fix is idempotent and covered by a fixture test.
+**Done when:** every fix is idempotent and covered by a fixture test. ✓ (every golden fixture
+has an `.expected.fix.txt`; applying the plan and planning again yields no fixes)
 
 ---
 
