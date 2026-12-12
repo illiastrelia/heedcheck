@@ -1,0 +1,35 @@
+name: Publish
+
+# Publishes to npm when a version tag is pushed, after the maintainer approves the
+# `npm-release` environment. Authentication is npm Trusted Publishing (OIDC): no npm token is
+# stored, and npm attaches a provenance attestation for this workflow run.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: npm-release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: Trusted publishing needs npm 11.5.1 or later
+        run: npm install -g npm@^11.5.1 && npm --version
+      - run: npm ci
+      - name: The tag matches package.json
+        env:
+          TAG: ${{ github.ref_name }}
+        run: test "v$(node -p 'require("./package.json").version')" = "$TAG"
+      # prepublishOnly runs typecheck, lint and tests; prepack builds dist/.
+      - run: npm publish --provenance --access public

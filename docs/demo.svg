@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1139" height="952" viewBox="0 0 1139 952" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">
+  <rect width="100%" height="100%" rx="8" fill="#0d1117"/>
+  <text x="20" y="30" fill="#8b949e" xml:space="preserve">$ npx heedcheck</text>
+  <text x="20" y="49" fill="#e6edf3" xml:space="preserve"></text>
+  <text x="20" y="68" fill="#e6edf3" font-weight="700" xml:space="preserve">heedcheck — my-project</text>
+  <text x="20" y="87" fill="#e6edf3" xml:space="preserve"></text>
+  <text x="20" y="106" fill="#e6edf3" font-weight="700" xml:space="preserve">Claude Code · Anthropic                               ≈14 tokens</text>
+  <text x="20" y="125" fill="#3fb950" xml:space="preserve">  ✓ ./CLAUDE.md</text>
+  <text x="20" y="144" fill="#8b949e" xml:space="preserve">  ✗ ./.github/copilot-instructions.md  not read by Claude Code</text>
+  <text x="20" y="163" fill="#8b949e" xml:space="preserve">  ✗ ./AGENTS.md                        not loaded: ./CLAUDE.md is present</text>
+  <text x="20" y="182" fill="#e6edf3" xml:space="preserve"></text>
+  <text x="20" y="201" fill="#e6edf3" font-weight="700" xml:space="preserve">Cursor · Cursor (Grok Build)                          ≈25 tokens</text>
+  <text x="20" y="220" fill="#3fb950" xml:space="preserve">  ✓ ./CLAUDE.md</text>
+  <text x="20" y="239" fill="#3fb950" xml:space="preserve">  ✓ ./AGENTS.md</text>
+  <text x="20" y="258" fill="#8b949e" xml:space="preserve">  ✗ ./.github/copilot-instructions.md  not read by Cursor</text>
+  <text x="20" y="277" fill="#8b949e" xml:space="preserve">  ○ ./.cursor/rules/api.mdc            when a file matching src/server/** is in context</text>
+  <text x="20" y="296" fill="#e6edf3" xml:space="preserve"></text>
+  <text x="20" y="315" fill="#e6edf3" font-weight="700" xml:space="preserve">Grok CLI · Cursor (Grok Build)                        ≈25 tokens</text>
+  <text x="20" y="334" fill="#3fb950" xml:space="preserve">  ✓ ./AGENTS.md</text>
+  <text x="20" y="353" fill="#3fb950" xml:space="preserve">  ✓ ./CLAUDE.md</text>
+  <text x="20" y="372" fill="#8b949e" xml:space="preserve">  ✗ ./.cursor/rules/api.mdc            ignored: Grok CLI reads only .md files here</text>
+  <text x="20" y="391" fill="#8b949e" xml:space="preserve">  ✗ ./.github/copilot-instructions.md  not read by Grok CLI</text>
+  <text x="20" y="410" fill="#e6edf3" xml:space="preserve"></text>
+  <text x="20" y="429" fill="#e6edf3" font-weight="700" xml:space="preserve">Copilot CLI · GitHub                                  ≈31 tokens</text>
+  <text x="20" y="448" fill="#3fb950" xml:space="preserve">  ✓ ./.github/copilot-instructions.md</text>
+  <text x="20" y="467" fill="#3fb950" xml:space="preserve">  ✓ ./AGENTS.md</text>
+  <text x="20" y="486" fill="#3fb950" xml:space="preserve">  ✓ ./CLAUDE.md</text>
+  <text x="20" y="505" fill="#8b949e" xml:space="preserve">  ✗ ./GEMINI.md                        empty file, contributes nothing</text>
+  <text x="20" y="524" fill="#e6edf3" xml:space="preserve"></text>
+  <text x="20" y="543" fill="#e6edf3" font-weight="700" xml:space="preserve">Gemini CLI · Google</text>
+  <text x="20" y="562" fill="#8b949e" xml:space="preserve">  ✗ ./.github/copilot-instructions.md  not read by Gemini CLI</text>
+  <text x="20" y="581" fill="#8b949e" xml:space="preserve">  ✗ ./AGENTS.md                        not read by Gemini CLI</text>
+  <text x="20" y="600" fill="#8b949e" xml:space="preserve">  ✗ ./CLAUDE.md                        not read by Gemini CLI</text>
+  <text x="20" y="619" fill="#8b949e" xml:space="preserve">  ✗ ./GEMINI.md                        empty file, contributes nothing</text>
+  <text x="20" y="638" fill="#e6edf3" xml:space="preserve"></text>
+  <text x="20" y="657" fill="#e6edf3" font-weight="700" xml:space="preserve">Codex CLI · OpenAI                                    ≈11 tokens</text>
+  <text x="20" y="676" fill="#3fb950" xml:space="preserve">  ✓ ./AGENTS.md</text>
+  <text x="20" y="695" fill="#8b949e" xml:space="preserve">  ✗ ./.github/copilot-instructions.md  not read by Codex CLI</text>
+  <text x="20" y="714" fill="#8b949e" xml:space="preserve">  ✗ ./CLAUDE.md                        not read by Codex CLI</text>
+  <text x="20" y="733" fill="#e6edf3" xml:space="preserve"></text>
+  <text x="20" y="752" fill="#e6edf3" font-weight="700" xml:space="preserve">Problems</text>
+  <text x="20" y="771" fill="#f85149" xml:space="preserve">  ✖ ./CLAUDE.md:3            import @docs/style.md: file not found (Claude Code, Copilot CLI)</text>
+  <text x="20" y="790" fill="#d29922" xml:space="preserve">  ⚠ .                        no project instructions reach Gemini CLI; others read ./AGENTS.md</text>
+  <text x="20" y="809" fill="#d29922" xml:space="preserve">  ⚠ ./.cursor/rules/api.mdc  glob "src/server/**" matches no files (Cursor)</text>
+  <text x="20" y="828" fill="#d29922" xml:space="preserve">  ⚠ ./AGENTS.md              agents are told different indentation: Codex CLI: 2 spaces (./AGENTS.md); Claude Code: tabs (./CLAUDE.md)</text>
+  <text x="20" y="847" fill="#d29922" xml:space="preserve">  ⚠ ./CLAUDE.md:5            indentation: 2 spaces (./.github/copilot-instructions.md:1) vs tabs (./CLAUDE.md:5) (Copilot CLI)</text>
+  <text x="20" y="866" fill="#d29922" xml:space="preserve">  ⚠ ./CLAUDE.md:5            indentation: 2 spaces (./AGENTS.md:3) vs tabs (./CLAUDE.md:5) (Cursor, Grok CLI)</text>
+  <text x="20" y="885" fill="#d29922" xml:space="preserve">  ⚠ ./GEMINI.md              empty file (Copilot CLI, Gemini CLI)</text>
+  <text x="20" y="904" fill="#e6edf3" xml:space="preserve"></text>
+  <text x="20" y="923" fill="#e6edf3" xml:space="preserve">1 error · 6 warnings</text>
+</svg>

@@ -2,8 +2,9 @@
 
 **Is each coding agent actually getting your instructions? And does it obey them?**
 
-> **Status: pre-alpha.** The report, `fix`, `--ci` and the GitHub Action work; `test` is on the
-> [roadmap](docs/plan.md). Design: [docs/design.md](docs/design.md).
+> **Status: 0.1.0, early.** Every loading rule cites the agent's official docs
+> ([docs/research/](docs/research/)); when an agent changes, the specs need an update, and
+> `heedcheck test` tells you if they're out of date. Design: [docs/design.md](docs/design.md).
 
 You write `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, Cursor rules, Copilot instructions and skills.
 Every agent has its own rules for which of those files it loads, from where, in what order, and
@@ -15,40 +16,20 @@ it reads. Then `heedcheck fix` repairs what it can and shows a before/after.
 
 ## Demo
 
-Illustrative target output; not real yet:
+![heedcheck report: per agent, the files it loads, the ones it skips and why, and the problems](docs/demo.svg)
 
-```
-heedcheck — ./my-project
-
-Claude Code                                   ≈3.2k tokens
-  ✓ ~/.claude/CLAUDE.md
-  ✓ ./CLAUDE.md
-  ✗ ./AGENTS.md          not loaded: CLAUDE.md present
-  ⚠ ./CLAUDE.md:14       import @docs/style.md — file not found
-Codex                                         ≈1.8k tokens
-  ✓ ./AGENTS.md
-Cursor
-  ⚠ .cursor/rules/api.mdc  glob "src/api/**" matches no files
-Divergence: Claude Code is told "tabs" (CLAUDE.md), Codex "2 spaces" (AGENTS.md)
-
-3 problems · 1 warning · run `heedcheck fix`
-```
-
-Run it on a fixture: `npm run build && node dist/cli.js --no-home <dir>`.
+A real run on [`test/fixtures/basic.txt`](test/fixtures/basic.txt) (regenerate with
+`node scripts/demo.ts`). In this project Claude Code never sees `AGENTS.md`, Gemini CLI gets
+nothing at all, a Cursor rule never applies, and two agents are told to indent differently.
 
 ## Install
 
-Not published yet. Once it is:
-
 ```bash
-npx heedcheck
+npx heedcheck            # in the folder you launch your agents from
 ```
 
-From a clone today:
-
-```bash
-npm install && npm run build && node dist/cli.js --version
-```
+Node.js 22.18 or newer. Nothing is sent anywhere: the report is computed from your files and the
+specs bundled in the package.
 
 ## Commands
 
@@ -59,7 +40,7 @@ npm install && npm run build && node dist/cli.js --version
 | `heedcheck --ci` | Same analysis, exits 1 on problems at `--fail-on` (`error`, `warning`, `info` or `never`; default `error`) or worse; home left out unless `--home`. | ✓ |
 | `--format text\|json\|sarif`, `--output <file>` | Output format (SARIF for GitHub code scanning), written to a file instead of stdout. | ✓ |
 | `heedcheck badge [path]` | Prints a README badge: how many agents get your project instructions. | ✓ |
-| `heedcheck test` | Optional canary compliance tests that run your installed agents with your own keys. | M6 |
+| `heedcheck test` | Optional: runs your installed agents headlessly against canary words to check they really load (and obey) what the simulation says. Uses your subscription or API key; asks first. | ✓ |
 
 Agents: Claude Code, Codex CLI, Gemini CLI, Cursor (Agents Window), Grok CLI (Cursor's terminal UI), GitHub Copilot CLI. Every loading rule cites its source: see [docs/research/](docs/research/).
 
