@@ -180,7 +180,7 @@ Ctrl-C. ✓ (Claude Code and Codex CLI; Ctrl-C cleanup tested)
 
 ---
 
-## M7 — Launch (0.1.0 released 2026-12-13; posts pending)
+## M7 — Launch (done 2026-12-13)
 
 **Goal:** a release people can find, trust and try in one minute.
 
@@ -191,7 +191,8 @@ Ctrl-C. ✓ (Claude Code and Codex CLI; Ctrl-C cleanup tested)
       frontmatter (`globs: *.py`, which Cursor writes unquoted: now read leniently for Cursor and
       Copilot), symlinked twins reported as skipped files or copies, and gitignored local imports
       reported as errors
-- [x] Analysis post draft (`docs/launch/analysis.md`), aggregate numbers only, no repository named
+- [x] Analysis post (`docs/launch/analysis.md`), published in the repository and linked from the
+      README; aggregate numbers only, no repository named
 - [x] Show HN draft (`docs/launch/show-hn.md`), for the maintainer to post
 - [x] `CHANGELOG.md`, version 0.1.0
 - [x] Release workflow (`.github/workflows/publish.yml`): tag `v*`; checks and `npm pack` in a
@@ -204,7 +205,8 @@ Ctrl-C. ✓ (Claude Code and Codex CLI; Ctrl-C cleanup tested)
       GitHub Actions, repository `illiastrelia/heedcheck`, workflow `publish.yml`, environment
       `npm-release` (all case-sensitive); then "Require two-factor authentication and disallow
       tokens"
-- [ ] Maintainer reviews and posts the analysis and Show HN
+- [x] Maintainer chose to publish the analysis in the repository
+- [ ] Show HN: optional, for the maintainer to submit (`docs/launch/show-hn.md`, link filled in)
 
 **Done when:** the user approves the post and the release.
 
