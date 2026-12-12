@@ -1,5 +1,6 @@
 import {
   accessSync,
+  chmodSync,
   constants,
   existsSync,
   lstatSync,
@@ -7,6 +8,7 @@ import {
   readFileSync,
   renameSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
@@ -28,14 +30,17 @@ export function applyFixes(plan: Plan): string[] {
       throw new Error(`refusing to write outside the project: ${c.file}`);
     if (throughLink(c.file, plan.writeRoot))
       throw new Error(`refusing to write through a symlink: ${c.file}`);
+    if (c.before === null && occupied(c.file)) {
+      throw new FixWriteError(c.file, "something already exists at this path", []);
+    }
     if (current(c.file) !== c.before) {
-      throw new Error(`${c.file} changed since the plan was made; run fix again`);
+      throw new FixWriteError(c.file, "changed since the plan was made; run fix again", []);
     }
     if (c.before !== null) {
       try {
         accessSync(c.file, constants.W_OK);
       } catch {
-        throw new Error(`${c.file} is not writable`);
+        throw new FixWriteError(c.file, "is not writable", []);
       }
     }
   }
@@ -49,17 +54,23 @@ export function applyFixes(plan: Plan): string[] {
       if (c.after === null) continue;
       const dir = path.dirname(c.file);
       if (!existsSync(dir)) {
+        // Remember the topmost directory created, so a failure can remove all of them.
+        let top = dir;
+        while (!existsSync(path.dirname(top))) top = path.dirname(top);
         mkdirSync(dir, { recursive: true });
-        createdDirs.push(dir);
+        createdDirs.push(top);
       }
       const tmp = path.join(dir, `.${path.basename(c.file)}.heedcheck-${process.pid}.tmp`);
       writeFileSync(tmp, c.after, { flag: "wx" });
+      // Keep the original file's permissions (a private file stays private).
+      if (c.before !== null) chmodSync(tmp, statSync(c.file).mode & 0o7777);
       staged.push({ tmp, file: c.file });
     }
   } catch (error) {
     for (const s of staged) rmSync(s.tmp, { force: true });
     for (const d of createdDirs.reverse()) rmSync(d, { recursive: true, force: true });
-    throw error;
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new FixWriteError(staged.at(-1)?.file ?? plan.writeRoot, reason, []);
   }
   const done: string[] = [];
   try {
@@ -74,14 +85,33 @@ export function applyFixes(plan: Plan): string[] {
     }
   } catch (error) {
     for (const s of staged) rmSync(s.tmp, { force: true });
-    const message = error instanceof Error ? error.message : String(error);
-    throw new PartialWriteError(`${message}; already written: ${done.join(", ") || "none"}`);
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new FixWriteError(plan.writeRoot, reason, done);
   }
   return done;
 }
 
-/** Thrown when some files were already replaced before an error. */
-export class PartialWriteError extends Error {}
+/** A write that was refused or failed. `written` lists files already replaced (usually none). */
+export class FixWriteError extends Error {
+  readonly file: string;
+  readonly reason: string;
+  readonly written: string[];
+  constructor(file: string, reason: string, written: string[]) {
+    super(`${file}: ${reason}`);
+    this.file = file;
+    this.reason = reason;
+    this.written = written;
+  }
+}
+
+function occupied(file: string): boolean {
+  try {
+    lstatSync(file);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 function current(file: string): string | null {
   try {
