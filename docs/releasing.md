@@ -19,8 +19,9 @@ that section into the GitHub release and stops before publishing if it is missin
 
 ## 2. Start the release
 
-**From the GitHub UI (recommended):** Actions → **Publish** → **Run workflow** → branch `main`,
-version `0.1.2` → **Run workflow**.
+**From the GitHub UI (recommended):** right after the version bump is merged, Actions →
+**Publish** → **Run workflow** → branch `main`, version `0.1.2` → **Run workflow**. It tags the
+commit at the tip of `main` when the run starts, so don't let unrelated merges slip in between.
 
 **From a terminal:** push a tag on the merged commit:
 
@@ -46,9 +47,10 @@ The workflow then:
 
 ## When something fails
 
-Nothing reaches npm before the approval, and the tag and the GitHub release are created only
-after npm accepts the package. So a failed run can be retried: open it and use **Re-run failed
-jobs**. A re-run skips the npm step if the version is already there.
+Nothing reaches npm before the approval, and the GitHub release (and, for a run started from
+the UI, the tag) is created only after npm accepts the package. So a failed run can be retried:
+open it and use **Re-run failed jobs**. A re-run skips the npm step if the version is already
+there. Don't start a new run for a version that is already on npm; the workflow refuses it.
 
 | Error | Fix |
 | --- | --- |
@@ -56,5 +58,8 @@ jobs**. A re-run skips the npm step if the version is already there.
 | `CHANGELOG.md has no section for …` | add the section, merge, run again |
 | `Tag v… already exists` | that version was already released; pick a new one |
 | `Run this workflow from the main branch` | choose `main` in the Run workflow menu |
-| npm `E404` on publish | the Trusted Publisher on npmjs.com doesn't match: GitHub Actions, `illiastrelia/heedcheck`, `publish.yml`, environment `npm-release`, **Allow npm publish** ticked |
+| `The version must look like 1.2.3 or 1.2.3-beta.1.` | type the version without spaces, as in package.json |
+| `heedcheck@… is already on npm` | re-run the failed jobs of the run that published it |
+| `Tag v… points at …, not at the published commit` | someone pushed that tag meanwhile; delete it or make the release by hand |
+| npm `E404` or `ENEEDAUTH` / "Unable to authenticate" on publish | the Trusted Publisher on npmjs.com doesn't match: GitHub Actions, `illiastrelia/heedcheck`, `publish.yml`, environment `npm-release`, **Allow npm publish** ticked |
 | `A draft release for v… exists` | publish or delete the draft on the Releases page, then re-run |

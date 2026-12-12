@@ -26,7 +26,8 @@ on:
 permissions:
   contents: read
 
-# One release at a time; a second run waits instead of racing the first.
+# One release at a time. GitHub keeps one pending run per group: a newer run replaces a pending
+# one, and a run waiting for approval holds the group.
 concurrency:
   group: publish
   cancel-in-progress: false
@@ -56,15 +57,26 @@ jobs:
           else
             version="${REF_NAME#v}"
           fi
-          if ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
-            echo "::error::\"$version\" is not a version like 1.2.3 or 1.2.3-beta.1."
+          # [[ =~ ]] matches the whole value; grep would accept one valid line among several,
+          # and the value is written to GITHUB_ENV and GITHUB_OUTPUT below.
+          re='^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'
+          if ! [[ $version =~ $re ]]; then
+            echo "::error::The version must look like 1.2.3 or 1.2.3-beta.1."
             exit 1
           fi
           tag="v$version"
-          if [ "$EVENT" = workflow_dispatch ] &&
-            gh api "repos/$REPO/git/ref/tags/$tag" > /dev/null 2>&1; then
-            echo "::error::Tag $tag already exists: that version was already released."
-            exit 1
+          if [ "$EVENT" = workflow_dispatch ]; then
+            if out=$(gh api "repos/$REPO/git/ref/tags/$tag" 2>&1); then
+              echo "::error::Tag $tag already exists: that version was already released."
+              exit 1
+            elif ! grep -q 'HTTP 404' <<< "$out"; then
+              echo "::error::Could not check whether tag $tag exists: $out"
+              exit 1
+            fi
+            if npm view "heedcheck@$version" version > /dev/null 2>&1; then
+              echo "::error::heedcheck@$version is already on npm. If its release run failed after publishing, open that run and use Re-run failed jobs."
+              exit 1
+            fi
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "TAG=$tag" >> "$GITHUB_ENV"
@@ -130,6 +142,7 @@ jobs:
         env:
           TAG: ${{ needs.build.outputs.tag }}
         run: |
+          : "${TAG:?}"
           # A re-run after npm accepted the version (but the job still failed) must not fail
           # again on "cannot publish over", or the GitHub release job would never run.
           if npm view "heedcheck@${TAG#v}" version > /dev/null 2>&1; then
@@ -159,6 +172,7 @@ jobs:
           EVENT: ${{ github.event_name }}
           SHA: ${{ github.sha }}
         run: |
+          : "${TAG:?}"
           # A draft left by a cancelled run does not count: gh would otherwise report it as
           # existing and the job would go green with the release still unpublished.
           draft=$(gh release view "$TAG" --repo "$REPO" --json isDraft -q .isDraft 2>/dev/null || true)
@@ -173,8 +187,25 @@ jobs:
           args=()
           case "$TAG" in *-*) args+=(--prerelease) ;; esac
           if [ "$EVENT" = workflow_dispatch ]; then
-            # Creates the tag on the commit that was built and published.
-            args+=(--target "$SHA")
+            # The tag is created on the commit that was built and published. If it appeared
+            # while the run waited for approval, it must point at that same commit: gh would
+            # otherwise attach the release to it silently, wherever it points.
+            if ref=$(gh api "repos/$REPO/git/ref/tags/$TAG" --jq '.object.type + " " + .object.sha' 2>&1); then
+              read -r type sha <<< "$ref"
+              if [ "$type" = tag ]; then
+                sha=$(gh api "repos/$REPO/git/tags/$sha" --jq .object.sha)
+              fi
+              if [ "$sha" != "$SHA" ]; then
+                echo "::error::Tag $TAG points at $sha, not at the published commit $SHA."
+                exit 1
+              fi
+              args+=(--verify-tag)
+            elif grep -q 'HTTP 404' <<< "$ref"; then
+              args+=(--target "$SHA")
+            else
+              echo "::error::Could not check tag $TAG: $ref"
+              exit 1
+            fi
           else
             args+=(--verify-tag)
           fi
