@@ -59,6 +59,7 @@ Agents: Claude Code, Codex CLI, Gemini CLI, Cursor (Agents Window), Grok CLI (Cu
 | `truncated` | warning | instructions past an agent's size limit (Codex CLI 32 KiB) |
 | `file-too-large` | warning | files past an agent's size warning (Claude Code 40,000 characters) |
 | `deprecated-file` | warning | legacy files such as `.cursorrules` |
+| `invalid-frontmatter` | warning | rule frontmatter that isn't valid YAML (`globs: *.py` unquoted); Claude Code then loads the rule unconditionally |
 | `skill-no-description` | warning | skills without a description, which can't be picked |
 | `conflict` | warning | one agent is told two different things (indentation, package manager, test runner, quotes, semicolons) |
 | `divergence` | warning | different agents are told different things on the same topic |

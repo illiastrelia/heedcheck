@@ -241,6 +241,18 @@ function rulesDir(rule: RulesDirRule, st: State): void {
 function activate(rule: RulesDirRule, st: State, file: string, base: string): void {
   const fm = parseFrontmatter(st.project.read(file) ?? "");
   const data = fm.data ?? {};
+  if (fm.errors.length > 0 && rule.activation !== "always") {
+    st.findings.push(
+      finding(
+        st,
+        "invalid-frontmatter",
+        "warning",
+        file,
+        "frontmatter isn't valid YAML (quote values that start with * or @); heedcheck can't read its fields, and agents that parse YAML strictly won't either",
+        { line: 2, excerpt: (st.project.read(file) ?? "").split("\n")[1]?.trim() ?? "" },
+      ),
+    );
+  }
   switch (rule.activation) {
     case "always":
       addStart(st, file, rule.id);

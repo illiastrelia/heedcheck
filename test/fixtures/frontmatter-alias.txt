@@ -1,0 +1,13 @@
+# `globs: *.py` is invalid YAML (an alias): heedcheck must not crash on it.
+-- AGENTS.md --
+- Rules.
+-- .cursor/rules/python.mdc --
+---
+globs: *.py
+---
+- Python rules.
+-- .claude/rules/py.md --
+---
+paths: *.py
+---
+- Python rules for Claude.

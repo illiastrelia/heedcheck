@@ -26,7 +26,15 @@ export function parseFrontmatter(text: string): Frontmatter {
   const bodyLine = 1 + countLines(src.slice(0, src.length - afterClose.length));
   const doc = parseDocument(yamlText, { prettyErrors: false });
   const errors = doc.errors.map((e) => e.message.split("\n")[0] ?? e.message);
-  const value: unknown = errors.length === 0 ? doc.toJS() : null;
+  let value: unknown = null;
+  if (errors.length === 0) {
+    try {
+      value = doc.toJS();
+    } catch (error) {
+      // For example `globs: *.py`: YAML reads `*` as an alias. Treat it like any other bad YAML.
+      errors.push(error instanceof Error ? error.message : String(error));
+    }
+  }
   const data = isRecord(value) ? value : value == null && errors.length === 0 ? {} : null;
   return { data, errors, body: afterClose, bodyLine };
 }
