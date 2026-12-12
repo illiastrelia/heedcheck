@@ -23,8 +23,10 @@ Thanks for helping. Agents change how they load instruction files often, so the 
    a real installed agent (see `.claude/skills/verify-agent-behavior/SKILL.md`) is useful too:
    report what you saw with the spec mismatch form.
 4. **Send a pull request** from a branch in your fork. `main` is protected: every change lands
-   through a pull request with green CI. Fill in the checklist in the
-   [PR template](.github/pull_request_template.md), and run the checks in [Setup](#setup) first.
+   through a pull request with green CI and an approving review from the maintainer (the code
+   owner in [CODEOWNERS](.github/CODEOWNERS)); pushing after the approval needs a new one. Fill
+   in the checklist in the [PR template](.github/pull_request_template.md), and run the checks in
+   [Setup](#setup) first.
    If you changed output on purpose, run `UPDATE_GOLDEN=1 npm test` and read the golden diff
    before committing it.
 
