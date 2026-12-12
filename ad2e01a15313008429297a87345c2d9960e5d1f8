@@ -1,0 +1,64 @@
+.github/workflows/publish.yml
+  2d671dc7f1dca60a 5-8,17-44,46,53,59-64,67-70
+
+CHANGELOG.md
+  2d671dc7f1dca60a 15
+
+README.md
+  2d671dc7f1dca60a 53,96-97
+
+docs/launch/analysis.md
+  2d671dc7f1dca60a 32,36,38-39,45-46,49-54,56,64-65,74-78
+
+docs/launch/show-hn.md
+  2d671dc7f1dca60a 28
+
+docs/plan.md
+  2d671dc7f1dca60a 190-193,197-200
+
+scripts/survey/README.md
+  2d671dc7f1dca60a 6-32
+
+src/report/sarif.ts
+  2d671dc7f1dca60a 27
+
+src/simulate/index.ts
+  2d671dc7f1dca60a 13,411-414,418-419,421-423
+
+test/fixtures/import-local.expected.fix.txt
+  2d671dc7f1dca60a 1-31
+
+test/fixtures/import-local.expected.json
+  2d671dc7f1dca60a 1-134
+
+test/fixtures/import-local.expected.txt
+  2d671dc7f1dca60a 1-25
+
+test/fixtures/import-local.txt
+  2d671dc7f1dca60a 1-6
+
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "base_commit_sha": "8e8dc38253164da48aed10f8f1f893563739734e",
+  "prompts": {
+    "2d671dc7f1dca60a": {
+      "tool": "unknown",
+      "id": "8593115f-6f0a-4155-926c-484af766a77c",
+      "model": "unknown",
+      "author": {
+        "human": "Illia Strelia <illia.strelia.dev@gmail.com>"
+      },
+      "total_additions": 308,
+      "total_deletions": 44,
+      "sparkey": {
+        "attribution_precision": "commit"
+      }
+    }
+  },
+  "sparkey": {
+    "client_version": ""
+  }
+}
+Sparkey-Session-Id: 8593115f-6f0a-4155-926c-484af766a77c
+Sparkey-Contributor-Uuid: d9a3787c-63f0-416c-8306-ba2528498286
