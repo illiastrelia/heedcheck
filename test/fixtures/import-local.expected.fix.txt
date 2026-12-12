@@ -4,16 +4,15 @@
 
 --- /dev/null
 +++ b/AGENTS.md
-@@ -0,0 +1,2 @@
+@@ -0,0 +1,1 @@
 +- Project rules.
-+@CLAUDE.local.md
 
 --- a/CLAUDE.md
 +++ b/CLAUDE.md
-@@ -1,2 +1,1 @@
+@@ -1,2 +1,2 @@
 -- Project rules.
--@CLAUDE.local.md
 +@AGENTS.md
+ @CLAUDE.local.md
 
 --- /dev/null
 +++ b/GEMINI.md
@@ -27,5 +26,5 @@ Before → after
   Cursor        ≈9 tokens → ≈12 tokens
   Grok CLI      ≈9 tokens → ≈12 tokens
   Copilot CLI   ≈9 tokens → ≈15 tokens
-  Gemini CLI    nothing → ≈12 tokens
-  Codex CLI     nothing → ≈9 tokens
+  Gemini CLI    nothing → ≈8 tokens
+  Codex CLI     nothing → ≈5 tokens

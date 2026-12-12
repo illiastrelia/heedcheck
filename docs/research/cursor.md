@@ -46,3 +46,8 @@ https://docs.grok.com/build/agents-window/rules
 - `.cursorrules`: whether it still loads is implied by migration advice ("matches the old behavior"). Modelled: loads at start, with a deprecation warning.
 - Terminal UI skills table omits `.claude/skills` and `.cursor/skills` but settings imply they are read.
 - "Project root" for the Agents Window is the folder opened as the workspace, so the spec uses the launch directory as its base (not the git root).
+- Frontmatter that isn't valid YAML: the docs show `globs` unquoted and comma-separated
+  (`globs: src/components/**/*.tsx`, "separate multiple patterns with commas"), and Cursor's own
+  editor writes `globs: **/*.py`, which a YAML parser rejects. heedcheck therefore reads such
+  blocks as plain `key: value` lines (flow lists and quoted items become a comma list). This is
+  modelled, not documented.

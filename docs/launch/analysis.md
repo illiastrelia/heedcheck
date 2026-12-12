@@ -1,7 +1,8 @@
 # Draft: "1 in 5 repos with both CLAUDE.md and AGENTS.md never give Claude Code the AGENTS.md"
 
 > Draft for the maintainer to review and publish. Numbers from a run on 2026-12-12 with
-> heedcheck 0.1.0; method and scripts in `scripts/survey/`. Every number below was checked by
+> heedcheck 0.1.0, corrected by hand where the fetch method couldn't resolve a symlink (the tool's
+> raw output says 34 for Codex and 15 for all six agents; see the method section); method and scripts in `scripts/survey/`. Every number below was checked by
 > hand against the files, not only taken from the tool's output. No repository is named.
 
 ---
@@ -17,8 +18,8 @@ agree. So I checked what the most popular repositories on GitHub actually give e
   195 have `CLAUDE.md`, 164 have both.
 - For each, I ran [heedcheck](https://github.com/illiastrelia/heedcheck), which simulates how
   Claude Code, Codex CLI, Gemini CLI, Cursor, Grok CLI and Copilot CLI load instruction files,
-  using rules taken from each agent's official documentation. Only files loaded at session start
-  are counted.
+  using rules taken from each agent's official documentation. Except where noted, only files
+  loaded at session start are counted.
 
 ## What I found
 
@@ -46,12 +47,12 @@ instructions never reaches the model.
 repositories, only 17 have a `GEMINI.md`. Gemini CLI can be configured to read `AGENTS.md` (`context.fileName`), so
 for people who did that, this number doesn't apply; out of the box, it does.
 
-**5. Broken imports in 8 repositories (2%)**, counting every instruction file, including nested
-ones that load on demand: an `@path` import points at a file that isn't in the repository. In the
-files loaded at start, three of the four are deliberate local files that aren't committed (such
-as a gitignored `CLAUDE.local.md`, which heedcheck now reports as a note, not an error) and one
-is an optional file; the other four are in nested files, for example a file copied to
-a deeper folder where its relative import no longer resolves.
+**5. Imports of missing files in 8 repositories (2%)**, counting every instruction file,
+including nested ones that load on demand: an `@path` import points at a file that isn't in the
+repository. Four of them are in files loaded at start: three are deliberate local files that
+aren't committed (such as a gitignored `CLAUDE.local.md`, which heedcheck reports as a note, not
+an error) and one is an optional file. The other four are in nested files, for example a file
+copied to a deeper folder where its relative import no longer resolves.
 
 **6. Only 16 repositories (4%) give project instructions to all six agents**, mostly because of
 Gemini CLI.
@@ -73,10 +74,10 @@ Gemini CLI.
   out, and every other path was created as an empty placeholder so that globs and imports could
   be checked against the real tree. In two repositories an instruction file is a symlink to a file
   outside those patterns (a `README` and an `AI-AGENTS.md`); I resolved those two by hand.
-- heedcheck simulates documented behaviour. It doesn't run the agents. `heedcheck test` does: in
+- heedcheck simulates documented behaviour; it doesn't run the agents. (`heedcheck test` does: in
   a two-run smoke test on one project, Claude Code and Codex CLI loaded exactly what the specs
-  predict (the first Codex attempt needed a spec fix to run in an untrusted folder),
-  and it doesn't know about personal settings, for example a Gemini CLI configured to read
+  predict; the first Codex attempt needed a spec fix to run in an untrusted folder.) The
+  simulation doesn't know about personal settings, for example a Gemini CLI configured to read
   `AGENTS.md`.
 - Agents change. The rules used are versioned in the repository with their sources and the date
   they were checked.

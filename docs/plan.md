@@ -199,7 +199,10 @@ Ctrl-C. ✓ (Claude Code and Codex CLI; Ctrl-C cleanup tested)
       maintainer is the required reviewer, only `v*` tags may deploy) and npm Trusted Publishing
       with provenance; actions pinned by SHA
 - [ ] Publish 0.1.0 to npm (approved by the maintainer: manual first release), tag `v0.1.0`
-- [ ] Maintainer configures the Trusted Publisher on npmjs.com for later releases
+- [ ] Maintainer configures the Trusted Publisher on npmjs.com for later releases: provider
+      GitHub Actions, repository `illiastrelia/heedcheck`, workflow `publish.yml`, environment
+      `npm-release` (all case-sensitive); then "Require two-factor authentication and disallow
+      tokens"
 - [ ] Maintainer reviews and posts the analysis and Show HN
 
 **Done when:** the user approves the post and the release.

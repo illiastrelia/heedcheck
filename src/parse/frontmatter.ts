@@ -36,7 +36,8 @@ export function parseFrontmatter(text: string): Frontmatter {
   const errors = doc.errors.map((e) => e.message.split("\n")[0] ?? e.message);
   // Line 1 is the opening ---.
   const lineAt = (offset: number) => 2 + countLines(yamlText.slice(0, offset));
-  let errorLine = doc.errors[0] ? lineAt(doc.errors[0].pos[0]) : undefined;
+  const lastLine = 1 + countLines(yamlText.replace(/\n$/, ""));
+  let errorLine = doc.errors[0] ? Math.min(lineAt(doc.errors[0].pos[0]), lastLine) : undefined;
   let value: unknown = null;
   if (errors.length === 0) {
     try {
@@ -44,8 +45,10 @@ export function parseFrontmatter(text: string): Frontmatter {
     } catch (error) {
       // For example `globs: *.py`: YAML reads `*` as an alias. Treat it like any other bad YAML.
       errors.push(error instanceof Error ? error.message : String(error));
-      const bad = yamlText.split(/\r?\n/).findIndex((l) => /:\s*[*&!@`|>%]/.test(l));
-      errorLine = bad === -1 ? 2 : 2 + bad;
+      // The first alias-like token: `*` after `:`, `-`, `[` or `,`.
+      const lines = yamlText.split(/\r?\n/);
+      const bad = lines.findIndex((l) => /(?:^|[:,[-])\s*\*/.test(l));
+      errorLine = 2 + Math.max(0, Math.min(bad === -1 ? 0 : bad, lines.length - 1));
     }
   }
   const data = isRecord(value) ? value : value == null && errors.length === 0 ? {} : null;
@@ -67,14 +70,17 @@ function lenientParse(text: string): Record<string, string | boolean> {
     const m = /^([A-Za-z_][\w-]*)\s*:\s*(.*?)\s*$/.exec(line);
     if (!m?.[1]) continue;
     let value = m[2] ?? "";
-    if (/^(['"]).*\1$/.test(value)) value = value.slice(1, -1);
-    // A flow list `[a, b]` becomes the comma-separated form the agents document.
-    if (/^\[.*\]$/.test(value)) {
-      value = value
-        .slice(1, -1)
+    // `[a, b]` and `"a", "b"` both become the comma-separated form the agents document; split
+    // first, then strip each item's quotes.
+    const list = /^\[(.*)\]$/.exec(value)?.[1] ?? (value.includes(",") ? value : null);
+    if (list !== null) {
+      value = list
         .split(",")
         .map((v) => v.trim().replace(/^(['"])(.*)\1$/, "$2"))
+        .filter(Boolean)
         .join(", ");
+    } else if (/^(['"]).*\1$/.test(value)) {
+      value = value.slice(1, -1);
     }
     out[m[1]] = value === "true" ? true : value === "false" ? false : value;
   }
