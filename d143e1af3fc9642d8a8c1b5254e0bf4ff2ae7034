@@ -1,0 +1,43 @@
+.github/ISSUE_TEMPLATE/1-bug-report.yml
+  1017e4135f5c6f14 1-52
+
+.github/ISSUE_TEMPLATE/2-spec-mismatch.yml
+  1017e4135f5c6f14 1-71
+
+.github/ISSUE_TEMPLATE/3-new-agent.yml
+  1017e4135f5c6f14 1-35
+
+.github/ISSUE_TEMPLATE/4-conflict-pattern.yml
+  1017e4135f5c6f14 1-31
+
+.github/ISSUE_TEMPLATE/config.yml
+  1017e4135f5c6f14 1-8
+
+.github/pull_request_template.md
+  1017e4135f5c6f14 1-18
+
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "base_commit_sha": "0d14d171da5a1d46f2ae5632475b4b15e401eac3",
+  "prompts": {
+    "1017e4135f5c6f14": {
+      "tool": "unknown",
+      "id": "11289d76-d889-4a45-b20f-fbf28c16243e",
+      "model": "unknown",
+      "author": {
+        "human": "Illia Strelia <illia.strelia.dev@gmail.com>"
+      },
+      "total_additions": 215,
+      "total_deletions": 0,
+      "sparkey": {
+        "attribution_precision": "commit"
+      }
+    }
+  },
+  "sparkey": {
+    "client_version": ""
+  }
+}
+Sparkey-Session-Id: 11289d76-d889-4a45-b20f-fbf28c16243e
+Sparkey-Contributor-Uuid: d9a3787c-63f0-416c-8306-ba2528498286
