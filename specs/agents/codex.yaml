@@ -13,7 +13,8 @@ docs:
 headless:
   # --skip-git-repo-check: heedcheck test runs in a temporary copy, which Codex doesn't trust.
   # --sandbox read-only: the default comes from the user's config, which may allow writes.
-  command: [codex, exec, --skip-git-repo-check, --sandbox, read-only, "{prompt}"]
+  # --ephemeral: don't persist session rollout files for the temporary folder.
+  command: [codex, exec, --skip-git-repo-check, --sandbox, read-only, --ephemeral, "{prompt}"]
   source: https://learn.chatgpt.com/docs/developer-commands?surface=cli
   checked: 2026-12-12
 rules:

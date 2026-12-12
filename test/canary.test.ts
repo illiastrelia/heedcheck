@@ -97,7 +97,9 @@ describe("canary helpers", () => {
   });
   it("quotes arguments for cmd.exe", () => {
     expect(quoteForCmd("a b")).toBe('^"a b^"');
-    expect(quoteForCmd('say "hi" & 100%')).toBe('^"say \\^"hi\\^" ^& 100^%^"');
+    expect(quoteForCmd("a & 100%")).toBe('^"a ^& 100^%^"');
+    expect(() => quoteForCmd('a" & calc & "b')).toThrow(/not safe/);
+    expect(() => quoteForCmd("a\nb")).toThrow(/not safe/);
   });
   it("computes a Wilson interval", () => {
     const w = wilson(3, 3);
@@ -232,6 +234,50 @@ describe("heedcheck test", () => {
     expect(r.code).toBe(0);
     expect(r.out).toContain("Will run headlessly");
     expect(r.out).not.toContain("obeyed");
+  });
+
+  it("runs when the project itself is inside the temp directory", async () => {
+    m = materialize(parseFixture(FIXTURE));
+    let out = "";
+    const code = await main(
+      ["test", m.project, "--no-home", "--specs", specs, "--yes", "--runs", "1"],
+      { out: (t) => (out += t), err: () => {} },
+      {
+        cwd: m.project,
+        home: m.home,
+        isTTY: false,
+        stdinTTY: false,
+        vars: process.env,
+        confirm: async () => false,
+        tmpdir: m.dir,
+      },
+    );
+    expect(code).toBe(0);
+    expect(out).toContain("obeyed 1/1");
+  });
+
+  it("refuses a temp directory with a rules folder above it", async () => {
+    m = materialize(parseFixture(FIXTURE));
+    const above = path.join(m.dir, "shared");
+    mkdirSync(path.join(above, ".claude", "rules", "x"), { recursive: true });
+    writeFileSync(path.join(above, ".claude", "rules", "x.md"), "- someone else's rule\n");
+    const parent = path.join(above, "tmp");
+    mkdirSync(parent);
+    let err = "";
+    const code = await main(
+      ["test", m.project, "--no-home", "--yes", "--dry-run", "--workdir", parent],
+      { out: () => {}, err: (t) => (err += t) },
+      {
+        cwd: m.project,
+        home: m.home,
+        isTTY: false,
+        stdinTTY: false,
+        vars: process.env,
+        confirm: async () => false,
+      },
+    );
+    expect(code).toBe(2);
+    expect(err).toContain(".claude/rules");
   });
 
   it("refuses a --workdir inside the project and unknown agents", async () => {

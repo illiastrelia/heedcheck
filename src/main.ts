@@ -1,4 +1,4 @@
-import { mkdirSync, statSync, writeFileSync } from "node:fs";
+import { mkdirSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
@@ -47,7 +47,6 @@ Options:
   --budget <n>              test: most agent invocations in total (default 12)
   --timeout <seconds>       test: per run (default 180)
   --workdir <dir>           test: where temporary copies go (default: the system temp dir)
-  --dry-run                 fix, test: show what would happen, change or run nothing
   --no-home                 leave out files in your home directory
   --home                    include them (default)
   --specs <dir>             use agent specs from <dir> instead of the bundled ones
@@ -329,13 +328,21 @@ async function runTestCommand(
   // above it (agents that walk parents would load those).
   const parent = path.resolve(env.cwd, values.workdir ?? env.tmpdir ?? os.tmpdir());
   if (!isDir(parent)) return usage(`--workdir is not a directory: ${parent}`);
-  if (isInside(parent, analysis.project.root) || isInside(analysis.project.root, parent)) {
+  // Compare real paths (macOS /var is /private/var; symlinks can point into the project). A
+  // project inside the temp directory is fine: the workspace is a sibling, not a child.
+  if (isInside(realpathSync(parent), realpathSync(analysis.project.root))) {
     return usage("--workdir must be outside the project");
   }
+  const selected = wanted ? specs.filter((s) => wanted.includes(s.id)) : specs;
   const names = [
-    ...new Set(specs.flatMap((s) => s.rules.flatMap((r) => ("names" in r ? r.names : [])))),
+    ...new Set(selected.flatMap((s) => s.rules.flatMap((r) => ("names" in r ? r.names : [])))),
   ];
-  const foreign = foreignInstructions(parent, names);
+  const dirs = [
+    ...new Set(
+      selected.flatMap((s) => s.rules.flatMap((r) => (r.behaviour === "rules-dir" ? [r.dir] : []))),
+    ),
+  ];
+  const foreign = foreignInstructions(parent, names, dirs);
   if (foreign.length > 0) {
     return usage(
       `instruction files above the temporary directory would be loaded by agents: ${foreign.join(", ")}; pick another --workdir`,
@@ -351,8 +358,12 @@ async function runTestCommand(
   });
   // With --json, stdout carries only the JSON document; everything else goes to stderr.
   const say = values.json ? io.err : io.out;
+  if (plan.agents.length === 0 && plan.skipped.some((x) => x.reason === "over --budget")) {
+    for (const x of plan.skipped) io.err(`  ${x.name}: ${x.reason}\n`);
+    return usage(`--budget ${budget} is too small to run any agent once`);
+  }
   if (plan.agents.length === 0) {
-    say("No installed agent with a documented headless mode to test (within --budget).\n");
+    say("No installed agent with a documented headless mode to test.\n");
     for (const s of plan.skipped) say(`  ${s.name}: ${s.reason}\n`);
     if (values.json)
       io.out(
@@ -373,7 +384,21 @@ async function runTestCommand(
       "their own session records about the temporary folder in your home directory.\n",
   );
   for (const s of plan.skipped) say(`  ${s.name}: skipped (${s.reason})\n`);
-  if (values["dry-run"]) return 0;
+  if (values["dry-run"]) {
+    if (values.json) {
+      const agents = plan.agents.map((a) => ({ id: a.spec.id, name: a.spec.name }));
+      const dry = {
+        schema: 1,
+        dryRun: true,
+        runs: plan.runs,
+        invocations: plan.invocations,
+        agents,
+        skipped: plan.skipped,
+      };
+      io.out(`${JSON.stringify(dry, null, 2)}\n`);
+    }
+    return 0;
+  }
   if (!values.yes) {
     if (!env.stdinTTY)
       return usage("not running agents without confirmation; re-run with --yes") - 1;

@@ -12,8 +12,20 @@ docs:
   - https://code.claude.com/docs/en/headless
 headless:
   # --tools "" and --disallowedTools "mcp__*": no built-in or MCP tools, so the agent can't read
-  # files it wasn't given.
-  command: [claude, -p, "{prompt}", --output-format, text, --tools, "", --disallowedTools, "mcp__*"]
+  # files it wasn't given; --strict-mcp-config: don't start the user's MCP servers;
+  # --no-session-persistence: don't save a session for the temporary folder.
+  command:
+    - claude
+    - -p
+    - "{prompt}"
+    - --output-format
+    - text
+    - --tools
+    - ""
+    - --disallowedTools
+    - "mcp__*"
+    - --strict-mcp-config
+    - --no-session-persistence
   source: https://code.claude.com/docs/en/cli-reference
   checked: 2026-12-12
 rules:

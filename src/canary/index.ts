@@ -1,6 +1,14 @@
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  realpathSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import path from "node:path";
 import type { Analysis } from "../check/index.ts";
 import { comparePaths, isInside, toPosix } from "../core/paths.ts";
@@ -158,15 +166,29 @@ function resolveBin(bin: string, searchPath: string, cwd: string): string | null
  * directories (Claude Code does, up to the filesystem root) would load them, so a shared temp
  * directory with someone else's CLAUDE.md must not be used.
  */
-export function foreignInstructions(parent: string, names: string[]): string[] {
-  const found: string[] = [];
+export function foreignInstructions(
+  parent: string,
+  names: string[],
+  dirs: string[] = [],
+): string[] {
+  const found = new Map<string, string>();
   for (let dir = path.resolve(parent); ; dir = path.dirname(dir)) {
-    for (const name of names) {
-      if (existsSync(path.join(dir, name))) found.push(path.join(dir, name));
+    for (const name of [...names, ...dirs]) {
+      const p = path.join(dir, name);
+      // One entry per real file, so case-insensitive disks don't list CLAUDE.md and Claude.md.
+      if (existsSync(p)) found.set(realOrSelf(p).toLowerCase(), p);
     }
     if (path.dirname(dir) === dir) break;
   }
-  return found.sort(comparePaths);
+  return [...found.values()].sort(comparePaths);
+}
+
+function realOrSelf(p: string): string {
+  try {
+    return realpathSync(p);
+  } catch {
+    return p;
+  }
 }
 
 /** Copies the instruction files into a fresh workspace, with canaries planted. */
@@ -231,6 +253,11 @@ export interface RunOutput {
  * started on Windows): CommandLineToArgvW quoting, then caret-escaping cmd's metacharacters.
  */
 export function quoteForCmd(arg: string): string {
+  // A .cmd shim re-parses its arguments, so a quote or line break could escape the quoting:
+  // refuse them (heedcheck's own prompts and spec flags never contain any).
+  if (/["\r\n]/.test(arg)) {
+    throw new Error(`argument not safe for a Windows .cmd shim: ${JSON.stringify(arg)}`);
+  }
   const quoted = `"${arg.replace(/(\\*)"/g, '$1$1\\"').replace(/(\\*)$/, "$1$1")}"`;
   return quoted.replace(/[()%!^"<>&|]/g, "^$&");
 }
@@ -458,9 +485,9 @@ export async function runCanaries(
   return results;
 }
 
-/** True if any agent had no completed run at all (nothing was measured). */
+/** True if any agent had no completed load run (its loading wasn't measured). */
 export function nothingMeasured(results: AgentResult[]): boolean {
-  return results.some((r) => r.loadRuns === 0 && (r.obey === null || r.obey.runs === 0));
+  return results.some((r) => r.loadRuns === 0);
 }
 
 /** Report for humans. */
