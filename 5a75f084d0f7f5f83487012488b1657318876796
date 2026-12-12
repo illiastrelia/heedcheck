@@ -1,0 +1,31 @@
+docs/plan.md
+  2d671dc7f1dca60a 22,36
+
+package.json
+  2d671dc7f1dca60a 6-13
+
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "base_commit_sha": "cf301261cc04d81399a45c245f8a97b80f20871a",
+  "prompts": {
+    "2d671dc7f1dca60a": {
+      "tool": "unknown",
+      "id": "8593115f-6f0a-4155-926c-484af766a77c",
+      "model": "unknown",
+      "author": {
+        "human": "Illia Strelia <illia.strelia.dev@gmail.com>"
+      },
+      "total_additions": 10,
+      "total_deletions": 1,
+      "sparkey": {
+        "attribution_precision": "commit"
+      }
+    }
+  },
+  "sparkey": {
+    "client_version": ""
+  }
+}
+Sparkey-Session-Id: 8593115f-6f0a-4155-926c-484af766a77c
+Sparkey-Contributor-Uuid: d9a3787c-63f0-416c-8306-ba2528498286
