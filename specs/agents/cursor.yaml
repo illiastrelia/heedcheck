@@ -1,18 +1,67 @@
-# Loading spec: Cursor
-# STUB (M0). Nothing in this file is verified. Do not rely on it.
-# M1 researches each question below from official docs and replaces it with sourced rules.
-# See .claude/skills/add-agent-spec/SKILL.md.
+# Loading spec: Cursor (now Grok Build) Agents Window. Research notes: docs/research/cursor.md
 id: cursor
 name: Cursor
-vendor: Anysphere
-status: unverified
-docs: []
-research:
-  - "Which instruction file names does it read, and from which scopes (home, parents up to the git root, project, subdirectories)?"
-  - "Which files load at session start, and which only on demand (and on what trigger)?"
-  - "What is the precedence between files, and does any file shadow or replace another?"
-  - "Does it support imports or includes inside instruction files, and with what syntax?"
-  - "How are skills or rules discovered, and how is one selected?"
-  - "Do its product surfaces (CLI, IDE extension, cloud/web) load files differently enough to need separate specs?"
-  - "How do rule frontmatter fields (description, globs, alwaysApply) decide when a rule applies? (Project files only; user rules in app settings are out of scope.)"
-rules: []
+vendor: Cursor (Grok Build)
+surface: Agents Window (editor and desktop app), project files only
+status: verified
+notes: docs/research/cursor.md
+docs:
+  - https://docs.grok.com/build/agents-window/rules
+  - https://docs.grok.com/build/agents-window/help/customization/rules
+  - https://docs.grok.com/build/agents-window/skills
+rules:
+  - id: cursorrules
+    behaviour: files
+    base: project-root
+    names: [.cursorrules]
+    pick: all
+    deprecated: legacy .cursorrules will be deprecated; move it to .cursor/rules with alwaysApply
+    source: https://docs.grok.com/build/agents-window/help/customization/rules
+    checked: 2026-12-12
+  - id: claude-md
+    behaviour: files
+    base: project-root
+    names: [CLAUDE.md]
+    pick: all
+    note: always applied, whatever its frontmatter says
+    source: https://docs.grok.com/build/agents-window/help/customization/rules
+    checked: 2026-12-12
+  - id: agents-md
+    behaviour: files
+    base: project-root
+    names: [AGENTS.md]
+    pick: all
+    source: https://docs.grok.com/build/agents-window/rules
+    checked: 2026-12-12
+  - id: nested-agents-md
+    behaviour: on-demand-subdir
+    names: [AGENTS.md]
+    pick: all
+    trigger: when working with files in that directory
+    source: https://docs.grok.com/build/agents-window/rules
+    checked: 2026-12-12
+  - id: project-rules
+    behaviour: rules-dir
+    base: project-root
+    dir: .cursor/rules
+    suffixes: [.mdc]
+    ignoredSuffixes: [.md]
+    recursive: true
+    activation: cursor-mdc
+    note: "@file mentions inside rules are not inlined"
+    source: https://docs.grok.com/build/agents-window/rules
+    checked: 2026-12-12
+  - id: skills
+    behaviour: skills
+    base: project-root
+    dirs: [.agents/skills, .cursor/skills, .claude/skills, .codex/skills]
+    recursive: true
+    source: https://docs.grok.com/build/agents-window/skills
+    checked: 2026-12-12
+  - id: user-skills
+    behaviour: skills
+    base: home
+    dirs: [.agents/skills, .cursor/skills, .claude/skills, .codex/skills]
+    recursive: true
+    source: https://docs.grok.com/build/agents-window/skills
+    checked: 2026-12-12

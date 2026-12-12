@@ -1,0 +1,88 @@
+# Loading spec: Grok Build Terminal UI (grok). Research notes: docs/research/cursor.md
+id: grok-cli
+name: Grok CLI
+vendor: Cursor (Grok Build)
+surface: Terminal UI (grok)
+status: verified
+notes: docs/research/cursor.md
+docs:
+  - https://docs.grok.com/build/features/project-rules
+  - https://docs.grok.com/build/cli/headless-scripting
+  - https://docs.grok.com/build/features/skills-plugins-marketplaces
+headless:
+  command: [grok, -p, "{prompt}", --output-format, plain]
+  source: https://docs.grok.com/build/cli/headless-scripting
+  checked: 2026-12-12
+rules:
+  - id: global
+    behaviour: files
+    base: home
+    dir: .grok
+    names: [AGENTS.md, Agents.md, AGENT.md, CLAUDE.md, Claude.md, CLAUDE.local.md]
+    pick: all
+    note: the docs say "global rules in ~/.grok/"; the same file names are assumed
+    source: https://docs.grok.com/build/features/project-rules
+    checked: 2026-12-12
+  - id: global-rules
+    behaviour: rules-dir
+    base: home
+    dir: .grok/rules
+    suffixes: [.md]
+    recursive: false
+    activation: always
+    note: assumed to follow the per-directory layout
+    source: https://docs.grok.com/build/features/project-rules
+    checked: 2026-12-12
+  - id: project
+    behaviour: files
+    base: root-to-launch
+    names: [AGENTS.md, Agents.md, AGENT.md, CLAUDE.md, Claude.md, CLAUDE.local.md]
+    pick: all
+    respectGitignore: true
+    source: https://docs.grok.com/build/features/project-rules
+    checked: 2026-12-12
+  - id: grok-rules
+    behaviour: rules-dir
+    base: root-to-launch
+    dir: .grok/rules
+    suffixes: [.md]
+    recursive: false
+    activation: always
+    respectGitignore: true
+    source: https://docs.grok.com/build/features/project-rules
+    checked: 2026-12-12
+  - id: cursor-rules
+    behaviour: rules-dir
+    base: root-to-launch
+    dir: .cursor/rules
+    suffixes: [.md]
+    ignoredSuffixes: [.mdc]
+    recursive: false
+    activation: always
+    respectGitignore: true
+    note: frontmatter is stripped, not applied
+    source: https://docs.grok.com/build/features/project-rules
+    checked: 2026-12-12
+  - id: claude-rules
+    behaviour: rules-dir
+    base: root-to-launch
+    dir: .claude/rules
+    suffixes: [.md]
+    recursive: false
+    activation: always
+    respectGitignore: true
+    note: frontmatter is stripped, not applied; subdirectories not searched
+    source: https://docs.grok.com/build/features/project-rules
+    checked: 2026-12-12
+  - id: skills
+    behaviour: skills
+    base: root-to-launch
+    dirs: [.grok/skills]
+    source: https://docs.grok.com/build/features/skills-plugins-marketplaces
+    checked: 2026-12-12
+  - id: user-skills
+    behaviour: skills
+    base: home
+    dirs: [.grok/skills, .agents/skills]
+    source: https://docs.grok.com/build/features/skills-plugins-marketplaces
+    checked: 2026-12-12

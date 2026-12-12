@@ -1,0 +1,32 @@
+# Research notes: GitHub Copilot
+
+Checked 2026-12-12 against docs.github.com (raw article bodies) and code.visualstudio.com docs.
+Key page re-read by hand:
+https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions (CLI).
+
+## Which surface
+
+Copilot has many surfaces that load different files (support matrix:
+https://docs.github.com/en/copilot/reference/custom-instructions-support). v0.1 models
+**Copilot CLI** (`specs/agents/copilot-cli.yaml`): it is the best-documented surface, the VS Code
+Copilot harness runs on the same SDK, and it is the only one that can be verified headlessly.
+Cloud agent ("nearest AGENTS.md wins") and code review are candidates for later specs.
+
+## Modelled in `specs/agents/copilot-cli.yaml`
+
+| Rule | Source |
+| --- | --- |
+| "Standard locations": repository root, cwd, intermediate directories between them, and directories nested in the path of a file it is working on | CLI |
+| Files there: `.github/copilot-instructions.md`, `AGENTS.md`, `CLAUDE.md` (also `.claude/CLAUDE.md`), `GEMINI.md`; combined, not "nearest wins" | CLI |
+| `.github/instructions/**/*.instructions.md`, standard locations but not intermediate directories; `applyTo` comma-separated globs relative to the repo root; included only when matching a file Copilot is working with; no default pattern | CLI; VS Code custom-instructions-reference |
+| `excludeAgent: "cloud-agent"` files are ignored by Copilot CLI | CLI |
+| `@relative/path` includes another file, nested references supported, in copilot-instructions.md, AGENTS.md and CLAUDE.md; absolute and `~/` paths not loaded; must stay in the repository; not expanded in GEMINI.md or `*.instructions.md` | CLI |
+| Skills: `.github/skills/`, `.agents/skills/`, `.claude/skills/`, parent `.github/skills/`, `~/.copilot/skills/`, `~/.agents/skills/`; first found wins for duplicate names; name + description first, body when relevant | cli-command-reference; add-skills |
+| No documented size limit (code review's 4,000-character cap was removed 2026-06-12) | github.blog changelog 2026-06-12 |
+| Headless: `copilot -p "<prompt>" -s --allow-all-tools --no-ask-user`; `copilot instruction list --json` lists discovered sources | cli-programmatic-reference; cli-command-reference |
+
+## Ambiguous
+
+- Import depth for `@` references is not documented. Modelled: 10.
+- What "working with a file" means (read, edit, mention) is not documented.
+- github.com docs say the nearest AGENTS.md takes precedence; CLI docs say combined.

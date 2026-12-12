@@ -1,18 +1,62 @@
-# Loading spec: Codex CLI
-# STUB (M0). Nothing in this file is verified. Do not rely on it.
-# M1 researches each question below from official docs and replaces it with sourced rules.
-# See .claude/skills/add-agent-spec/SKILL.md.
+# Loading spec: Codex CLI. Research notes: docs/research/codex.md
 id: codex
 name: Codex CLI
 vendor: OpenAI
-status: unverified
-docs: []
-research:
-  - "Which instruction file names does it read, and from which scopes (home, parents up to the git root, project, subdirectories)?"
-  - "Which files load at session start, and which only on demand (and on what trigger)?"
-  - "What is the precedence between files, and does any file shadow or replace another?"
-  - "Does it support imports or includes inside instruction files, and with what syntax?"
-  - "How are skills or rules discovered, and how is one selected?"
-  - "Do its product surfaces (CLI, IDE extension, cloud/web) load files differently enough to need separate specs?"
-  - "Is there a size limit or truncation for the combined instructions?"
-rules: []
+surface: CLI (Desktop app, IDE extension and Cloud share AGENTS.md discovery)
+status: verified
+notes: docs/research/codex.md
+docs:
+  - https://learn.chatgpt.com/docs/agent-configuration/agents-md
+  - https://learn.chatgpt.com/docs/config-file/config-advanced
+  - https://learn.chatgpt.com/docs/build-skills
+  - https://learn.chatgpt.com/docs/non-interactive-mode
+headless:
+  command: [codex, exec, "{prompt}"]
+  source: https://learn.chatgpt.com/docs/non-interactive-mode
+  checked: 2026-12-12
+rules:
+  - id: global
+    behaviour: files
+    base: home
+    dir: .codex
+    names: [AGENTS.override.md, AGENTS.md]
+    pick: first
+    firstNonEmpty: true
+    note: CODEX_HOME moves this directory
+    source: https://learn.chatgpt.com/docs/agent-configuration/agents-md
+    checked: 2026-12-12
+  - id: project
+    behaviour: files
+    base: root-to-launch
+    names: [AGENTS.override.md, AGENTS.md]
+    pick: first
+    note: at most one file per directory, root first
+    source: https://learn.chatgpt.com/docs/agent-configuration/agents-md
+    checked: 2026-12-12
+  - id: subdir
+    behaviour: on-demand-subdir
+    names: [AGENTS.override.md, AGENTS.md]
+    pick: first
+    trigger: only if the model looks for it (not loaded automatically)
+    note: the default base prompt asks the model to check for AGENTS.md in subdirectories
+    source: https://github.com/openai/codex/blob/48056df0e4609ead93c7224c0a0d15f8aa107ecb/codex-rs/protocol/src/prompts/base_instructions/default.md
+    checked: 2026-12-12
+  - id: skills
+    behaviour: skills
+    base: root-to-launch
+    dirs: [.agents/skills]
+    source: https://learn.chatgpt.com/docs/build-skills
+    checked: 2026-12-12
+  - id: user-skills
+    behaviour: skills
+    base: home
+    dirs: [.agents/skills]
+    source: https://learn.chatgpt.com/docs/build-skills
+    checked: 2026-12-12
+  - id: limits
+    behaviour: size-limit
+    maxTotalBytes: 32768
+    in: [project]
+    note: project_doc_max_bytes; the global file is not counted
+    source: https://learn.chatgpt.com/docs/agent-configuration/agents-md
+    checked: 2026-12-12

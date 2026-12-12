@@ -1,0 +1,81 @@
+# Loading spec: GitHub Copilot CLI. Research notes: docs/research/copilot.md
+id: copilot-cli
+name: Copilot CLI
+vendor: GitHub
+surface: Copilot CLI (the VS Code Copilot harness uses the same SDK)
+status: verified
+notes: docs/research/copilot.md
+docs:
+  - https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions
+  - https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference
+  - https://docs.github.com/en/copilot/reference/custom-instructions-support
+headless:
+  command: [copilot, -p, "{prompt}", -s, --no-ask-user]
+  source: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-programmatic-reference
+  checked: 2026-12-12
+rules:
+  - id: standard
+    behaviour: files
+    base: root-to-launch
+    names: [.github/copilot-instructions.md, AGENTS.md, CLAUDE.md, .claude/CLAUDE.md, GEMINI.md]
+    pick: all
+    note: repository root, cwd and the directories between them; combined
+    source: https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions
+    checked: 2026-12-12
+  - id: nested
+    behaviour: on-demand-subdir
+    names: [.github/copilot-instructions.md, AGENTS.md, CLAUDE.md, .claude/CLAUDE.md, GEMINI.md]
+    pick: all
+    trigger: when Copilot works with a file there
+    source: https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions
+    checked: 2026-12-12
+  - id: path-instructions
+    behaviour: rules-dir
+    base: project-root
+    dir: .github/instructions
+    suffixes: [.instructions.md]
+    recursive: true
+    activation: apply-to-frontmatter
+    excludeAgent: cloud-agent
+    source: https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions
+    checked: 2026-12-12
+  - id: path-instructions-cwd
+    behaviour: rules-dir
+    base: launch
+    dir: .github/instructions
+    suffixes: [.instructions.md]
+    recursive: true
+    activation: apply-to-frontmatter
+    excludeAgent: cloud-agent
+    source: https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions
+    checked: 2026-12-12
+  - id: skills
+    behaviour: skills
+    base: launch
+    dirs: [.github/skills, .agents/skills, .claude/skills]
+    source: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference
+    checked: 2026-12-12
+  - id: parent-skills
+    behaviour: skills
+    base: root-to-launch
+    dirs: [.github/skills]
+    source: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference
+    checked: 2026-12-12
+  - id: user-skills
+    behaviour: skills
+    base: home
+    dirs: [.copilot/skills, .agents/skills]
+    source: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference
+    checked: 2026-12-12
+  - id: imports
+    behaviour: import-syntax
+    syntax: at-path
+    maxDepth: 10
+    in: [standard, nested]
+    exceptNames: [GEMINI.md]
+    allowAbsolute: false
+    allowHome: false
+    withinProject: true
+    note: import depth is not documented; 10 is a placeholder
+    source: https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions
+    checked: 2026-12-12

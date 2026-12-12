@@ -1,18 +1,64 @@
-# Loading spec: Gemini CLI
-# STUB (M0). Nothing in this file is verified. Do not rely on it.
-# M1 researches each question below from official docs and replaces it with sourced rules.
-# See .claude/skills/add-agent-spec/SKILL.md.
+# Loading spec: Gemini CLI. Research notes: docs/research/gemini-cli.md
 id: gemini-cli
 name: Gemini CLI
 vendor: Google
-status: unverified
-docs: []
-research:
-  - "Which instruction file names does it read, and from which scopes (home, parents up to the git root, project, subdirectories)?"
-  - "Which files load at session start, and which only on demand (and on what trigger)?"
-  - "What is the precedence between files, and does any file shadow or replace another?"
-  - "Does it support imports or includes inside instruction files, and with what syntax?"
-  - "How are skills or rules discovered, and how is one selected?"
-  - "Do its product surfaces (CLI, IDE extension, cloud/web) load files differently enough to need separate specs?"
-  - "Can the context file name be configured, and how?"
-rules: []
+surface: CLI with default settings (context.fileName = GEMINI.md)
+status: verified
+notes: docs/research/gemini-cli.md
+docs:
+  - https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/gemini-md.md
+  - https://github.com/google-gemini/gemini-cli/blob/main/docs/reference/configuration.md
+  - https://github.com/google-gemini/gemini-cli/blob/main/docs/reference/memport.md
+  - https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/skills.md
+  - https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/headless.md
+headless:
+  command: [gemini, -p, "{prompt}", -o, text, --skip-trust]
+  source: https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/headless.md
+  checked: 2026-12-12
+rules:
+  - id: global
+    behaviour: files
+    base: home
+    dir: .gemini
+    names: [GEMINI.md]
+    pick: all
+    source: https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/gemini-md.md
+    checked: 2026-12-12
+  - id: workspace
+    behaviour: files
+    base: root-to-launch
+    names: [GEMINI.md]
+    pick: all
+    note: parents up to the first directory with .git (context.memoryBoundaryMarkers)
+    source: https://github.com/google-gemini/gemini-cli/blob/main/docs/reference/configuration.md
+    checked: 2026-12-12
+  - id: jit
+    behaviour: on-demand-subdir
+    names: [GEMINI.md]
+    pick: all
+    trigger: when a tool reads, lists or edits files there
+    since: v0.35.0
+    source: https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/gemini-md.md
+    checked: 2026-12-12
+  - id: skills
+    behaviour: skills
+    base: launch
+    dirs: [.agents/skills, .gemini/skills]
+    source: https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/skills.md
+    checked: 2026-12-12
+  - id: user-skills
+    behaviour: skills
+    base: home
+    dirs: [.agents/skills, .gemini/skills]
+    source: https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/skills.md
+    checked: 2026-12-12
+  - id: imports
+    behaviour: import-syntax
+    syntax: at-path
+    maxDepth: 5
+    in: [global, workspace, jit]
+    allowAbsolute: true
+    allowHome: false
+    withinProject: true
+    source: https://github.com/google-gemini/gemini-cli/blob/main/docs/reference/memport.md
+    checked: 2026-12-12

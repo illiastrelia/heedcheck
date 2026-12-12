@@ -1,0 +1,35 @@
+# Research notes: Codex CLI
+
+Checked 2026-12-12. developers.openai.com/codex now redirects to learn.chatgpt.com/docs.
+Key page re-read by hand: https://learn.chatgpt.com/docs/agent-configuration/agents-md (A).
+Source code references: openai/codex@48056df0 (codex-rs/core/src/agents_md.rs), release rust-v0.177.0.
+
+## Modelled in `specs/agents/codex.yaml`
+
+| Rule | Source |
+| --- | --- |
+| Global: `~/.codex/AGENTS.override.md` if it exists, else `~/.codex/AGENTS.md`; first non-empty only | A |
+| Project: from project root (git root by default) down to cwd; cwd only outside a project; in each directory `AGENTS.override.md`, then `AGENTS.md`, then fallback names; at most one file per directory | A |
+| Concatenated root-down; nearer files override by coming later | A |
+| Empty files skipped; stops adding project files once combined size reaches `project_doc_max_bytes` (32 KiB default); the overflowing file is truncated | A; agents_md.rs |
+| Global file not counted against the budget | agents_md_manager.rs |
+| Built once at start; nothing below cwd is loaded by the harness. The base prompt tells the model to look for AGENTS.md when working in a subdirectory (model-driven, so modelled as conditional "may be read by the model") | A; protocol/src/prompts/base_instructions/default.md |
+| No import syntax: `@path` is plain text | A (none documented); agents_md.rs |
+| Skills: `.agents/skills` in every directory from cwd up to the repo root; `~/.agents/skills`; name + description at start, SKILL.md body when used; `name` and `description` required | https://learn.chatgpt.com/docs/build-skills |
+| Headless: `codex exec "<prompt>"`, read-only sandbox by default, final message on stdout | https://learn.chatgpt.com/docs/non-interactive-mode |
+
+## Not modelled
+
+`project_doc_fallback_filenames` (default empty), `project_root_markers`, `CODEX_HOME`,
+`model_instructions_file`, trust levels, `/etc/codex/skills`, deprecated `$CODEX_HOME/skills`,
+`.codex/skills`.
+
+## Surfaces
+
+AGENTS.md applies on Desktop app, CLI, IDE extension and Cloud (glossary); no page says the IDE
+discovers differently. One spec.
+
+## Ambiguous
+
+- Byte limit wording: config docs say "per file", A says "combined"; source says combined budget for project files. Modelled: combined.
+- An empty `AGENTS.override.md` in a project directory is chosen and then skipped as empty (inferred from source, untested). Modelled: shadows AGENTS.md and contributes nothing, with a warning.

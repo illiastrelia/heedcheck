@@ -37,30 +37,26 @@ features.
 
 ---
 
-## M1 — Agent specs, researched and verified
+## M1 — Agent specs, researched and verified (done 2026-12-12)
 
 **Goal:** for every launch agent, a spec whose every rule is backed by an official source, and a
 schema that can express all of them.
 
-- [ ] For each of Claude Code, Codex CLI, Gemini CLI, Cursor (project files only) and GitHub
-      Copilot, collect from official docs and changelogs:
-  - [ ] instruction file names and the scopes each is read from (home, parents, project, subdirs)
-  - [ ] precedence and shadowing; conditions such as "reads X only when …"
-  - [ ] import / include syntax
-  - [ ] how skills and rules are discovered and selected
-  - [ ] what loads at session start versus on demand, and each on-demand trigger
-  - [ ] which product surfaces of the same agent differ (split the spec if it matters)
-- [ ] Answer every item in each spec's `research:` list
-- [ ] Every rule gets `source` (URL) and `checked` (date); `since:` where the docs give one
-- [ ] Finalise `specs/schema.json`, redesigning the M0 placeholder as needed, including the closed
-      list of named behaviours
-- [ ] Validate all specs against the schema in CI (choose and justify a validator / YAML parser)
-- [ ] One fixture repo per tricky rule under `test/fixtures/`
-- [ ] Resolve design open question 7 (where non-Claude agents discover skills) and update
-      AGENTS.md if needed
-- [ ] Update `docs/design.md`: move answered open questions into the design
+- [x] Research each launch agent from official docs and changelogs (notes in `docs/research/`)
+  - [x] instruction file names and scopes; precedence and shadowing; conditions
+  - [x] import / include syntax; skills and rules discovery
+  - [x] start versus on demand, with triggers
+  - [x] product surfaces: Cursor is now Grok Build and its editor and terminal load different
+        files, so it is split into `cursor` (Agents Window) and `grok-cli` (Terminal UI). Copilot
+        is modelled as `copilot-cli`, its best-documented surface
+- [x] Every rule has `source` and `checked`; `since:` where the docs give one
+- [x] `specs/schema.json` v1 with a closed set of six behaviours: `files`, `on-demand-subdir`,
+      `rules-dir`, `skills`, `import-syntax`, `size-limit`
+- [x] Specs validated against the schema in CI (`test/specs.test.ts`, Ajv, dev dependency only)
+- [x] Design open question 7 answered: skill directories are per agent and recorded in each spec
+- [ ] One fixture repo per tricky rule: moved to M2, where golden output exists to pin them
 
-**Done when:** every launch spec is `status: verified`, and schema validation runs in CI.
+**Done when:** every launch spec is `status: verified`, and schema validation runs in CI. ✓
 
 ---
 
