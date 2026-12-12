@@ -13,11 +13,14 @@ async function confirm(question: string): Promise<boolean> {
   }
 }
 
-// `heedcheck | head` closes stdout early; that's not an error.
-process.stdout.on("error", (error: NodeJS.ErrnoException) => {
-  if (error.code === "EPIPE") process.exit(process.exitCode ?? 0);
-  throw error;
-});
+// `heedcheck | head` closes stdout or stderr early; that's not an error. process.exit still runs
+// the 'exit' handlers below, so `heedcheck test` cleans up.
+for (const stream of [process.stdout, process.stderr]) {
+  stream.on("error", (error: NodeJS.ErrnoException) => {
+    if (error.code === "EPIPE") process.exit(process.exitCode ?? 0);
+    throw error;
+  });
+}
 
 process.exitCode = await main(
   process.argv.slice(2),
@@ -32,11 +35,15 @@ process.exitCode = await main(
     stdinTTY: process.stdin.isTTY === true,
     vars: process.env,
     confirm,
+    tmpdir: os.tmpdir(),
     onInterrupt: (cleanup) => {
-      for (const signal of ["SIGINT", "SIGTERM"] as const) {
+      // cleanup is synchronous, so it also runs from 'exit' (uncaught errors, EPIPE, process.exit).
+      process.once("exit", cleanup);
+      const codes = { SIGINT: 130, SIGTERM: 143, SIGHUP: 129 } as const;
+      for (const [signal, code] of Object.entries(codes)) {
         process.once(signal, () => {
           cleanup();
-          process.exit(130);
+          process.exit(code);
         });
       }
     },

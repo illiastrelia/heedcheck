@@ -1,10 +1,19 @@
 import { mkdirSync, statSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { planCanaries, renderResults, runCanaries, Session } from "./canary/index.ts";
+import {
+  foreignInstructions,
+  nothingMeasured,
+  planCanaries,
+  renderResults,
+  runCanaries,
+  Session,
+} from "./canary/index.ts";
 import { loadTopics } from "./check/conflicts.ts";
 import type { Analysis } from "./check/index.ts";
 import { analyze } from "./check/index.ts";
+import { isInside } from "./core/paths.ts";
 import { discover, type Project } from "./discover/index.ts";
 import { applyFixes, FixWriteError, planFixes } from "./fix/index.ts";
 import { rel } from "./fix/plan.ts";
@@ -37,11 +46,13 @@ Options:
   --runs <n>                test: runs per agent and probe (default 3)
   --budget <n>              test: most agent invocations in total (default 12)
   --timeout <seconds>       test: per run (default 180)
+  --workdir <dir>           test: where temporary copies go (default: the system temp dir)
+  --dry-run                 fix, test: show what would happen, change or run nothing
   --no-home                 leave out files in your home directory
   --home                    include them (default)
   --specs <dir>             use agent specs from <dir> instead of the bundled ones
   --verbose                 list every skill
-  --yes                     fix: apply without asking
+  --yes                     fix, test: go ahead without asking
   --dry-run                 fix: show the diff, change nothing
   --no-color                disable colors (also NO_COLOR=1)
   -v, --version             print the version
@@ -56,7 +67,9 @@ export interface Io {
 export interface Env {
   /** PATH, for finding installed agents. */
   path?: string;
-  /** Called with a cleanup function that must run on SIGINT/SIGTERM. */
+  /** Directory for temporary workspaces (`heedcheck test`); defaults to the system temp dir. */
+  tmpdir?: string;
+  /** Called with a cleanup function that must run on exit and on SIGINT/SIGTERM/SIGHUP. */
   onInterrupt?: (cleanup: () => void) => void;
   cwd: string;
   home: string;
@@ -111,6 +124,10 @@ export async function main(argv: string[], io: Io, env: Env): Promise<number> {
   }
   if (values["fail-on"] && !values.ci) return usage("--fail-on only applies with --ci");
   if (values.ci && command === "fix") return usage("fix doesn't run with --ci; run it locally");
+  const testOnly = ["agents", "runs", "budget", "timeout", "workdir"] as const;
+  if (command !== "test" && testOnly.some((k) => values[k] !== undefined)) {
+    return usage("--agents, --runs, --budget, --timeout and --workdir only apply to test");
+  }
   if (command !== "report" && (values.output || values.format)) {
     return usage(`${command} doesn't support --output or --format`);
   }
@@ -281,38 +298,87 @@ async function runTestCommand(
   io: Io,
   env: Env,
 ): Promise<number> {
-  const num = (v: string | undefined, d: number) => (v === undefined ? d : Number.parseInt(v, 10));
-  const runs = num(values.runs, 3);
-  const budget = num(values.budget, 12);
-  const timeout = num(values.timeout, 180);
-  if (![runs, budget, timeout].every((n) => Number.isInteger(n) && n > 0)) {
-    io.err(`${NAME}: --runs, --budget and --timeout must be positive integers\n`);
+  const usage = (message: string) => {
+    io.err(`${NAME}: ${message}\n`);
     return 2;
+  };
+  const num = (v: string | undefined, d: number, max: number) => {
+    if (v === undefined) return d;
+    if (!/^\d+$/.test(v)) return Number.NaN;
+    const n = Number(v);
+    return n >= 1 && n <= max ? n : Number.NaN;
+  };
+  const runs = num(values.runs, 3, 100);
+  const budget = num(values.budget, 12, 10_000);
+  const timeout = num(values.timeout, 180, 86_400);
+  if (![runs, budget, timeout].every(Number.isInteger)) {
+    return usage("--runs (1–100), --budget (1–10000) and --timeout (1–86400 s) take whole numbers");
   }
+  const wanted = values.agents
+    ?.split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const unknown = wanted?.filter((id) => !specs.some((s) => s.id === id)) ?? [];
+  if (unknown.length > 0) {
+    return usage(
+      `unknown agent ${unknown.join(", ")}; known: ${specs.map((s) => s.id).join(", ")}`,
+    );
+  }
+
+  // The temporary workspaces go outside the project, in a directory with no instruction files
+  // above it (agents that walk parents would load those).
+  const parent = path.resolve(env.cwd, values.workdir ?? env.tmpdir ?? os.tmpdir());
+  if (!isDir(parent)) return usage(`--workdir is not a directory: ${parent}`);
+  if (isInside(parent, analysis.project.root) || isInside(analysis.project.root, parent)) {
+    return usage("--workdir must be outside the project");
+  }
+  const names = [
+    ...new Set(specs.flatMap((s) => s.rules.flatMap((r) => ("names" in r ? r.names : [])))),
+  ];
+  const foreign = foreignInstructions(parent, names);
+  if (foreign.length > 0) {
+    return usage(
+      `instruction files above the temporary directory would be loaded by agents: ${foreign.join(", ")}; pick another --workdir`,
+    );
+  }
+
   const plan = planCanaries(analysis, specs, {
-    ...(values.agents ? { agents: values.agents.split(",").map((s) => s.trim()) } : {}),
+    ...(wanted ? { agents: wanted } : {}),
     runs,
     budget,
     path: env.path ?? env.vars.PATH ?? "",
+    cwd: env.cwd,
   });
+  // With --json, stdout carries only the JSON document; everything else goes to stderr.
+  const say = values.json ? io.err : io.out;
   if (plan.agents.length === 0) {
-    io.out("No installed agent with a documented headless mode to test.\n");
-    for (const s of plan.skipped) io.out(`  ${s.name}: ${s.reason}\n`);
+    say("No installed agent with a documented headless mode to test (within --budget).\n");
+    for (const s of plan.skipped) say(`  ${s.name}: ${s.reason}\n`);
+    if (values.json)
+      io.out(
+        `${JSON.stringify({ schema: 1, runs: 0, results: [], skipped: plan.skipped }, null, 2)}\n`,
+      );
     return 0;
   }
-  io.out(
-    `Will run ${plan.agents.map((a) => a.spec.name).join(", ")} headlessly: ` +
-      `${plan.runs} load + ${plan.runs} obey run(s) each, ${plan.invocations} invocation(s) in total.\n` +
+  const probes = plan.agents
+    .map(
+      (a) =>
+        `${a.spec.name} ${a.obeyIn ? `${plan.runs} load + ${plan.runs} obey` : `${plan.runs} load`}`,
+    )
+    .join(", ");
+  say(
+    `Will run headlessly: ${probes}; ${plan.invocations} invocation(s) in total (--budget ${budget}).\n` +
       "Your files are not modified: instruction files are copied to a temporary folder with canary words.\n" +
-      "Each run uses your agent's subscription or API key and may cost money.\n",
+      "Each run uses your agent's subscription or API key and may cost money. Agents may also keep\n" +
+      "their own session records about the temporary folder in your home directory.\n",
   );
+  for (const s of plan.skipped) say(`  ${s.name}: skipped (${s.reason})\n`);
+  if (values["dry-run"]) return 0;
   if (!values.yes) {
-    if (!env.stdinTTY) {
-      io.err(`${NAME}: not running agents without confirmation; re-run with --yes\n`);
-      return 1;
-    }
+    if (!env.stdinTTY)
+      return usage("not running agents without confirmation; re-run with --yes") - 1;
     if (!(await env.confirm("Run them now? [y/N] "))) {
-      io.out("Nothing run.\n");
+      say("Nothing run.\n");
       return 0;
     }
   }
@@ -321,15 +387,21 @@ async function runTestCommand(
   try {
     const results = await runCanaries(analysis, plan, session, {
       timeoutMs: timeout * 1000,
-      ...(values.workdir ? { parent: path.resolve(env.cwd, values.workdir) } : {}),
+      parent,
+      home: env.home,
       onProgress: (t) => io.err(`${t}\n`),
     });
     io.out(
       values.json
-        ? `${JSON.stringify({ schema: 1, runs: plan.runs, results }, null, 2)}\n`
+        ? `${JSON.stringify({ schema: 1, runs: plan.runs, results, skipped: plan.skipped }, null, 2)}\n`
         : renderResults(results, plan),
     );
-    return results.some((r) => r.files.some((f) => f.mismatch)) ? 1 : 0;
+    if (results.some((r) => r.files.some((f) => f.mismatch))) return 1;
+    if (nothingMeasured(results)) {
+      io.err(`${NAME}: an agent failed every run, so nothing was measured\n`);
+      return 1;
+    }
+    return 0;
   } finally {
     session.cleanup();
   }

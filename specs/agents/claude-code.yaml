@@ -11,8 +11,10 @@ docs:
   - https://code.claude.com/docs/en/agent-sdk/claude-code-features
   - https://code.claude.com/docs/en/headless
 headless:
-  command: [claude, -p, "{prompt}", --output-format, text]
-  source: https://code.claude.com/docs/en/headless
+  # --tools "" and --disallowedTools "mcp__*": no built-in or MCP tools, so the agent can't read
+  # files it wasn't given.
+  command: [claude, -p, "{prompt}", --output-format, text, --tools, "", --disallowedTools, "mcp__*"]
+  source: https://code.claude.com/docs/en/cli-reference
   checked: 2026-12-12
 rules:
   - id: user-claude-md

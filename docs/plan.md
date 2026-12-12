@@ -169,6 +169,8 @@ loaded and obeyed.
 - [x] Spec-mismatch detection in both directions; exit 1 on a mismatch
 - [x] Tests with a fake agent (`test/fake-agent.mjs`): pass, mismatch, not installed, budget,
       confirmation, files untouched, Ctrl-C cleanup
+- [x] macOS and Linux first; Windows best-effort (cmd.exe quoting for `.cmd` shims, `taskkill`
+      for the process tree; not run against real agents on Windows)
 - [x] Run on a fixture with 2 real agents (approved by the user): Claude Code and Codex CLI
       loaded exactly what their specs predict and obeyed the canary rule 2/2
       ([docs/verification/2026-12-12.md](verification/2026-12-12.md))

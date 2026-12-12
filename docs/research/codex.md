@@ -16,7 +16,7 @@ Source code references: openai/codex@48056df0 (codex-rs/core/src/agents_md.rs), 
 | Built once at start; nothing below cwd is loaded by the harness. The base prompt tells the model to look for AGENTS.md when working in a subdirectory (model-driven, so modelled as conditional "may be read by the model") | A; protocol/src/prompts/base_instructions/default.md |
 | No import syntax: `@path` is plain text | A (none documented); agents_md.rs |
 | Skills: `.agents/skills` in every directory from cwd up to the repo root; `~/.agents/skills`; name + description at start, SKILL.md body when used; `name` and `description` required | https://learn.chatgpt.com/docs/build-skills |
-| Headless: `codex exec "<prompt>"`, read-only sandbox by default, final message on stdout | https://learn.chatgpt.com/docs/non-interactive-mode |
+| Headless: `codex exec "<prompt>"`, final message on stdout. The sandbox "defaults to configuration" (`--sandbox read-only|workspace-write|danger-full-access`); `--skip-git-repo-check` allows running outside a trusted Git repository. `heedcheck test` passes both `--sandbox read-only` and `--skip-git-repo-check` | https://learn.chatgpt.com/docs/developer-commands?surface=cli; https://learn.chatgpt.com/docs/non-interactive-mode |
 
 ## Not modelled
 

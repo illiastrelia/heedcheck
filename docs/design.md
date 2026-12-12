@@ -179,11 +179,14 @@ diff, writes only after confirmation, and re-runs the pipeline to print before â
   the workspace afterwards and on SIGINT/SIGTERM (agents run in their own process group and are
   killed too). This removes the restore problem instead of solving it. Trade-off: files above the
   project root (parent directories) aren't copied, so they're not tested.
-  - Temporarily adds a canary rule (for example "start every reply with the word BANANA"), runs
-    each installed agent headlessly with the user's own subscription or keys, and checks the output
-    **deterministically** (string or file check, no LLM judge).
-  - Runs N times and reports a pass rate; `--budget` caps spend; files are always restored.
-  - Also detects wrong specs: the simulation says a file loads, but the agent doesn't see it.
+  - Each instruction-file copy gets a unique canary word; the first loaded file also gets an
+    obey rule ("Start every reply with the exact word HCOBEY"). Each installed agent runs
+    headlessly in its documented read-only or no-tools mode with the user's own subscription or
+    keys, and replies are checked **deterministically** (exact words, reply prefix; no LLM judge).
+  - Runs N times and reports, per file, how often the agent saw it (completed runs only) and an
+    obey rate with a Wilson interval; `--budget` is a hard cap on invocations.
+  - Detects wrong specs in both directions: a file the simulation says loads that the agent
+    didn't see, and a file it says doesn't load that the agent did.
 - `--deep` (future, explicitly opt-in): LLM-assisted detection of semantic conflicts ("minimal
   comments" vs "document every function").
 

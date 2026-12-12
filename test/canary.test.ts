@@ -5,12 +5,13 @@ import {
   readdirSync,
   readFileSync,
   realpathSync,
+  rmSync,
   writeFileSync,
 } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
-import { canaryWord, wilson, wordsIn } from "../src/canary/index.ts";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { canaryWord, quoteForCmd, wilson, wordsIn } from "../src/canary/index.ts";
 import { main } from "../src/main.ts";
 import { type Materialized, materialize, parseFixture } from "./harness.ts";
 
@@ -64,7 +65,7 @@ afterEach(() => {
   delete process.env.FAKE_FILES;
 });
 
-async function run(args: string[], specs: string) {
+async function run(args: string[], specs: string, home?: string) {
   m = materialize(parseFixture(FIXTURE));
   let out = "";
   let err = "";
@@ -73,7 +74,7 @@ async function run(args: string[], specs: string) {
     { out: (t) => (out += t), err: (t) => (err += t) },
     {
       cwd: m.project,
-      home: m.home,
+      home: home ?? m.home,
       isTTY: false,
       stdinTTY: false,
       vars: process.env,
@@ -91,6 +92,12 @@ describe("canary helpers", () => {
   });
   it("finds words in replies", () => {
     expect([...wordsIn("Here: hc12ab3f and HC00FF00.")]).toEqual(["HC12AB3F", "HC00FF00"]);
+    expect([...wordsIn("_HC12AB3F_ **HC00FF00**")]).toEqual(["HC12AB3F", "HC00FF00"]);
+    expect([...wordsIn("XHC12AB3F HC12AB3F0")]).toEqual([]);
+  });
+  it("quotes arguments for cmd.exe", () => {
+    expect(quoteForCmd("a b")).toBe('^"a b^"');
+    expect(quoteForCmd('say "hi" & 100%')).toBe('^"say \\^"hi\\^" ^& 100^%^"');
   });
   it("computes a Wilson interval", () => {
     const w = wilson(3, 3);
@@ -101,8 +108,13 @@ describe("canary helpers", () => {
 
 describe("heedcheck test", () => {
   let specs: string;
+  const made: string[] = [];
   beforeAll(() => {
     specs = fakeSpecs(["node", FAKE, "{prompt}"]);
+    made.push(path.dirname(specs));
+  });
+  afterAll(() => {
+    for (const d of made) rmSync(d, { recursive: true, force: true });
   });
 
   it("passes when the agent loads what the spec says", async () => {
@@ -140,7 +152,9 @@ describe("heedcheck test", () => {
   });
 
   it("skips agents that aren't installed", async () => {
-    const r = await run([], fakeSpecs(["definitely-not-installed-heedcheck", "{prompt}"]));
+    const missing = fakeSpecs(["definitely-not-installed-heedcheck", "{prompt}"]);
+    made.push(path.dirname(missing));
+    const r = await run([], missing);
     expect(r.code).toBe(0);
     expect(r.out).toContain("is not installed");
   });
@@ -166,7 +180,91 @@ describe("heedcheck test", () => {
 
   it("caps invocations with --budget", async () => {
     const r = await run(["--runs", "5", "--budget", "4"], specs);
-    expect(r.out).toContain("2 load + 2 obey run(s) each, 4 invocation(s)");
+    expect(r.out).toContain("Fake Agent 2 load + 2 obey; 4 invocation(s) in total (--budget 4)");
+  });
+
+  it("never exceeds --budget, skipping agents that don't fit", async () => {
+    const two = path.join(path.dirname(specs), "agents2");
+    mkdirSync(two, { recursive: true });
+    const yaml = readFileSync(path.join(specs, "fake.yaml"), "utf8");
+    writeFileSync(path.join(two, "fake.yaml"), yaml);
+    writeFileSync(
+      path.join(two, "fake2.yaml"),
+      yaml.replace("id: fake", "id: fake2").replace("name: Fake Agent", "name: Fake Two"),
+    );
+    const r = await run(["--budget", "2"], two);
+    expect(r.out).toContain("1 load + 1 obey; 2 invocation(s) in total (--budget 2)");
+    expect(r.out).toContain("Fake Two: skipped (over --budget)");
+  });
+
+  it("reports a mismatch when the agent misses a start file", async () => {
+    process.env.FAKE_FILES = "none.md";
+    const r = await run([], specs);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain("✖ ./AGENTS.md  seen 0/2 · expected at start · SPEC MISMATCH");
+  });
+
+  it("doesn't count failed runs as measurements, and shows the agent's error", async () => {
+    process.env.FAKE_EXIT = "3";
+    process.env.FAKE_STDERR = `Error: config at ${os.homedir()}/.fake/config.toml invalid`;
+    const r = await run([], specs, os.homedir());
+    delete process.env.FAKE_EXIT;
+    delete process.env.FAKE_STDERR;
+    expect(r.code).toBe(1);
+    expect(r.out).toContain("loading not measured (every load run failed)");
+    expect(r.out).toContain("obedience not measured");
+    expect(r.out).toContain("agent said: Error: config at ~/.fake/config.toml invalid");
+    expect(r.out).not.toContain(os.homedir());
+  });
+
+  it("--json prints only valid JSON on stdout", async () => {
+    const r = await run(["--json"], specs);
+    const report = JSON.parse(r.out);
+    expect(report.results[0].id).toBe("fake");
+    expect(report.skipped).toEqual([]);
+    expect(r.err).toContain("Will run headlessly");
+  });
+
+  it("--dry-run shows the plan and runs nothing", async () => {
+    process.env.FAKE_EXIT = "9";
+    const r = await run(["--dry-run"], specs);
+    delete process.env.FAKE_EXIT;
+    expect(r.code).toBe(0);
+    expect(r.out).toContain("Will run headlessly");
+    expect(r.out).not.toContain("obeyed");
+  });
+
+  it("refuses a --workdir inside the project and unknown agents", async () => {
+    m = materialize(parseFixture(FIXTURE));
+    const env = {
+      cwd: m.project,
+      home: m.home,
+      isTTY: false,
+      stdinTTY: false,
+      vars: process.env,
+      confirm: async () => false,
+    };
+    let err = "";
+    const io = { out: () => {}, err: (t: string) => (err += t) };
+    expect(
+      await main(
+        ["test", m.project, "--no-home", "--specs", specs, "--yes", "--workdir", m.project],
+        io,
+        env,
+      ),
+    ).toBe(2);
+    expect(err).toContain("--workdir must be outside the project");
+    expect(
+      await main(
+        ["test", m.project, "--no-home", "--specs", specs, "--yes", "--agents", "nope"],
+        io,
+        env,
+      ),
+    ).toBe(2);
+    expect(err).toContain("unknown agent nope; known: fake");
+    expect(
+      await main(["test", m.project, "--no-home", "--specs", specs, "--runs", "2abc"], io, env),
+    ).toBe(2);
   });
 
   it.skipIf(process.platform === "win32")(
@@ -174,6 +272,7 @@ describe("heedcheck test", () => {
     async () => {
       m = materialize(parseFixture(FIXTURE));
       const work = realpathSync(mkdtempSync(path.join(os.tmpdir(), "heedcheck-work-")));
+      made.push(work);
       const child = spawn(
         process.execPath,
         [

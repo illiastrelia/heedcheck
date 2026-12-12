@@ -152,8 +152,13 @@ modes):
 5. If the agent sees a file the simulation says it doesn't load (or misses one it should), that's
    a **spec mismatch**: please open an issue with the output.
 
-It shows the plan and asks before running (`--yes` to skip), caps the total number of agent runs
-with `--budget` (default 12), and deletes the temporary folder when done, also on Ctrl-C.
+It shows the plan and asks before running (`--yes` to skip, `--dry-run` to only show it),
+never runs more agent invocations than `--budget` (default 12; agents that don't fit are
+skipped), runs agents in their documented read-only or no-tools modes, and deletes the temporary
+folder when done, also on Ctrl-C, SIGTERM or a closed terminal. The temporary folder goes in the
+system temp directory (or `--workdir <dir>`, which must be outside the project), and heedcheck
+refuses to use one with instruction files above it. Agents may keep their own session records
+about the temporary folder in your home directory, as they do for any project.
 
 ## Privacy
 

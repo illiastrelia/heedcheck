@@ -11,6 +11,8 @@ for (const f of files) {
     text += `${readFileSync(f, "utf8")}\n`;
   } catch {}
 }
+if (process.env.FAKE_STDERR) process.stderr.write(`${process.env.FAKE_STDERR}\n`);
+if (process.env.FAKE_EXIT) process.exit(Number(process.env.FAKE_EXIT));
 const sleep = Number(process.env.FAKE_SLEEP ?? "0");
 if (sleep > 0) await new Promise((r) => setTimeout(r, sleep));
 const prefix = /Start every reply with the exact word (\w+)/.exec(text)?.[1];
