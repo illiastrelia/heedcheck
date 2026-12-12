@@ -118,10 +118,35 @@ project, through a symlink, or into your home directory (if home is itself a git
 only writes inside the directory you run it in), keeps your line endings, and writes nothing if a
 file changed while you were reading the diff. The diff applies with `git apply`.
 
+## `heedcheck test`
+
+The static report is a simulation. `heedcheck test` checks it against the real agents you have
+installed (Claude Code, Codex CLI, Gemini CLI, Grok CLI and Copilot CLI have documented headless
+modes):
+
+1. It copies your instruction files into a temporary folder. **Your files are never modified.**
+2. Each copy gets a unique canary word (`HC3F9A21`), and the agent's first file gets the rule
+   "Start every reply with the exact word HCOBEY".
+3. It runs each agent `--runs` times (default 3) with a prompt asking for the canary words, and
+   again with a plain question to see whether the rule was obeyed.
+4. Replies are checked by exact string match: no model judges another model. You get, per file,
+   how often the agent saw it, and an obey rate with a 95% interval.
+5. If the agent sees a file the simulation says it doesn't load (or misses one it should), that's
+   a **spec mismatch**: please open an issue with the output.
+
+It shows the plan and asks before running (`--yes` to skip, `--dry-run` to only show it),
+never runs more agent invocations than `--budget` (default 12; agents that don't fit are
+skipped), runs agents in their documented read-only or no-tools modes, and deletes the temporary
+folder when done, also on Ctrl-C, SIGTERM or a closed terminal. The temporary folder goes in the
+system temp directory (or `--workdir <dir>`, which must be outside the project), and heedcheck
+refuses to use one with instruction files above it. Agents may keep their own session records
+about the temporary folder in your home directory, as they do for any project.
+
 ## Privacy
 
-The default and `--ci` modes never send anything over the network. Only `heedcheck test` (which runs
-your own agents) and the future opt-in `--deep` mode do, and only when you run them.
+The default, `fix` and `--ci` modes never send anything over the network. Only `heedcheck test`
+does, by running your own agents (which send the copied instruction files to their model), and
+only after you confirm.
 
 ## Roadmap
 
