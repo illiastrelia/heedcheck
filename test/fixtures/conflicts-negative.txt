@@ -22,6 +22,8 @@ npm install left-pad
 - Use `vi.fn()` (not `jest.fn()`); we migrated from Jest.
 - Install uv with `pip install uv`, then `uv sync`.
 - Don't use poetry for new services.
+- Don't use `bun install` here.
+- We dropped Mocha; never add Mocha tests.
 - Prefer single quotes in code; never double quotes.
 - End a line with two spaces for a Markdown line break.
 - Use single quotes for strings and double quotes for JSX attributes.

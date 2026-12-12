@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { parse } from "yaml";
-import { comparePaths } from "../core/paths.ts";
+import { comparePaths, isInside } from "../core/paths.ts";
 import { ref } from "../core/refs.ts";
 import type { Finding, LoadedFile } from "../core/types.ts";
 import type { Project } from "../discover/index.ts";
@@ -70,7 +70,7 @@ export function parseTopics(text: string, file = "conflicts.yaml"): Topic[] {
  * "migrated from". Up to two words may sit between it and the value.
  */
 const NEGATION =
-  /\b(?:not|never|no|don't|do not|doesn't|avoid|instead of|rather than|without|replace|replaced|replacing|switched from|moved from|migrated from)\b(?:\s+[\w-]+){0,2}\s*$/i;
+  /\b(?:not|never|no|don't|do not|doesn't|avoid|instead of|rather than|without|replace|replaced|replacing|switched from|moved from|migrated from|dropped|removed|retired|stop using|stopped using)\b(?:\s+[\w-]+){0,2}\s*$/i;
 
 /** Markdown delimiters that can sit between a negation and a value: `code`, **bold**, "quotes". */
 function plain(line: string): string {
@@ -84,16 +84,24 @@ export function scanFile(text: string, file: string, topics: Topic[]): Evidence[
   let inComment = false;
   // Fenced code blocks are often examples, so only prose (with inline code) counts.
   for (const line of proseLines(fm.body, fm.bodyLine)) {
-    let raw = line.raw;
     // HTML comments are notes for maintainers, not instructions (agents strip them too).
+    // Comment markers are found in `line.text`, where code spans are blanked, so a `<!--`
+    // inside inline code doesn't count; it has the same length as the raw line.
+    let raw = line.raw;
+    let code = line.text;
     if (inComment) {
-      const end = raw.indexOf("-->");
+      const end = code.indexOf("-->");
       if (end === -1) continue;
-      raw = raw.slice(end + 3);
+      raw = " ".repeat(end + 3) + raw.slice(end + 3);
+      code = " ".repeat(end + 3) + code.slice(end + 3);
       inComment = false;
     }
-    raw = raw.replace(/<!--.*?-->/g, " ");
-    const open = raw.indexOf("<!--");
+    for (let m = /<!--.*?-->/.exec(code); m !== null; m = /<!--.*?-->/.exec(code)) {
+      const blank = " ".repeat(m[0].length);
+      raw = raw.slice(0, m.index) + blank + raw.slice(m.index + m[0].length);
+      code = code.slice(0, m.index) + blank + code.slice(m.index + m[0].length);
+    }
+    const open = code.indexOf("<!--");
     if (open !== -1) {
       raw = raw.slice(0, open);
       inComment = true;
@@ -129,17 +137,37 @@ function matchesValue(text: string, patterns: RegExp[]): boolean {
   return false;
 }
 
+interface Level {
+  /** Grouping key: files with the same key are at the same level. */
+  key: string;
+  /** Larger is nearer to the launch directory: project levels by depth, then parents, then home. */
+  rank: number;
+}
+
 /**
  * The directory level an instruction comes from: the folder of the file (or of the file that
  * imports it), with hidden config folders such as `.claude/rules` or `.github` folded into the
- * folder that contains them.
+ * folder that contains them. Only the part below the project root (or home) is folded, so a
+ * project that itself lives in a hidden folder keeps its levels apart.
  */
-function level(entry: LoadedFile, byFile: Map<string, LoadedFile>): string {
+function level(entry: LoadedFile, byFile: Map<string, LoadedFile>, project: Project): Level {
   let top = entry;
   for (let i = 0; i < 10 && top.importedFrom; i++) top = byFile.get(top.importedFrom) ?? top;
-  const parts = path.dirname(top.file).split(path.sep);
-  const hidden = parts.findIndex((p, i) => i > 0 && p.startsWith("."));
-  return hidden === -1 ? parts.join(path.sep) : parts.slice(0, hidden).join(path.sep);
+  const dir = path.dirname(top.file);
+  const fold = (rel: string) => {
+    const parts = rel === "" ? [] : rel.split(path.sep);
+    const hidden = parts.findIndex((p) => p.startsWith("."));
+    return hidden === -1 ? parts : parts.slice(0, hidden);
+  };
+  if (isInside(dir, project.root)) {
+    const parts = fold(path.relative(project.root, dir));
+    return { key: `project:${parts.join("/")}`, rank: 1_000_000 + parts.length };
+  }
+  if (project.home !== null && isInside(dir, project.home)) {
+    return { key: `home:${fold(path.relative(project.home, dir)).join("/")}`, rank: 0 };
+  }
+  // A parent of the project (Claude Code walks up to the filesystem root): nearer is deeper.
+  return { key: `parent:${dir}`, rank: 1 + dir.split(path.sep).length };
 }
 
 /**
@@ -167,7 +195,7 @@ export function conflictFindings(
   for (const agent of agents) {
     const byFile = new Map(agent.start.map((f) => [f.file, f]));
     const tagged = agent.start.flatMap((f) =>
-      evidenceFor(f.file).map((e) => ({ e, lvl: level(f, byFile) })),
+      evidenceFor(f.file).map((e) => ({ e, lvl: level(f, byFile, project) })),
     );
     for (const topic of topics) {
       const mine = tagged.filter((t) => t.e.topic === topic.id);
@@ -176,8 +204,8 @@ export function conflictFindings(
 
       // Conflicting values at one level, not all from the same line.
       let conflict: Evidence[] | null = null;
-      for (const lvl of [...new Set(mine.map((t) => t.lvl))].sort(comparePaths)) {
-        const here = mine.filter((t) => t.lvl === lvl).map((t) => t.e);
+      for (const key of [...new Set(mine.map((t) => t.lvl.key))].sort(comparePaths)) {
+        const here = mine.filter((t) => t.lvl.key === key).map((t) => t.e);
         const hereValues = [...new Set(here.map((e) => e.value))].sort(comparePaths);
         if (hereValues.length < 2) continue;
         const lines = new Set(here.map((e) => `${e.file}\0${e.line}`));
@@ -205,11 +233,11 @@ export function conflictFindings(
       // One effective value: the nearest level wins when levels differ.
       if (values.length >= 1) {
         const nearest = [...mine].sort(
-          (a, b) => b.lvl.length - a.lvl.length || comparePaths(a.e.file, b.e.file),
+          (a, b) => b.lvl.rank - a.lvl.rank || comparePaths(a.e.file, b.e.file),
         )[0];
         if (!nearest) continue;
         const sameLevel = mine
-          .filter((t) => t.lvl === nearest.lvl && t.e.value === nearest.e.value)
+          .filter((t) => t.lvl.key === nearest.lvl.key && t.e.value === nearest.e.value)
           .map((t) => t.e);
         const ev = earliest(sameLevel) ?? nearest.e;
         const byAgent = told.get(topic.id) ?? new Map<string, Evidence>();

@@ -1,0 +1,163 @@
+{
+  "schema": 1,
+  "tool": {
+    "name": "heedcheck",
+    "version": "0.0.0"
+  },
+  "launch": ".",
+  "root": ".",
+  "home": true,
+  "agents": [
+    {
+      "id": "claude-code",
+      "name": "Claude Code",
+      "vendor": "Anthropic",
+      "tokens": 14,
+      "start": [
+        {
+          "path": "~/.claude/CLAUDE.md",
+          "kind": "instructions",
+          "rule": "user-claude-md",
+          "tokens": 5
+        },
+        {
+          "path": "./CLAUDE.md",
+          "kind": "instructions",
+          "rule": "claude-md",
+          "tokens": 3
+        },
+        {
+          "path": "./AGENTS.md",
+          "kind": "instructions",
+          "rule": "claude-md",
+          "tokens": 6,
+          "importedFrom": "./CLAUDE.md"
+        }
+      ],
+      "conditional": [],
+      "notLoaded": []
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "vendor": "Cursor (Grok Build)",
+      "tokens": 9,
+      "start": [
+        {
+          "path": "./CLAUDE.md",
+          "kind": "instructions",
+          "rule": "claude-md",
+          "tokens": 3
+        },
+        {
+          "path": "./AGENTS.md",
+          "kind": "instructions",
+          "rule": "agents-md",
+          "tokens": 6
+        }
+      ],
+      "conditional": [],
+      "notLoaded": []
+    },
+    {
+      "id": "grok-cli",
+      "name": "Grok CLI",
+      "vendor": "Cursor (Grok Build)",
+      "tokens": 9,
+      "start": [
+        {
+          "path": "./AGENTS.md",
+          "kind": "instructions",
+          "rule": "project",
+          "tokens": 6
+        },
+        {
+          "path": "./CLAUDE.md",
+          "kind": "instructions",
+          "rule": "project",
+          "tokens": 3
+        }
+      ],
+      "conditional": [],
+      "notLoaded": []
+    },
+    {
+      "id": "copilot-cli",
+      "name": "Copilot CLI",
+      "vendor": "GitHub",
+      "tokens": 9,
+      "start": [
+        {
+          "path": "./AGENTS.md",
+          "kind": "instructions",
+          "rule": "standard",
+          "tokens": 6
+        },
+        {
+          "path": "./CLAUDE.md",
+          "kind": "instructions",
+          "rule": "standard",
+          "tokens": 3
+        }
+      ],
+      "conditional": [],
+      "notLoaded": []
+    },
+    {
+      "id": "gemini-cli",
+      "name": "Gemini CLI",
+      "vendor": "Google",
+      "tokens": 0,
+      "start": [],
+      "conditional": [],
+      "notLoaded": [
+        {
+          "path": "./AGENTS.md",
+          "reason": "not read by Gemini CLI"
+        },
+        {
+          "path": "./CLAUDE.md",
+          "reason": "not read by Gemini CLI"
+        }
+      ]
+    },
+    {
+      "id": "codex",
+      "name": "Codex CLI",
+      "vendor": "OpenAI",
+      "tokens": 6,
+      "start": [
+        {
+          "path": "./AGENTS.md",
+          "kind": "instructions",
+          "rule": "project",
+          "tokens": 6
+        }
+      ],
+      "conditional": [],
+      "notLoaded": [
+        {
+          "path": "./CLAUDE.md",
+          "reason": "not read by Codex CLI"
+        }
+      ]
+    }
+  ],
+  "unreachable": [],
+  "findings": [
+    {
+      "check": "no-instructions",
+      "severity": "warning",
+      "agents": [
+        "gemini-cli"
+      ],
+      "path": ".",
+      "message": "no project instructions reach Gemini CLI; others read ./AGENTS.md"
+    }
+  ],
+  "summary": {
+    "error": 0,
+    "warning": 1,
+    "info": 0
+  }
+}

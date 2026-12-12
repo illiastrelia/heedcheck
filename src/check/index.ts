@@ -1,6 +1,6 @@
 import path from "node:path";
 import { comparePaths, isInside } from "../core/paths.ts";
-import { ref } from "../core/refs.ts";
+import { ref, resolveRefs } from "../core/refs.ts";
 import type { FileKind, Finding, Severity, SkippedFile } from "../core/types.ts";
 import type { Project } from "../discover/index.ts";
 import { type Simulation, simulate } from "../simulate/index.ts";
@@ -41,7 +41,7 @@ export function analyze(specs: Spec[], project: Project, topics: Topic[] = []): 
   findings.push(...conflictFindings(agents, project, topics));
 
   const unreachable = findUnreachable(specs, agents, project);
-  const merged = mergeFindings(findings);
+  const merged = mergeFindings(findings, project);
   const summary: Record<Severity, number> = { error: 0, warning: 0, info: 0 };
   for (const f of merged) summary[f.severity]++;
   return { project, agents, unreachable, findings: merged, summary };
@@ -185,7 +185,10 @@ function duplicates(agents: AgentReport[], project: Project, findings: Finding[]
   }
 }
 
-function mergeFindings(findings: Finding[]): Finding[] {
+function mergeFindings(findings: Finding[], project: Project): Finding[] {
+  // Sort on messages with references resolved against the root, so order doesn't depend on
+  // where the project or home directory lives.
+  const plain = (m: string) => resolveRefs(m, (abs) => path.relative(project.root, abs));
   const byKey = new Map<string, Finding>();
   for (const f of findings) {
     const key = [f.check, f.file, f.line ?? 0, f.message].join("\0");
@@ -199,7 +202,7 @@ function mergeFindings(findings: Finding[]): Finding[] {
       comparePaths(a.file, b.file) ||
       (a.line ?? 0) - (b.line ?? 0) ||
       comparePaths(a.check, b.check) ||
-      comparePaths(a.message, b.message),
+      comparePaths(plain(a.message), plain(b.message)),
   );
 }
 

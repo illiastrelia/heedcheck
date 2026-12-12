@@ -12,7 +12,7 @@
       "id": "claude-code",
       "name": "Claude Code",
       "vendor": "Anthropic",
-      "tokens": 227,
+      "tokens": 246,
       "start": [
         {
           "path": "./CLAUDE.md",
@@ -24,7 +24,7 @@
           "path": "./AGENTS.md",
           "kind": "instructions",
           "rule": "claude-md",
-          "tokens": 224,
+          "tokens": 243,
           "importedFrom": "./CLAUDE.md"
         }
       ],
@@ -43,7 +43,7 @@
       "id": "cursor",
       "name": "Cursor",
       "vendor": "Cursor (Grok Build)",
-      "tokens": 227,
+      "tokens": 246,
       "start": [
         {
           "path": "./CLAUDE.md",
@@ -55,7 +55,7 @@
           "path": "./AGENTS.md",
           "kind": "instructions",
           "rule": "agents-md",
-          "tokens": 224
+          "tokens": 243
         }
       ],
       "conditional": [
@@ -73,13 +73,13 @@
       "id": "grok-cli",
       "name": "Grok CLI",
       "vendor": "Cursor (Grok Build)",
-      "tokens": 227,
+      "tokens": 246,
       "start": [
         {
           "path": "./AGENTS.md",
           "kind": "instructions",
           "rule": "project",
-          "tokens": 224
+          "tokens": 243
         },
         {
           "path": "./CLAUDE.md",
@@ -95,13 +95,13 @@
       "id": "copilot-cli",
       "name": "Copilot CLI",
       "vendor": "GitHub",
-      "tokens": 227,
+      "tokens": 246,
       "start": [
         {
           "path": "./AGENTS.md",
           "kind": "instructions",
           "rule": "standard",
-          "tokens": 224
+          "tokens": 243
         },
         {
           "path": "./CLAUDE.md",
@@ -143,13 +143,13 @@
       "id": "codex",
       "name": "Codex CLI",
       "vendor": "OpenAI",
-      "tokens": 224,
+      "tokens": 243,
       "start": [
         {
           "path": "./AGENTS.md",
           "kind": "instructions",
           "rule": "project",
-          "tokens": 224
+          "tokens": 243
         }
       ],
       "conditional": [
