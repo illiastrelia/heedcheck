@@ -1,0 +1,30 @@
+heedcheck — fixture
+
+Claude Code · Anthropic                               ≈15 tokens
+  ✓ ./AGENTS.md
+  ✓ ./.claude/rules/py.md
+
+Cursor · Cursor (Grok Build)                          ≈3 tokens
+  ✓ ./AGENTS.md
+  ○ ./.cursor/rules/python.mdc  when a file matching *.py is in context
+
+Grok CLI · Cursor (Grok Build)                        ≈15 tokens
+  ✓ ./AGENTS.md
+  ✓ ./.claude/rules/py.md
+  ✗ ./.cursor/rules/python.mdc  ignored: Grok CLI reads only .md files here
+
+Copilot CLI · GitHub                                  ≈3 tokens
+  ✓ ./AGENTS.md
+
+Gemini CLI · Google
+  ✗ ./AGENTS.md  not read by Gemini CLI
+
+Codex CLI · OpenAI                                    ≈3 tokens
+  ✓ ./AGENTS.md
+
+Problems
+  ⚠ .                           no project instructions reach Gemini CLI; others read ./AGENTS.md
+  ⚠ ./.claude/rules/py.md:2     frontmatter isn't valid YAML, so Claude Code loads this rule unconditionally (quote values that start with * or @) (Claude Code)
+  ⚠ ./.cursor/rules/python.mdc  glob "*.py" matches no files (Cursor)
+
+3 warnings

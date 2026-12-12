@@ -221,12 +221,18 @@ export function planFixes(analysis: Analysis, reanalyze?: Reanalyze): Plan {
       !overlay.exists(agentsMd) &&
       !overlay.exists(at("AGENTS.override.md"))
     ) {
+      // Claude-only local imports (@CLAUDE.local.md) stay in CLAUDE.md, so other agents don't
+      // start importing a Claude-specific personal file.
+      const eol = eolOf(claudeText);
+      const lines = (claudeText ?? "").split(/\r?\n/);
+      const claudeOnly = lines.filter((l) => /^\s*@\S*CLAUDE\.local\.md\s*$/.test(l));
+      const shared = lines.filter((l) => !claudeOnly.includes(l)).join(eol);
       offer({
         id: "adopt-agents-md",
         title: "Move CLAUDE.md into AGENTS.md so every agent reads it; CLAUDE.md imports it",
         edits: [
-          [agentsMd, claudeText],
-          [claudeMd, `@AGENTS.md${eolOf(claudeText)}`],
+          [agentsMd, shared],
+          [claudeMd, ["@AGENTS.md", ...claudeOnly.map((l) => l.trim())].join(eol) + eol],
         ],
       });
     }

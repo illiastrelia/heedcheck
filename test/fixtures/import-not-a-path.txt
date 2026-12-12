@@ -1,0 +1,13 @@
+# Package names and decorators after @ aren't file imports; real paths still are.
+-- CLAUDE.md --
+- Component tests use @cypress/react and @testing-library/jest-dom.
+- Types come from @types/node.
+- Tasks are registered with @cb.tasks_config.
+- Routes use @app.route and @pytest.mark.parametrize; ask @user.name.
+- Legacy rules: @.cursorrules
+- Style: @docs/style.md
+- Missing: @docs/missing.md
+-- .cursorrules --
+- Legacy.
+-- docs/style.md --
+- Style.

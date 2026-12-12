@@ -2,8 +2,9 @@
 
 **Is each coding agent actually getting your instructions? And does it obey them?**
 
-> **Status: pre-alpha.** The report, `fix`, `--ci`, the GitHub Action and `test` work. Roadmap:
-> [docs/plan.md](docs/plan.md). Design: [docs/design.md](docs/design.md).
+> **Status: 0.1.0, early.** Every loading rule cites the agent's official docs
+> ([docs/research/](docs/research/)); when an agent changes, the specs need an update, and
+> `heedcheck test` tells you if they're out of date. Design: [docs/design.md](docs/design.md).
 
 You write `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, Cursor rules, Copilot instructions and skills.
 Every agent has its own rules for which of those files it loads, from where, in what order, and
@@ -15,40 +16,20 @@ it reads. Then `heedcheck fix` repairs what it can and shows a before/after.
 
 ## Demo
 
-Illustrative target output; not real yet:
+![heedcheck report: per agent, the files it loads, the ones it skips and why, and the problems](docs/demo.svg)
 
-```
-heedcheck — ./my-project
-
-Claude Code                                   ≈3.2k tokens
-  ✓ ~/.claude/CLAUDE.md
-  ✓ ./CLAUDE.md
-  ✗ ./AGENTS.md          not loaded: CLAUDE.md present
-  ⚠ ./CLAUDE.md:14       import @docs/style.md — file not found
-Codex                                         ≈1.8k tokens
-  ✓ ./AGENTS.md
-Cursor
-  ⚠ .cursor/rules/api.mdc  glob "src/api/**" matches no files
-Divergence: Claude Code is told "tabs" (CLAUDE.md), Codex "2 spaces" (AGENTS.md)
-
-3 problems · 1 warning · run `heedcheck fix`
-```
-
-Run it on a fixture: `npm run build && node dist/cli.js --no-home <dir>`.
+A real run on [`test/fixtures/basic.txt`](test/fixtures/basic.txt) (regenerate with
+`node scripts/demo.ts`). In this project Claude Code never sees `AGENTS.md`, Gemini CLI gets
+nothing at all, a Cursor rule never applies, and two agents are told to indent differently.
 
 ## Install
 
-Not published yet. Once it is:
-
 ```bash
-npx heedcheck
+npx heedcheck            # in the folder you launch your agents from
 ```
 
-From a clone today:
-
-```bash
-npm install && npm run build && node dist/cli.js --version
-```
+Node.js 22.18 or newer. Nothing is sent anywhere: the report is computed from your files and the
+specs bundled in the package.
 
 ## Commands
 
@@ -59,7 +40,7 @@ npm install && npm run build && node dist/cli.js --version
 | `heedcheck --ci` | Same analysis, exits 1 on problems at `--fail-on` (`error`, `warning`, `info` or `never`; default `error`) or worse; home left out unless `--home`. | ✓ |
 | `--format text\|json\|sarif`, `--output <file>` | Output format (SARIF for GitHub code scanning), written to a file instead of stdout. | ✓ |
 | `heedcheck badge [path]` | Prints a README badge: how many agents get your project instructions. | ✓ |
-| `heedcheck test` | Optional canary compliance tests that run your installed agents with your own keys. | M6 |
+| `heedcheck test` | Optional: runs your installed agents headlessly against canary words to check they really load (and obey) what the simulation says. Uses your subscription or API key; asks first. | ✓ |
 
 Agents: Claude Code, Codex CLI, Gemini CLI, Cursor (Agents Window), Grok CLI (Cursor's terminal UI), GitHub Copilot CLI. Every loading rule cites its source: see [docs/research/](docs/research/).
 
@@ -69,6 +50,7 @@ Agents: Claude Code, Codex CLI, Gemini CLI, Cursor (Agents Window), Grok CLI (Cu
 | --- | --- | --- |
 | load set | — | per agent: files loaded at start (✓), on demand (○, with the trigger), and not loaded (✗, with the reason) |
 | `broken-import` | error | `@path` imports whose target doesn't exist |
+| `local-import` | info | `@path` imports of a gitignored local file (`CLAUDE.local.md`), missing in clones and CI by design |
 | `import-too-deep` | warning | imports past an agent's maximum depth (Claude Code 4, Gemini CLI 5) |
 | `unsupported-import` | warning | imports an agent won't follow (`~/` or absolute paths, outside the project) |
 | `dead-glob` | warning | Cursor `globs`, Claude `paths` or Copilot `applyTo` that match no files |
@@ -78,6 +60,7 @@ Agents: Claude Code, Codex CLI, Gemini CLI, Cursor (Agents Window), Grok CLI (Cu
 | `truncated` | warning | instructions past an agent's size limit (Codex CLI 32 KiB) |
 | `file-too-large` | warning | files past an agent's size warning (Claude Code 40,000 characters) |
 | `deprecated-file` | warning | legacy files such as `.cursorrules` |
+| `invalid-frontmatter` | warning | rule frontmatter that isn't valid YAML (`globs: *.py` unquoted); Claude Code then loads the rule unconditionally |
 | `skill-no-description` | warning | skills without a description, which can't be picked |
 | `conflict` | warning | one agent is told two different things (indentation, package manager, test runner, quotes, semicolons) |
 | `divergence` | warning | different agents are told different things on the same topic |
@@ -110,8 +93,8 @@ jobs:
 ```
 
 Problems then show up as code-scanning annotations on the lines they're about (code scanning is
-free for public repositories; private ones need GitHub Advanced Security). Once heedcheck is
-published to npm, `npx heedcheck --ci` works without the Action.
+free for public repositories; private ones need GitHub Advanced Security). `npx heedcheck --ci` works without the
+Action.
 
 Badge: `npx heedcheck badge` prints Markdown like
 [![heedcheck: 6/6 agents get instructions](https://img.shields.io/badge/instructions-6%2F6%20agents-brightgreen)](https://github.com/illiastrelia/heedcheck).

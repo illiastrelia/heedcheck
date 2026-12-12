@@ -1,0 +1,23 @@
+# Changelog
+
+All notable changes to heedcheck. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and versions follow [Semantic Versioning](https://semver.org/).
+
+## [0.1.0] - 2026-12-12
+
+First release.
+
+### Added
+
+- `heedcheck [path]`: simulates how Claude Code, Codex CLI, Gemini CLI, Cursor (Agents Window),
+  Grok CLI and GitHub Copilot CLI load instruction files, from sourced specs in `specs/agents/`,
+  and reports per agent what loads at start, on demand, or not at all, and why.
+- 17 kinds of finding, including broken and too-deep imports, dead globs, agents that get no project
+  instructions, empty overrides, size limits, conflicting and diverging instructions.
+- `heedcheck fix`: safe fixes shown as a unified diff, applied after confirmation, re-simulated
+  before they're offered, then a before → after summary.
+- `--ci`, `--fail-on`, `--format json|sarif`, `--output`, a GitHub Action, and `heedcheck badge`.
+- `heedcheck test`: optional canary compliance tests against installed agents, in a temporary
+  copy, with deterministic checks.
+
+[0.1.0]: https://github.com/illiastrelia/heedcheck/releases/tag/v0.1.0

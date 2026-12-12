@@ -1,0 +1,29 @@
+heedcheck — fixture
+
+Claude Code · Anthropic                               ≈3 tokens
+  ✓ ./AGENTS.md
+
+Cursor · Cursor (Grok Build)                          ≈16 tokens
+  ✓ ./AGENTS.md
+  ✓ ./.cursor/rules/always.mdc
+  ○ ./.cursor/rules/python.mdc  when a file matching **/*.py is in context
+
+Grok CLI · Cursor (Grok Build)                        ≈3 tokens
+  ✓ ./AGENTS.md
+  ✗ ./.cursor/rules/always.mdc  ignored: Grok CLI reads only .md files here
+  ✗ ./.cursor/rules/python.mdc  ignored: Grok CLI reads only .md files here
+
+Copilot CLI · GitHub                                  ≈3 tokens
+  ✓ ./AGENTS.md
+  ○ ./.github/instructions/ts.instructions.md  when working on **/*.ts
+
+Gemini CLI · Google
+  ✗ ./AGENTS.md  not read by Gemini CLI
+
+Codex CLI · OpenAI                                    ≈3 tokens
+  ✓ ./AGENTS.md
+
+Problems
+  ⚠ .  no project instructions reach Gemini CLI; others read ./AGENTS.md
+
+1 warning

@@ -1,0 +1,45 @@
+2 fixes:
+  1. Move CLAUDE.md into AGENTS.md so every agent reads it; CLAUDE.md imports it
+  2. Create GEMINI.md importing AGENTS.md so Gemini CLI reads it
+
+--- /dev/null
++++ b/AGENTS.md
+@@ -0,0 +1,7 @@
++- Component tests use @cypress/react and @testing-library/jest-dom.
++- Types come from @types/node.
++- Tasks are registered with @cb.tasks_config.
++- Routes use @app.route and @pytest.mark.parametrize; ask @user.name.
++- Legacy rules: @.cursorrules
++- Style: @docs/style.md
++- Missing: @docs/missing.md
+
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -1,7 +1,1 @@
+-- Component tests use @cypress/react and @testing-library/jest-dom.
+-- Types come from @types/node.
+-- Tasks are registered with @cb.tasks_config.
+-- Routes use @app.route and @pytest.mark.parametrize; ask @user.name.
+-- Legacy rules: @.cursorrules
+-- Style: @docs/style.md
+-- Missing: @docs/missing.md
++@AGENTS.md
+
+--- /dev/null
++++ b/GEMINI.md
+@@ -0,0 +1,1 @@
++@AGENTS.md
+
+Needs a person (after these fixes):
+  - ./.cursor/rules/cursorrules.mdc: skipped "Move .cursorrules to .cursor/rules/cursorrules.mdc (alwaysApply)": it would reduce what Claude Code receives (≈84 → ≈81 tokens)
+  - ./AGENTS.md:7: import @docs/missing.md: file not found; create it or remove the import
+
+Before → after
+  errors    1 → 1
+  warnings  2 → 1
+  Claude Code   ≈81 tokens → ≈84 tokens
+  Cursor        ≈78 tokens → ≈81 tokens
+  Grok CLI      ≈75 tokens → ≈78 tokens
+  Copilot CLI   ≈81 tokens → ≈87 tokens
+  Gemini CLI    nothing → ≈84 tokens
+  Codex CLI     nothing → ≈75 tokens

@@ -10,7 +10,7 @@ import type {
   LoadedFile,
   SkippedFile,
 } from "../core/types.ts";
-import { chain, type Project } from "../discover/index.ts";
+import { chain, ignoredByGitignore, type Project } from "../discover/index.ts";
 import { parseFrontmatter } from "../parse/frontmatter.ts";
 import { findImports } from "../parse/imports.ts";
 import type {
@@ -239,8 +239,26 @@ function rulesDir(rule: RulesDirRule, st: State): void {
 }
 
 function activate(rule: RulesDirRule, st: State, file: string, base: string): void {
-  const fm = parseFrontmatter(st.project.read(file) ?? "");
-  const data = fm.data ?? {};
+  const text = st.project.read(file) ?? "";
+  const fm = parseFrontmatter(text);
+  // Claude Code documents what happens with bad YAML: the rule loads as if it had no `paths`.
+  // Cursor and Copilot don't, and Cursor itself writes `globs: **/*.py` unquoted, so for them
+  // the block is read leniently as `key: value` lines.
+  const strict = rule.activation === "paths-frontmatter";
+  const data: Record<string, unknown> = strict ? (fm.data ?? {}) : (fm.data ?? fm.lenient ?? {});
+  if (strict && fm.errors.length > 0) {
+    const line = fm.errorLine ?? 2;
+    st.findings.push(
+      finding(
+        st,
+        "invalid-frontmatter",
+        "warning",
+        file,
+        "frontmatter isn't valid YAML, so Claude Code loads this rule unconditionally (quote values that start with * or @)",
+        { line, excerpt: (text.split(/\r?\n/)[line - 1] ?? "").trim().slice(0, 120) },
+      ),
+    );
+  }
   switch (rule.activation) {
     case "always":
       addStart(st, file, rule.id);
@@ -386,13 +404,23 @@ function expandImports(rule: ImportsRule, st: State): void {
             continue;
           }
           if (!project.exists(target)) {
+            // `@cypress/react`, `@types/node` or `@cb.tasks_config` are package names and
+            // decorators, not file imports. Only a target that looks like a file path (an
+            // extension, or ./ ../ ~/ /) is reported when it doesn't resolve.
+            if (!looksLikeFile(imp.target)) continue;
+            // A gitignored target (CLAUDE.local.md, .ai/local.md) is a deliberate local file:
+            // missing in a clone or in CI is normal, so it's a note, not an error.
+            const local =
+              isInside(target, project.root) && ignoredByGitignore(project.root, target);
             st.findings.push(
               finding(
                 st,
-                "broken-import",
-                "error",
+                local ? "local-import" : "broken-import",
+                local ? "info" : "error",
                 file,
-                `import @${imp.target}: file not found`,
+                local
+                  ? `import @${imp.target}: not in the repository (gitignored, so only on machines that have it)`
+                  : `import @${imp.target}: file not found`,
                 at,
               ),
             );
@@ -570,6 +598,26 @@ export function globList(value: unknown): string[] {
     .filter((v): v is string => typeof v === "string")
     .map((s) => s.trim())
     .filter(Boolean);
+}
+
+/** Extensions of files people import into instruction files. */
+const IMPORT_EXTENSIONS = new Set(
+  "md mdc markdown mdx txt rst adoc org json jsonc json5 yaml yml toml ini cfg conf env xml html csv sql sh bash zsh ps1 py rb go rs java kt kts swift c h cc cpp hpp cs php js jsx mjs cjs ts tsx vue svelte css scss lock gradle".split(
+    " ",
+  ),
+);
+
+/**
+ * True for an import target written like a file path: `./x`, `../x`, `~/x`, `/x`, a known file
+ * extension (`docs/style.md`, `package.json`), or a dotfile (`.cursorrules`). `@app.route`,
+ * `@user.name` and `@scope/package` are not.
+ */
+export function looksLikeFile(target: string): boolean {
+  if (/^(\.{1,2}\/|~\/|\/)/.test(target)) return true;
+  const last = target.split("/").at(-1) ?? "";
+  if (/^\.[A-Za-z0-9_-]+$/.test(last)) return true;
+  const ext = /\.([A-Za-z0-9]+)$/.exec(last)?.[1]?.toLowerCase();
+  return ext !== undefined && IMPORT_EXTENSIONS.has(ext);
 }
 
 function isBlank(text: string | null): boolean {

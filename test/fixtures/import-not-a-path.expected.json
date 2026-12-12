@@ -1,0 +1,190 @@
+{
+  "schema": 1,
+  "tool": {
+    "name": "heedcheck",
+    "version": "0.1.0"
+  },
+  "launch": ".",
+  "root": ".",
+  "home": true,
+  "agents": [
+    {
+      "id": "claude-code",
+      "name": "Claude Code",
+      "vendor": "Anthropic",
+      "tokens": 81,
+      "start": [
+        {
+          "path": "./CLAUDE.md",
+          "kind": "instructions",
+          "rule": "claude-md",
+          "tokens": 75
+        },
+        {
+          "path": "./.cursorrules",
+          "kind": "instructions",
+          "rule": "claude-md",
+          "tokens": 3,
+          "importedFrom": "./CLAUDE.md"
+        },
+        {
+          "path": "./docs/style.md",
+          "kind": "instructions",
+          "rule": "claude-md",
+          "tokens": 3,
+          "importedFrom": "./CLAUDE.md"
+        }
+      ],
+      "conditional": [],
+      "notLoaded": []
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "vendor": "Cursor (Grok Build)",
+      "tokens": 78,
+      "start": [
+        {
+          "path": "./.cursorrules",
+          "kind": "instructions",
+          "rule": "cursorrules",
+          "tokens": 3
+        },
+        {
+          "path": "./CLAUDE.md",
+          "kind": "instructions",
+          "rule": "claude-md",
+          "tokens": 75
+        }
+      ],
+      "conditional": [],
+      "notLoaded": []
+    },
+    {
+      "id": "grok-cli",
+      "name": "Grok CLI",
+      "vendor": "Cursor (Grok Build)",
+      "tokens": 75,
+      "start": [
+        {
+          "path": "./CLAUDE.md",
+          "kind": "instructions",
+          "rule": "project",
+          "tokens": 75
+        }
+      ],
+      "conditional": [],
+      "notLoaded": [
+        {
+          "path": "./.cursorrules",
+          "reason": "not read by Grok CLI"
+        }
+      ]
+    },
+    {
+      "id": "copilot-cli",
+      "name": "Copilot CLI",
+      "vendor": "GitHub",
+      "tokens": 81,
+      "start": [
+        {
+          "path": "./CLAUDE.md",
+          "kind": "instructions",
+          "rule": "standard",
+          "tokens": 75
+        },
+        {
+          "path": "./.cursorrules",
+          "kind": "instructions",
+          "rule": "standard",
+          "tokens": 3,
+          "importedFrom": "./CLAUDE.md"
+        },
+        {
+          "path": "./docs/style.md",
+          "kind": "instructions",
+          "rule": "standard",
+          "tokens": 3,
+          "importedFrom": "./CLAUDE.md"
+        }
+      ],
+      "conditional": [],
+      "notLoaded": []
+    },
+    {
+      "id": "gemini-cli",
+      "name": "Gemini CLI",
+      "vendor": "Google",
+      "tokens": 0,
+      "start": [],
+      "conditional": [],
+      "notLoaded": [
+        {
+          "path": "./.cursorrules",
+          "reason": "not read by Gemini CLI"
+        },
+        {
+          "path": "./CLAUDE.md",
+          "reason": "not read by Gemini CLI"
+        }
+      ]
+    },
+    {
+      "id": "codex",
+      "name": "Codex CLI",
+      "vendor": "OpenAI",
+      "tokens": 0,
+      "start": [],
+      "conditional": [],
+      "notLoaded": [
+        {
+          "path": "./.cursorrules",
+          "reason": "not read by Codex CLI"
+        },
+        {
+          "path": "./CLAUDE.md",
+          "reason": "not read by Codex CLI"
+        }
+      ]
+    }
+  ],
+  "unreachable": [],
+  "findings": [
+    {
+      "check": "broken-import",
+      "severity": "error",
+      "agents": [
+        "claude-code",
+        "copilot-cli"
+      ],
+      "path": "./CLAUDE.md",
+      "line": 7,
+      "message": "import @docs/missing.md: file not found",
+      "excerpt": "- Missing: @docs/missing.md"
+    },
+    {
+      "check": "no-instructions",
+      "severity": "warning",
+      "agents": [
+        "gemini-cli",
+        "codex"
+      ],
+      "path": ".",
+      "message": "no project instructions reach Gemini CLI, Codex CLI; others read ./CLAUDE.md"
+    },
+    {
+      "check": "deprecated-file",
+      "severity": "warning",
+      "agents": [
+        "cursor"
+      ],
+      "path": "./.cursorrules",
+      "message": "legacy .cursorrules will be deprecated; move it to .cursor/rules with alwaysApply"
+    }
+  ],
+  "summary": {
+    "error": 1,
+    "warning": 2,
+    "info": 0
+  }
+}

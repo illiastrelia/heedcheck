@@ -180,15 +180,30 @@ Ctrl-C. ✓ (Claude Code and Codex CLI; Ctrl-C cleanup tested)
 
 ---
 
-## M7 — Launch
+## M7 — Launch (in progress)
 
 **Goal:** a release people can find, trust and try in one minute.
 
-- [ ] README with a demo GIF or SVG recording
-- [ ] Run heedcheck on a sample of popular public repos that ship AGENTS.md or CLAUDE.md
-- [ ] Analysis post ("X% of … never load …") using start-set numbers, verified numbers only
-- [ ] Show HN draft, for the user to post
-- [ ] Release notes
+- [x] README with a demo SVG generated from a real run (`scripts/demo.ts`)
+- [x] Survey of the 1,000 most-starred public repositories (`scripts/survey/`): 392 ship
+      `AGENTS.md` or `CLAUDE.md`; every published number checked by hand. The survey found and
+      fixed heedcheck bugs: package names reported as broken imports, a crash on YAML aliases in
+      frontmatter (`globs: *.py`, which Cursor writes unquoted: now read leniently for Cursor and
+      Copilot), symlinked twins reported as skipped files or copies, and gitignored local imports
+      reported as errors
+- [x] Analysis post draft (`docs/launch/analysis.md`), aggregate numbers only, no repository named
+- [x] Show HN draft (`docs/launch/show-hn.md`), for the maintainer to post
+- [x] `CHANGELOG.md`, version 0.1.0
+- [x] Release workflow (`.github/workflows/publish.yml`): tag `v*`; checks and `npm pack` in a
+      job without credentials; publish job with the `npm-release` environment (created: the
+      maintainer is the required reviewer, only `v*` tags may deploy) and npm Trusted Publishing
+      with provenance; actions pinned by SHA
+- [ ] Publish 0.1.0 to npm (approved by the maintainer: manual first release), tag `v0.1.0`
+- [ ] Maintainer configures the Trusted Publisher on npmjs.com for later releases: provider
+      GitHub Actions, repository `illiastrelia/heedcheck`, workflow `publish.yml`, environment
+      `npm-release` (all case-sensitive); then "Require two-factor authentication and disallow
+      tokens"
+- [ ] Maintainer reviews and posts the analysis and Show HN
 
 **Done when:** the user approves the post and the release.
 

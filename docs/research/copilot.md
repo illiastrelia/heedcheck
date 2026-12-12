@@ -30,3 +30,6 @@ Cloud agent ("nearest AGENTS.md wins") and code review are candidates for later 
 - Import depth for `@` references is not documented. Modelled: 10.
 - What "working with a file" means (read, edit, mention) is not documented.
 - github.com docs say the nearest AGENTS.md takes precedence; CLI docs say combined.
+- Frontmatter that isn't valid YAML (for example `applyTo: **/*.ts` unquoted): the docs' examples
+  always quote `applyTo`, so nothing documents what Copilot does. heedcheck reads such blocks as
+  plain `key: value` lines, the same as for Cursor. This is an assumption.

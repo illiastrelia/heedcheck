@@ -1,0 +1,12 @@
+# A quoted, comma-separated globs list (invalid YAML) is read item by item.
+-- AGENTS.md --
+- Rules.
+-- .cursor/rules/ts.mdc --
+---
+globs: "*.ts", "*.tsx"
+---
+- TypeScript.
+-- a.ts --
+export {};
+-- b.tsx --
+export {};
