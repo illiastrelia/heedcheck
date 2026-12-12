@@ -29,6 +29,22 @@ jobs:
       - run: npm run build
       - name: CLI prints its version
         run: node dist/cli.js --version
+      # The package has no runtime dependencies: install the packed tarball alone, outside the
+      # repo (no node_modules to fall back on), and run it.
+      - name: Packed package runs on its own
+        shell: bash
+        run: |
+          npm pack --silent --pack-destination "$RUNNER_TEMP"
+          mkdir -p "$RUNNER_TEMP/consumer" "$RUNNER_TEMP/project"
+          cd "$RUNNER_TEMP/consumer"
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund "$RUNNER_TEMP"/heedcheck-*.tgz
+          test "$(ls node_modules)" = heedcheck
+          test -f node_modules/heedcheck/dist/THIRD_PARTY_LICENSES.txt
+          printf -- '- Rules.\n' > "$RUNNER_TEMP/project/AGENTS.md"
+          npx --no-install heedcheck --version
+          npx --no-install heedcheck --no-home "$RUNNER_TEMP/project"
+          npx --no-install heedcheck --no-home --format sarif "$RUNNER_TEMP/project" > /dev/null
 
   heedcheck:
     name: heedcheck on this repo (action)

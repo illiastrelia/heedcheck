@@ -59,7 +59,8 @@ Other places:
    or `process.env` below `src/cli.ts`, so tests stay hermetic.
 6. Output is POSIX paths on every OS. Home paths are always shown as `~/…`. JSON and SARIF never
    contain absolute home paths or file contents beyond the excerpt of the offending line.
-7. Keep startup fast: few runtime dependencies, check a library's current docs and version before
+7. Keep startup fast and the package dependency-free: libraries are bundled into `dist/cli.js`, so
+   add them to `devDependencies`, never `dependencies`. Check a library's current docs and version before
    adding it, and say why in the PR.
 8. Ask the user before any outward action: creating the GitHub repo, pushing, publishing to npm.
 
