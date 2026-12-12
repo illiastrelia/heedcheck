@@ -1,0 +1,31 @@
+name: New conflict pattern
+description: Suggest a pair of instructions heedcheck should flag as conflicting.
+labels: ["conflict-pattern"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Conflict topics live in `specs/conflicts.yaml`. A good pattern catches real contradictions
+        without false alarms: we prefer missing a conflict over flagging a non-conflict.
+  - type: input
+    id: topic
+    attributes:
+      label: Topic
+      placeholder: indentation, package manager, test runner, ...
+    validations:
+      required: true
+  - type: textarea
+    id: conflicting
+    attributes:
+      label: Lines that should conflict
+      description: Two or more real-looking instruction lines, and which files they would be in.
+      placeholder: |
+        CLAUDE.md: Use pnpm for all installs.
+        AGENTS.md: Run `npm install` before testing.
+    validations:
+      required: true
+  - type: textarea
+    id: look-alikes
+    attributes:
+      label: Look-alikes that must not match
+      description: Lines that mention the same words but are not a conflict (negations, examples, code).
