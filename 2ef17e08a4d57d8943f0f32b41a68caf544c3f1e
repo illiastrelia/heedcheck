@@ -1,0 +1,37 @@
+CHANGELOG.md
+  2d671dc7f1dca60a 6-13
+
+README.md
+  2d671dc7f1dca60a 27-31,36-56
+
+package-lock.json
+  2d671dc7f1dca60a 3,9,20-21,23-24,1587,1933,2292
+
+package.json
+  2d671dc7f1dca60a 55-56
+
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "base_commit_sha": "7a90af265dcfa96475c26851be1a1cb78544b918",
+  "prompts": {
+    "2d671dc7f1dca60a": {
+      "tool": "unknown",
+      "id": "8593115f-6f0a-4155-926c-484af766a77c",
+      "model": "unknown",
+      "author": {
+        "human": "Illia Strelia <illia.strelia.dev@gmail.com>"
+      },
+      "total_additions": 45,
+      "total_deletions": 14,
+      "sparkey": {
+        "attribution_precision": "commit"
+      }
+    }
+  },
+  "sparkey": {
+    "client_version": ""
+  }
+}
+Sparkey-Session-Id: 8593115f-6f0a-4155-926c-484af766a77c
+Sparkey-Contributor-Uuid: d9a3787c-63f0-416c-8306-ba2528498286
