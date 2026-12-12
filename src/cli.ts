@@ -13,6 +13,12 @@ async function confirm(question: string): Promise<boolean> {
   }
 }
 
+// `heedcheck | head` closes stdout early; that's not an error.
+process.stdout.on("error", (error: NodeJS.ErrnoException) => {
+  if (error.code === "EPIPE") process.exit(process.exitCode ?? 0);
+  throw error;
+});
+
 process.exitCode = await main(
   process.argv.slice(2),
   {

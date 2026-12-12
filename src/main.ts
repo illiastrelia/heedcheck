@@ -4,7 +4,8 @@ import { parseArgs } from "node:util";
 import { loadTopics } from "./check/conflicts.ts";
 import { analyze } from "./check/index.ts";
 import { discover, type Project } from "./discover/index.ts";
-import { applyFixes, PartialWriteError, planFixes } from "./fix/index.ts";
+import { applyFixes, FixWriteError, planFixes } from "./fix/index.ts";
+import { rel } from "./fix/plan.ts";
 import { painter, renderBeforeAfter, renderPlan } from "./fix/render.ts";
 import { NAME, VERSION } from "./meta.ts";
 import { renderJson, renderText } from "./report/index.ts";
@@ -139,9 +140,13 @@ export async function main(argv: string[], io: Io, env: Env): Promise<number> {
     try {
       applyFixes(plan);
     } catch (error) {
-      io.err(
-        `${NAME}: ${error instanceof Error ? error.message : String(error)}; nothing was written\n`,
-      );
+      if (!(error instanceof FixWriteError)) throw error;
+      const show = (abs: string) => rel(analysis.project, abs);
+      const written =
+        error.written.length > 0
+          ? `; already written: ${error.written.map(show).join(", ")}`
+          : "; nothing was written";
+      io.err(`${NAME}: ${show(error.file)}: ${error.reason}${written}\n`);
       return 1;
     }
     io.out(`\n${renderBeforeAfter(analysis, run(), paint)}`);

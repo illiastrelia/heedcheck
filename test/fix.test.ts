@@ -8,6 +8,7 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  statSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
@@ -193,6 +194,30 @@ describe("fix safety", () => {
       "@AGENTS.md\n\n- Claude rules.\n",
     );
     expect(readFileSync(outside, "utf8")).toBe("- Claude rules.\n");
+    m.cleanup();
+  });
+
+  it.skipIf(process.platform === "win32")("keeps a file's permissions", async () => {
+    const m = materialize(
+      specsFixture("-- AGENTS.md --\n- Shared.\n-- CLAUDE.md --\n- Private rules.\n"),
+    );
+    chmodSync(path.join(m.project, "CLAUDE.md"), 0o600);
+    await plan(m);
+    expect(readFileSync(path.join(m.project, "CLAUDE.md"), "utf8")).toContain("@AGENTS.md");
+    expect(statSync(path.join(m.project, "CLAUDE.md")).mode & 0o777).toBe(0o600);
+    m.cleanup();
+  });
+
+  it("refuses to create a file where a directory exists, and says nothing was written", async () => {
+    const m = materialize(specsFixture("-- CLAUDE.md --\n- Lone rules.\n"));
+    mkdirSync(path.join(m.project, "GEMINI.md"));
+    const r = await plan(m);
+    expect(r.code).toBe(1);
+    expect(r.err).toContain(
+      "./GEMINI.md: something already exists at this path; nothing was written",
+    );
+    expect(r.err).not.toContain(m.dir);
+    expect(existsSync(path.join(m.project, "AGENTS.md"))).toBe(false);
     m.cleanup();
   });
 
