@@ -1,0 +1,34 @@
+src/check/index.ts
+  2d671dc7f1dca60a 38,70-86
+
+src/discover/index.ts
+  2d671dc7f1dca60a 1-8,55-56,149-155
+
+test/symlink.test.ts
+  2d671dc7f1dca60a 1-22
+
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "base_commit_sha": "23d01b620933160a6c3c79a7600608348c818269",
+  "prompts": {
+    "2d671dc7f1dca60a": {
+      "tool": "unknown",
+      "id": "8593115f-6f0a-4155-926c-484af766a77c",
+      "model": "unknown",
+      "author": {
+        "human": "Illia Strelia <illia.strelia.dev@gmail.com>"
+      },
+      "total_additions": 57,
+      "total_deletions": 1,
+      "sparkey": {
+        "attribution_precision": "commit"
+      }
+    }
+  },
+  "sparkey": {
+    "client_version": ""
+  }
+}
+Sparkey-Session-Id: 8593115f-6f0a-4155-926c-484af766a77c
+Sparkey-Contributor-Uuid: d9a3787c-63f0-416c-8306-ba2528498286
