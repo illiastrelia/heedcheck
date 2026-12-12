@@ -277,7 +277,7 @@ describe("heedcheck test", () => {
       },
     );
     expect(code).toBe(2);
-    expect(err).toContain(".claude/rules");
+    expect(err).toMatch(/\.claude[\\/]rules/);
   });
 
   it("refuses a --workdir inside the project and unknown agents", async () => {
