@@ -1,0 +1,70 @@
+src/check/conflicts.ts
+  2d671dc7f1dca60a 4,73,88-91,93,95-96,99-104,140-146,150-151,153,156-170,198,207-208,236,240
+
+src/check/index.ts
+  2d671dc7f1dca60a 3,44,188-191,205
+
+src/core/types.ts
+  2d671dc7f1dca60a 15-18
+
+test/conflicts.test.ts
+  2d671dc7f1dca60a 55-64
+
+test/fixtures/conflicts-hidden-root.expected.json
+  2d671dc7f1dca60a 1-156
+
+test/fixtures/conflicts-hidden-root.expected.txt
+  2d671dc7f1dca60a 1-30
+
+test/fixtures/conflicts-hidden-root.txt
+  2d671dc7f1dca60a 1-8
+
+test/fixtures/conflicts-long-home.expected.json
+  2d671dc7f1dca60a 1-163
+
+test/fixtures/conflicts-long-home.expected.txt
+  2d671dc7f1dca60a 1-33
+
+test/fixtures/conflicts-long-home.txt
+  2d671dc7f1dca60a 1-9
+
+test/fixtures/conflicts-negative.expected.json
+  2d671dc7f1dca60a 15,27,46,58,76,82,98,104,146,152
+
+test/fixtures/conflicts-negative.expected.txt
+  2d671dc7f1dca60a 3,8,13,17,26
+
+test/fixtures/conflicts-negative.txt
+  2d671dc7f1dca60a 25-26
+
+test/golden.test.ts
+  2d671dc7f1dca60a 32-34
+
+test/harness.ts
+  2d671dc7f1dca60a 19-20,33-34,39-47,68,74-75
+
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "base_commit_sha": "0e4a5e2d38c03f1281705f9fcc33caeea3c029b8",
+  "prompts": {
+    "2d671dc7f1dca60a": {
+      "tool": "unknown",
+      "id": "8593115f-6f0a-4155-926c-484af766a77c",
+      "model": "unknown",
+      "author": {
+        "human": "Illia Strelia <illia.strelia.dev@gmail.com>"
+      },
+      "total_additions": 501,
+      "total_deletions": 38,
+      "sparkey": {
+        "attribution_precision": "commit"
+      }
+    }
+  },
+  "sparkey": {
+    "client_version": ""
+  }
+}
+Sparkey-Session-Id: 8593115f-6f0a-4155-926c-484af766a77c
+Sparkey-Contributor-Uuid: d9a3787c-63f0-416c-8306-ba2528498286
