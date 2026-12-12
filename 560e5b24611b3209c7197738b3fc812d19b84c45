@@ -1,0 +1,34 @@
+.github/CODEOWNERS
+  1017e4135f5c6f14 1-5
+
+CODE_OF_CONDUCT.md
+  1017e4135f5c6f14 1-87
+
+SECURITY.md
+  1017e4135f5c6f14 1-27
+
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "base_commit_sha": "d143e1af3fc9642d8a8c1b5254e0bf4ff2ae7034",
+  "prompts": {
+    "1017e4135f5c6f14": {
+      "tool": "unknown",
+      "id": "11289d76-d889-4a45-b20f-fbf28c16243e",
+      "model": "unknown",
+      "author": {
+        "human": "Illia Strelia <illia.strelia.dev@gmail.com>"
+      },
+      "total_additions": 119,
+      "total_deletions": 0,
+      "sparkey": {
+        "attribution_precision": "commit"
+      }
+    }
+  },
+  "sparkey": {
+    "client_version": ""
+  }
+}
+Sparkey-Session-Id: 11289d76-d889-4a45-b20f-fbf28c16243e
+Sparkey-Contributor-Uuid: d9a3787c-63f0-416c-8306-ba2528498286
