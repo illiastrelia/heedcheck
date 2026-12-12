@@ -2,8 +2,8 @@ name: Publish
 
 # Publishes to npm when a version tag is pushed, after the maintainer approves the
 # `npm-release` environment, then creates the GitHub release with that version's CHANGELOG
-# section and the published tarball. Authentication is npm Trusted Publishing (OIDC): no npm token is
-# stored, and npm attaches a provenance attestation for the run.
+# section and the published tarball. Authentication is npm Trusted Publishing (OIDC): no npm
+# token is stored, and npm attaches a provenance attestation for the run.
 #
 # The build job runs the checks and packs the tarball without any publishing credentials; only
 # the publish job, which runs no project code, gets the OIDC token.
@@ -42,7 +42,7 @@ jobs:
             index($0, "## [" v "]") == 1 { on = 1; next }
             on && /^(## \[|\[[^]]+\]: )/ { exit }
             on { print }
-          ' CHANGELOG.md | sed -e '/./,$!d' > release-notes.md
+          ' CHANGELOG.md | sed -e '/./,$!d' | sed -e ':a' -e '/^\n*$/{$d;N;ba' -e '}' > release-notes.md
           if ! grep -q '[^[:space:]]' release-notes.md; then
             echo "::error::CHANGELOG.md has no section for $version"
             exit 1
@@ -83,6 +83,12 @@ jobs:
         env:
           TAG: ${{ github.ref_name }}
         run: |
+          # A re-run after npm accepted the version (but the job still failed) must not fail
+          # again on "cannot publish over", or the GitHub release job would never run.
+          if npm view "heedcheck@${TAG#v}" version > /dev/null 2>&1; then
+            echo "heedcheck@${TAG#v} is already on npm; nothing to publish."
+            exit 0
+          fi
           dist_tag=latest
           case "$TAG" in *-*) dist_tag=next ;; esac
           npm publish heedcheck-*.tgz --ignore-scripts --access public --tag "$dist_tag"
@@ -104,9 +110,16 @@ jobs:
           REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
         run: |
-          if gh release view "$TAG" --repo "$REPO" > /dev/null 2>&1; then
+          # A draft left by a cancelled run does not count: gh would otherwise report it as
+          # existing and the job would go green with the release still unpublished.
+          draft=$(gh release view "$TAG" --repo "$REPO" --json isDraft -q .isDraft 2>/dev/null || true)
+          if [ "$draft" = false ]; then
             echo "Release $TAG already exists; leaving it unchanged."
             exit 0
+          fi
+          if [ "$draft" = true ]; then
+            echo "::error::A draft release for $TAG exists; publish or delete it, then re-run."
+            exit 1
           fi
           prerelease=()
           case "$TAG" in *-*) prerelease=(--prerelease) ;; esac
