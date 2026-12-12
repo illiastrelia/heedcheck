@@ -102,13 +102,14 @@ jobs:
           fail-on: error          # or warning, info, never
           sarif-file: heedcheck.sarif
       - uses: github/codeql-action/upload-sarif@v4
-        if: always()
+        if: always() && hashFiles('heedcheck.sarif') != ''
         with:
           sarif_file: heedcheck.sarif
 ```
 
-Problems then show up as code-scanning annotations on the lines they're about. Without the
-Action: `npx heedcheck --ci`.
+Problems then show up as code-scanning annotations on the lines they're about (code scanning is
+free for public repositories; private ones need GitHub Advanced Security). Once heedcheck is
+published to npm, `npx heedcheck --ci` works without the Action.
 
 Badge: `npx heedcheck badge` prints Markdown like
 [![heedcheck: 6/6 agents get instructions](https://img.shields.io/badge/instructions-6%2F6%20agents-brightgreen)](https://github.com/illiastrelia/heedcheck).

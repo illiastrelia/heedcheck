@@ -53,6 +53,62 @@ describe("--ci", () => {
   it("rejects fix in CI and bad option values", async () => {
     expect((await run("basic", ["--format", "xml"])).code).toBe(2);
     expect((await run("basic", ["--ci", "--fail-on", "sometimes"])).code).toBe(2);
+    expect((await run("basic", ["--fail-on", "warning"])).err).toContain("only applies with --ci");
+    expect((await run("basic", ["--json", "--format", "sarif"])).code).toBe(2);
+    expect((await run("basic", ["--ci", "--fail-on", ""])).code).toBe(1);
+  });
+
+  it("refuses fix with --ci", async () => {
+    const fixture = parseFixture(readFileSync("test/fixtures/basic.txt", "utf8"));
+    const m = materialize(fixture);
+    let err = "";
+    try {
+      const code = await main(
+        ["fix", m.project, "--ci"],
+        { out: () => {}, err: (t) => (err += t) },
+        {
+          cwd: m.project,
+          home: m.home,
+          isTTY: false,
+          stdinTTY: false,
+          vars: {},
+          confirm: async () => true,
+        },
+      );
+      expect(code).toBe(2);
+      expect(err).toContain("fix doesn't run with --ci");
+    } finally {
+      m.cleanup();
+    }
+  });
+
+  it("--output creates missing directories and reports write errors with exit 2", async () => {
+    const fixture = parseFixture(readFileSync("test/fixtures/basic.txt", "utf8"));
+    const m = materialize(fixture);
+    try {
+      const io = { out: () => {}, err: () => {} };
+      const env = {
+        cwd: m.dir,
+        home: m.home,
+        isTTY: false,
+        stdinTTY: false,
+        vars: {},
+        confirm: async () => false,
+      };
+      expect(
+        await main([m.project, "--format", "sarif", "--output", "results/x.sarif"], io, env),
+      ).toBe(0);
+      expect(JSON.parse(readFileSync(path.join(m.dir, "results/x.sarif"), "utf8")).version).toBe(
+        "2.1.0",
+      );
+      let err = "";
+      expect(
+        await main([m.project, "--output", "."], { out: () => {}, err: (t) => (err += t) }, env),
+      ).toBe(2);
+      expect(err).toContain("cannot write .");
+    } finally {
+      m.cleanup();
+    }
   });
 });
 
@@ -70,6 +126,44 @@ describe("--format sarif", () => {
     for (const x of results) {
       expect(x.locations[0].physicalLocation.artifactLocation.uri).not.toMatch(/^(\.\/|\/|~)/);
     }
+  });
+
+  it("uses repository-relative, encoded URIs when path is a subdirectory", async () => {
+    const fixture = parseFixture(
+      "-- CLAUDE.md --\n@missing-root.md\n-- packages/app/CLAUDE.md --\n@missing-app.md\n-- packages/app/.cursor/rules/my rule#1.mdc --\n---\nglobs: nothing/**\n---\n- x\n",
+    );
+    const m = materialize(fixture);
+    let out = "";
+    try {
+      await main(
+        [path.join(m.project, "packages/app"), "--format", "sarif", "--no-home"],
+        { out: (t) => (out += t), err: () => {} },
+        {
+          cwd: m.project,
+          home: m.home,
+          isTTY: false,
+          stdinTTY: false,
+          vars: {},
+          confirm: async () => false,
+        },
+      );
+    } finally {
+      m.cleanup();
+    }
+    const results = JSON.parse(out).runs[0].results as {
+      ruleId: string;
+      message: { text: string };
+      locations: { physicalLocation: { artifactLocation: { uri: string } } }[];
+    }[];
+    const uris = results.map(
+      (r) => `${r.ruleId} ${r.locations[0]?.physicalLocation.artifactLocation.uri}`,
+    );
+    expect(uris).toContain("broken-import CLAUDE.md");
+    expect(uris).toContain("broken-import packages/app/CLAUDE.md");
+    expect(uris).toContain("dead-glob packages/app/.cursor/rules/my%20rule%231.mdc");
+    expect(uris.some((u) => u.endsWith(" ."))).toBe(false);
+    const rules = JSON.parse(out).runs[0].tool.driver.rules.map((r: { id: string }) => r.id);
+    expect(rules).toEqual([...new Set(results.map((r) => r.ruleId))].sort());
   });
 
   it("never contains absolute paths, in JSON or SARIF", async () => {

@@ -80,7 +80,7 @@ five stages, each in its own folder under `src/`:
    - approximate token size of each agent's load set (local tokenizer, labelled "≈");
    - simple pattern-detectable conflicts between rules (indentation, package manager, test
      command, …) from a small extensible rule list.
-5. **Report** (`src/report/`). A colored terminal tree (default) or `--json`.
+5. **Report** (`src/report/`). A colored terminal tree (default), `--json`, or SARIF 2.1.0.
 
 `fix` (`src/fix/`) sits after the pipeline: it maps findings to fix providers, shows a unified
 diff, writes only after confirmation, and re-runs the pipeline to print before → after.
