@@ -1,4 +1,11 @@
-import { type Dirent, existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import {
+  type Dirent,
+  existsSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  statSync,
+} from "node:fs";
 import path from "node:path";
 import ignore from "ignore";
 import { isInside, toPosix } from "../core/paths.ts";
@@ -45,6 +52,8 @@ export interface Project {
   read(abs: string): string | null;
   /** File size in bytes, or 0. */
   size(abs: string): number;
+  /** The real path of a file (symlinks resolved), or the path itself if it can't be resolved. */
+  realpath(abs: string): string;
 }
 
 type Base = Pick<Project, "cwd" | "home" | "realHome" | "gitRoot" | "root" | "ceiling">;
@@ -137,6 +146,13 @@ function makeProject(
     },
     read,
     size,
+    realpath(abs) {
+      try {
+        return realpathSync(abs);
+      } catch {
+        return abs;
+      }
+    },
   };
 }
 

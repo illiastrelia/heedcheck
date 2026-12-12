@@ -35,6 +35,7 @@ export function analyze(specs: Spec[], project: Project, topics: Topic[] = []): 
   });
 
   const findings: Finding[] = agents.flatMap((a) => a.findings);
+  sameFiles(agents, project);
   coverage(agents, project, findings);
   emptyFiles(agents, project, findings);
   duplicates(agents, project, findings);
@@ -65,6 +66,23 @@ function ruleKinds(spec: Spec): Map<string, FileKind> {
 }
 
 const projectFile = (project: Project, file: string) => isInside(file, project.root);
+
+/**
+ * A skipped file that is a symlink to (or the target of) a file the agent loads isn't missing:
+ * the agent gets its content. CLAUDE.md → AGENTS.md symlinks are a common way to share one file.
+ */
+function sameFiles(agents: AgentReport[], project: Project): void {
+  for (const a of agents) {
+    const loaded = new Map<string, string>();
+    for (const f of [...a.start, ...a.conditional]) loaded.set(project.realpath(f.file), f.file);
+    a.skipped = a.skipped.map((s) => {
+      const twin = loaded.get(project.realpath(s.file));
+      return twin && twin !== s.file
+        ? { file: s.file, reason: `same file as ${ref(twin)} (symlink)` }
+        : s;
+    });
+  }
+}
 
 /**
  * Instruction files that some agent loads at start but another doesn't read at all, and agents
