@@ -1,0 +1,52 @@
+CHANGELOG.md
+  2d671dc7f1dca60a 15
+
+README.md
+  2d671dc7f1dca60a 62
+
+src/parse/frontmatter.ts
+  2d671dc7f1dca60a 29-37
+
+src/report/sarif.ts
+  2d671dc7f1dca60a 27
+
+src/simulate/index.ts
+  2d671dc7f1dca60a 244-255
+
+test/fixtures/frontmatter-alias.expected.fix.txt
+  2d671dc7f1dca60a 1-12
+
+test/fixtures/frontmatter-alias.expected.json
+  2d671dc7f1dca60a 1-170
+
+test/fixtures/frontmatter-alias.expected.txt
+  2d671dc7f1dca60a 1-30
+
+test/fixtures/frontmatter-alias.txt
+  2d671dc7f1dca60a 1-13
+
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "base_commit_sha": "c3878bdd35e10965ee42093a1ac6f6dfda3739bd",
+  "prompts": {
+    "2d671dc7f1dca60a": {
+      "tool": "unknown",
+      "id": "8593115f-6f0a-4155-926c-484af766a77c",
+      "model": "unknown",
+      "author": {
+        "human": "Illia Strelia <illia.strelia.dev@gmail.com>"
+      },
+      "total_additions": 248,
+      "total_deletions": 2,
+      "sparkey": {
+        "attribution_precision": "commit"
+      }
+    }
+  },
+  "sparkey": {
+    "client_version": ""
+  }
+}
+Sparkey-Session-Id: 8593115f-6f0a-4155-926c-484af766a77c
+Sparkey-Contributor-Uuid: d9a3787c-63f0-416c-8306-ba2528498286
