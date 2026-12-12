@@ -1,0 +1,34 @@
+action.yml
+  2d671dc7f1dca60a 34
+
+src/main.ts
+  2d671dc7f1dca60a 71-74
+
+test/ci.test.ts
+  2d671dc7f1dca60a 61-84
+
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "base_commit_sha": "55ff3403d46f09457f0e2ee0d98c6960f4f85125",
+  "prompts": {
+    "2d671dc7f1dca60a": {
+      "tool": "unknown",
+      "id": "8593115f-6f0a-4155-926c-484af766a77c",
+      "model": "unknown",
+      "author": {
+        "human": "Illia Strelia <illia.strelia.dev@gmail.com>"
+      },
+      "total_additions": 29,
+      "total_deletions": 2,
+      "sparkey": {
+        "attribution_precision": "commit"
+      }
+    }
+  },
+  "sparkey": {
+    "client_version": ""
+  }
+}
+Sparkey-Session-Id: 8593115f-6f0a-4155-926c-484af766a77c
+Sparkey-Contributor-Uuid: d9a3787c-63f0-416c-8306-ba2528498286
