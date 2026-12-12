@@ -1,0 +1,29 @@
+---
+name: heedcheck
+description: Check which instruction files (CLAUDE.md, AGENTS.md, GEMINI.md, Cursor rules, Copilot instructions, skills) each coding agent actually loads in this project, and find broken imports, shadowed files and conflicting rules. Use when instructions seem to be ignored, or after creating or editing any agent instruction file.
+---
+
+# heedcheck
+
+heedcheck simulates how each coding agent loads instruction files, offline and without sending
+anything anywhere, and reports what each agent actually receives.
+
+## When to use
+
+- The user says an agent ignored an instruction, or you notice you're missing context you were
+  told about.
+- You or the user created, moved, renamed or edited an instruction file or a skill.
+
+## Steps
+
+1. Run `npx heedcheck` in the directory the agent is launched from. In a monorepo package, use
+   `npx heedcheck --from <package-dir>` to simulate launching there.
+2. Read the report. Per agent it lists the files loaded at start (✓), files loaded only on demand,
+   files that are not loaded (✗) with the reason, and problems (⚠) such as broken imports, globs
+   that match nothing, and rules that conflict.
+3. Explain the relevant findings to the user in plain words, especially any file they expected to
+   be loaded that isn't.
+4. If there are fixable findings, propose `npx heedcheck fix`. It prints a diff and asks before
+   changing anything. Don't pass `--yes` unless the user asks you to.
+
+For machine-readable output use `npx heedcheck --json`.
