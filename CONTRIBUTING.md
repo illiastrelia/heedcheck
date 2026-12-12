@@ -89,3 +89,7 @@ positive case to `test/fixtures/conflicts-positive.txt` and a look-alike that mu
 [Conventional commits](https://www.conventionalcommits.org/): `feat:`, `fix:`, `docs:`, `spec:`,
 `test:`, `chore:`, … Use `spec(<agent>):` for spec changes, for example `spec(codex): add nested
 AGENTS.md rule`.
+
+## Releases
+
+Maintainers publish releases from GitHub Actions; see [docs/releasing.md](docs/releasing.md).
