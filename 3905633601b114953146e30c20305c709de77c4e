@@ -1,0 +1,43 @@
+.github/ISSUE_TEMPLATE/1-bug-report.yml
+  1017e4135f5c6f14 17-18
+
+.github/ISSUE_TEMPLATE/2-spec-mismatch.yml
+  1017e4135f5c6f14 22,36
+
+.github/dependabot.yml
+  1017e4135f5c6f14 12-16
+
+.github/pull_request_template.md
+  1017e4135f5c6f14 17-19
+
+CONTRIBUTING.md
+  1017e4135f5c6f14 20,27
+
+SECURITY.md
+  1017e4135f5c6f14 16-17,22
+
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "base_commit_sha": "6de780839a4b62b5ee082470b2ac814096198f5f",
+  "prompts": {
+    "1017e4135f5c6f14": {
+      "tool": "unknown",
+      "id": "11289d76-d889-4a45-b20f-fbf28c16243e",
+      "model": "unknown",
+      "author": {
+        "human": "Illia Strelia <illia.strelia.dev@gmail.com>"
+      },
+      "total_additions": 17,
+      "total_deletions": 15,
+      "sparkey": {
+        "attribution_precision": "commit"
+      }
+    }
+  },
+  "sparkey": {
+    "client_version": ""
+  }
+}
+Sparkey-Session-Id: 11289d76-d889-4a45-b20f-fbf28c16243e
+Sparkey-Contributor-Uuid: d9a3787c-63f0-416c-8306-ba2528498286
