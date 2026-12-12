@@ -187,13 +187,17 @@ Ctrl-C. ✓ (Claude Code and Codex CLI; Ctrl-C cleanup tested)
 - [x] README with a demo SVG generated from a real run (`scripts/demo.ts`)
 - [x] Survey of the 1,000 most-starred public repositories (`scripts/survey/`): 392 ship
       `AGENTS.md` or `CLAUDE.md`; every published number checked by hand. The survey found and
-      fixed three heedcheck bugs: package names reported as broken imports, a crash on YAML
-      aliases in frontmatter (`globs: *.py`), and symlinked twins reported as skipped files
+      fixed heedcheck bugs: package names reported as broken imports, a crash on YAML aliases in
+      frontmatter (`globs: *.py`, which Cursor writes unquoted: now read leniently for Cursor and
+      Copilot), symlinked twins reported as skipped files or copies, and gitignored local imports
+      reported as errors
 - [x] Analysis post draft (`docs/launch/analysis.md`), aggregate numbers only, no repository named
 - [x] Show HN draft (`docs/launch/show-hn.md`), for the maintainer to post
 - [x] `CHANGELOG.md`, version 0.1.0
-- [x] Release workflow (`.github/workflows/publish.yml`): tag `v*`, `npm-release` environment
-      approval, npm Trusted Publishing with provenance
+- [x] Release workflow (`.github/workflows/publish.yml`): tag `v*`; checks and `npm pack` in a
+      job without credentials; publish job with the `npm-release` environment (created: the
+      maintainer is the required reviewer, only `v*` tags may deploy) and npm Trusted Publishing
+      with provenance; actions pinned by SHA
 - [ ] Publish 0.1.0 to npm (approved by the maintainer: manual first release), tag `v0.1.0`
 - [ ] Maintainer configures the Trusted Publisher on npmjs.com for later releases
 - [ ] Maintainer reviews and posts the analysis and Show HN

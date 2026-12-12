@@ -1,0 +1,6 @@
+# Importing a gitignored local file is fine: it's missing in clones and CI by design.
+-- .gitignore --
+CLAUDE.local.md
+-- CLAUDE.md --
+- Project rules.
+@CLAUDE.local.md

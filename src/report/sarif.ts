@@ -24,6 +24,7 @@ const RULES: Record<string, string> = {
   "deprecated-file": "A legacy instruction file the agent plans to drop.",
   "skill-no-description": "A skill without a description can't be picked.",
   "duplicate-file": "Two instruction files have identical content.",
+  "local-import": "An @path import points at a gitignored local file that isn't in the repository.",
   "invalid-frontmatter": "A rule's frontmatter isn't valid YAML, so its fields are ignored.",
   conflict: "One agent is told two different things.",
   divergence: "Different agents are told different things.",

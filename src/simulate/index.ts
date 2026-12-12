@@ -10,7 +10,7 @@ import type {
   LoadedFile,
   SkippedFile,
 } from "../core/types.ts";
-import { chain, type Project } from "../discover/index.ts";
+import { chain, ignoredByGitignore, type Project } from "../discover/index.ts";
 import { parseFrontmatter } from "../parse/frontmatter.ts";
 import { findImports } from "../parse/imports.ts";
 import type {
@@ -408,13 +408,19 @@ function expandImports(rule: ImportsRule, st: State): void {
             // decorators, not file imports. Only a target that looks like a file path (an
             // extension, or ./ ../ ~/ /) is reported when it doesn't resolve.
             if (!looksLikeFile(imp.target)) continue;
+            // A gitignored target (CLAUDE.local.md, .ai/local.md) is a deliberate local file:
+            // missing in a clone or in CI is normal, so it's a note, not an error.
+            const local =
+              isInside(target, project.root) && ignoredByGitignore(project.root, target);
             st.findings.push(
               finding(
                 st,
-                "broken-import",
-                "error",
+                local ? "local-import" : "broken-import",
+                local ? "info" : "error",
                 file,
-                `import @${imp.target}: file not found`,
+                local
+                  ? `import @${imp.target}: not in the repository (gitignored, so only on machines that have it)`
+                  : `import @${imp.target}: file not found`,
                 at,
               ),
             );

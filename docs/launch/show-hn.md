@@ -25,7 +25,7 @@ fix is a small PR.
   and asks before writing
 - `heedcheck --ci` / GitHub Action / SARIF – keeps it from breaking again
 - `heedcheck test` – optional: runs your installed agents in a temp copy with canary words to
-  check the simulation against reality (it matched Claude Code and Codex exactly on the first run)
+  check the simulation against reality (in a small smoke test it matched Claude Code and Codex)
 
 I ran it on the 1,000 most-starred GitHub repos: of the 164 that have both CLAUDE.md and
 AGENTS.md, 35 keep two different files, so Claude Code never loads the AGENTS.md. Write-up with
