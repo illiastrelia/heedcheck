@@ -68,7 +68,10 @@ export async function main(argv: string[], io: Io, env: Env): Promise<number> {
   }
   const { values } = parsed;
   const first = parsed.positionals[0];
-  const command = first === "fix" || first === "badge" ? first : "report";
+  // A subcommand must come before any `--`; after it, "fix" or "badge" is a directory name.
+  const dashDash = argv.indexOf("--");
+  const beforeDashDash = first !== undefined && (dashDash === -1 || argv.indexOf(first) < dashDash);
+  const command = beforeDashDash && (first === "fix" || first === "badge") ? first : "report";
   const positionals = command === "report" ? parsed.positionals : parsed.positionals.slice(1);
   if (values.version) {
     io.out(`${VERSION}\n`);

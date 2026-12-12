@@ -58,6 +58,30 @@ describe("--ci", () => {
     expect((await run("basic", ["--ci", "--fail-on", ""])).code).toBe(1);
   });
 
+  it("reads fix or badge after -- as a directory name", async () => {
+    const fixture = parseFixture("-- badge/AGENTS.md --\n- Rules.\n");
+    const m = materialize(fixture);
+    let out = "";
+    try {
+      const code = await main(
+        ["--ci", "--no-color", "--", "badge"],
+        { out: (t) => (out += t), err: () => {} },
+        {
+          cwd: m.project,
+          home: m.home,
+          isTTY: false,
+          stdinTTY: false,
+          vars: {},
+          confirm: async () => false,
+        },
+      );
+      expect(code).toBe(0);
+      expect(out).toContain("heedcheck — badge");
+    } finally {
+      m.cleanup();
+    }
+  });
+
   it("refuses fix with --ci", async () => {
     const fixture = parseFixture(readFileSync("test/fixtures/basic.txt", "utf8"));
     const m = materialize(fixture);
