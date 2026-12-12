@@ -180,15 +180,23 @@ Ctrl-C. ✓ (Claude Code and Codex CLI; Ctrl-C cleanup tested)
 
 ---
 
-## M7 — Launch
+## M7 — Launch (in progress)
 
 **Goal:** a release people can find, trust and try in one minute.
 
-- [ ] README with a demo GIF or SVG recording
-- [ ] Run heedcheck on a sample of popular public repos that ship AGENTS.md or CLAUDE.md
-- [ ] Analysis post ("X% of … never load …") using start-set numbers, verified numbers only
-- [ ] Show HN draft, for the user to post
-- [ ] Release notes
+- [x] README with a demo SVG generated from a real run (`scripts/demo.ts`)
+- [x] Survey of the 1,000 most-starred public repositories (`scripts/survey/`): 392 ship
+      `AGENTS.md` or `CLAUDE.md`; every published number checked by hand. The survey found and
+      fixed three heedcheck bugs: package names reported as broken imports, a crash on YAML
+      aliases in frontmatter (`globs: *.py`), and symlinked twins reported as skipped files
+- [x] Analysis post draft (`docs/launch/analysis.md`), aggregate numbers only, no repository named
+- [x] Show HN draft (`docs/launch/show-hn.md`), for the maintainer to post
+- [x] `CHANGELOG.md`, version 0.1.0
+- [x] Release workflow (`.github/workflows/publish.yml`): tag `v*`, `npm-release` environment
+      approval, npm Trusted Publishing with provenance
+- [ ] Publish 0.1.0 to npm (approved by the maintainer: manual first release), tag `v0.1.0`
+- [ ] Maintainer configures the Trusted Publisher on npmjs.com for later releases
+- [ ] Maintainer reviews and posts the analysis and Show HN
 
 **Done when:** the user approves the post and the release.
 

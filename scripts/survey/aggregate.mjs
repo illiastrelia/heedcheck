@@ -1,12 +1,15 @@
-// Usage: node aggregate.mjs <path to heedcheck dist/cli.js> <out dir>
-// Runs `heedcheck --json --no-home` on every fetched repo and prints start-set statistics.
+// Usage: node aggregate.mjs <path to heedcheck dist/cli.js> <out dir> <sample.txt>
+// Runs `heedcheck --json --no-home` on every fetched repository in the sample and prints
+// start-set statistics.
 import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-const [cli, outDir] = process.argv.slice(2);
+const [cli, outDir, sampleFile] = process.argv.slice(2);
+const sample = new Set(readFileSync(sampleFile, "utf8").split("\n").filter(Boolean));
 const rows = [];
 for (const name of readdirSync(outDir).sort()) {
+  if (!sample.has(name.replace("__", "/"))) continue;
   const repo = path.join(outDir, name, "repo");
   if (!existsSync(path.join(outDir, name, ".done"))) continue;
   let report;
