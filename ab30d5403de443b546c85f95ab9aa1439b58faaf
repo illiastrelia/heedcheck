@@ -1,0 +1,28 @@
+test/fix.test.ts
+  1017e4135f5c6f14 278-305,307-309
+
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "base_commit_sha": "dbdea7dd02fa133b6bd876704f1868f6f4a178a0",
+  "prompts": {
+    "1017e4135f5c6f14": {
+      "tool": "unknown",
+      "id": "11289d76-d889-4a45-b20f-fbf28c16243e",
+      "model": "unknown",
+      "author": {
+        "human": "Illia Strelia <illia.strelia.dev@gmail.com>"
+      },
+      "total_additions": 31,
+      "total_deletions": 27,
+      "sparkey": {
+        "attribution_precision": "commit"
+      }
+    }
+  },
+  "sparkey": {
+    "client_version": ""
+  }
+}
+Sparkey-Session-Id: 11289d76-d889-4a45-b20f-fbf28c16243e
+Sparkey-Contributor-Uuid: d9a3787c-63f0-416c-8306-ba2528498286
