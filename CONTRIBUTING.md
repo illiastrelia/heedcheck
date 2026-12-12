@@ -38,6 +38,14 @@ process step by step.
 Fixture first, then the golden output, then the implementation in `src/check/`, then a line in the
 README check list. See `.claude/skills/add-check/SKILL.md`.
 
+## Adding a conflict pattern
+
+Conflict topics live in `specs/conflicts.yaml` (validated by `specs/conflicts.schema.json`).
+Each topic has values, and each value has case-insensitive regular expressions matched against
+single prose lines; fenced code blocks and negated matches ("not npm") are ignored. Add a
+positive case to `test/fixtures/conflicts-positive.txt` and a look-alike that must not match to
+`test/fixtures/conflicts-negative.txt`. Prefer missing a conflict over a false alarm.
+
 ## Rules that PRs must keep
 
 - The default and `--ci` modes stay deterministic and offline.

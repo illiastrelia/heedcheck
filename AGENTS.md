@@ -85,3 +85,9 @@ use `.claude/skills/verify-agent-behavior/SKILL.md` (it may cost API usage, ask 
 
 Conventional commits: `feat:`, `fix:`, `docs:`, `test:`, `chore:`, `refactor:`, and
 `spec(<agent>):` for spec changes. One logical change per commit.
+
+## Milestone workflow
+
+One branch and pull request per milestone; never push to `main`. When the implementation is
+done, run an independent review with the `review-milestone` skill
+(`.claude/skills/review-milestone/SKILL.md`), fix what it confirms, then merge once CI is green.

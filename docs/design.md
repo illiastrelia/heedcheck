@@ -130,8 +130,12 @@ diff, writes only after confirmation, and re-runs the pipeline to print before â
 
 ### 3.5 Conflicts
 
-- A **conflict** is reported only within one agent's load set (start set plus conditional group),
-  under that agent.
+- A **conflict** is reported only within one agent's **start set**, under that agent. Decided in
+  M3: on-demand files (nested AGENTS.md, path-scoped rules) are meant to override the general
+  ones for their scope, so comparing them with the start set would mostly produce false alarms.
+- Patterns are a small, extensible list in `specs/conflicts.yaml`: indentation, JavaScript and
+  Python package managers, test runner, quotes, semicolons. Lines inside fenced code blocks and
+  matches after a negation ("Use pnpm, not npm") don't count.
 - When different agents receive different instructions, that is a separate **cross-agent
   divergence** warning.
 
@@ -231,15 +235,12 @@ Bases: `home`, `project-root`, `launch`, `root-to-launch`, `filesystem-to-launch
 
 ## 5. Open questions
 
-1. **Which conflict patterns ship first** in M3. Candidates: indentation, package manager, test
-   command, language, quote style. Each needs positive and negative fixtures, and the patterns must
-   have a very low false-positive rate to keep the first-run impression good.
-2. **SARIF vs JSON-only for v0.1.** SARIF gives GitHub code-scanning annotations but adds surface
+1. **SARIF vs JSON-only for v0.1.** SARIF gives GitHub code-scanning annotations but adds surface
    area; JSON alone may be enough for the first release.
-3. **The `test` cost model.** How to estimate spend before running, how `--budget` maps to agents
+2. **The `test` cost model.** How to estimate spend before running, how `--budget` maps to agents
    that bill per token versus per subscription, how many runs N give a useful pass-rate interval,
    and how to make restoration safe even on a crash or Ctrl-C.
-4. **Undocumented details in the specs**, listed per agent under "Ambiguous" in
+3. **Undocumented details in the specs**, listed per agent under "Ambiguous" in
    `docs/research/`: for example Copilot's import depth and base directory, the order of
    `CLAUDE.md` and `.claude/CLAUDE.md` in one directory, and which files the Grok CLI reads from
    `~/.grok/`. `heedcheck test` (M6) is the tool for settling them.
@@ -252,6 +253,7 @@ Resolved:
   into a temp directory at test time, so agents working on this repo never load them.
 - *Where non-Claude agents find skills*: per agent, in each spec's `skills` rules.
 - *Runtime libraries*: section 3.8.
+- *Which conflict patterns ship first*: section 3.5.
 
 ## 6. Approaches considered
 

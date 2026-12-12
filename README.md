@@ -77,6 +77,8 @@ Agents: Claude Code, Codex CLI, Gemini CLI, Cursor (Agents Window), Grok CLI (Cu
 | `file-too-large` | warning | files past an agent's size warning (Claude Code 40,000 characters) |
 | `deprecated-file` | warning | legacy files such as `.cursorrules` |
 | `skill-no-description` | warning | skills without a description, which can't be picked |
+| `conflict` | warning | one agent is told two different things (indentation, package manager, test runner, quotes, semicolons) |
+| `divergence` | warning | different agents are told different things on the same topic |
 | `duplicate-file` | info | instruction files with identical content |
 | unreachable | — | instruction files no agent loads from the launch directory |
 

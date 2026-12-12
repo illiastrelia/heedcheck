@@ -1,0 +1,278 @@
+{
+  "schema": 1,
+  "tool": {
+    "name": "heedcheck",
+    "version": "0.0.0"
+  },
+  "launch": ".",
+  "root": ".",
+  "home": true,
+  "agents": [
+    {
+      "id": "claude-code",
+      "name": "Claude Code",
+      "vendor": "Anthropic",
+      "tokens": 45,
+      "start": [
+        {
+          "path": "./CLAUDE.md",
+          "kind": "instructions",
+          "rule": "claude-md",
+          "tokens": 19
+        },
+        {
+          "path": "./AGENTS.md",
+          "kind": "instructions",
+          "rule": "claude-md",
+          "tokens": 26,
+          "importedFrom": "./CLAUDE.md"
+        }
+      ],
+      "conditional": [],
+      "notLoaded": [
+        {
+          "path": "./.github/copilot-instructions.md",
+          "reason": "not read by Claude Code"
+        },
+        {
+          "path": "./GEMINI.md",
+          "reason": "not read by Claude Code"
+        }
+      ]
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "vendor": "Cursor (Grok Build)",
+      "tokens": 45,
+      "start": [
+        {
+          "path": "./CLAUDE.md",
+          "kind": "instructions",
+          "rule": "claude-md",
+          "tokens": 19
+        },
+        {
+          "path": "./AGENTS.md",
+          "kind": "instructions",
+          "rule": "agents-md",
+          "tokens": 26
+        }
+      ],
+      "conditional": [],
+      "notLoaded": [
+        {
+          "path": "./.github/copilot-instructions.md",
+          "reason": "not read by Cursor"
+        },
+        {
+          "path": "./GEMINI.md",
+          "reason": "not read by Cursor"
+        }
+      ]
+    },
+    {
+      "id": "grok-cli",
+      "name": "Grok CLI",
+      "vendor": "Cursor (Grok Build)",
+      "tokens": 45,
+      "start": [
+        {
+          "path": "./AGENTS.md",
+          "kind": "instructions",
+          "rule": "project",
+          "tokens": 26
+        },
+        {
+          "path": "./CLAUDE.md",
+          "kind": "instructions",
+          "rule": "project",
+          "tokens": 19
+        }
+      ],
+      "conditional": [],
+      "notLoaded": [
+        {
+          "path": "./.github/copilot-instructions.md",
+          "reason": "not read by Grok CLI"
+        },
+        {
+          "path": "./GEMINI.md",
+          "reason": "not read by Grok CLI"
+        }
+      ]
+    },
+    {
+      "id": "copilot-cli",
+      "name": "Copilot CLI",
+      "vendor": "GitHub",
+      "tokens": 65,
+      "start": [
+        {
+          "path": "./.github/copilot-instructions.md",
+          "kind": "instructions",
+          "rule": "standard",
+          "tokens": 4
+        },
+        {
+          "path": "./AGENTS.md",
+          "kind": "instructions",
+          "rule": "standard",
+          "tokens": 26
+        },
+        {
+          "path": "./CLAUDE.md",
+          "kind": "instructions",
+          "rule": "standard",
+          "tokens": 19
+        },
+        {
+          "path": "./GEMINI.md",
+          "kind": "instructions",
+          "rule": "standard",
+          "tokens": 16
+        }
+      ],
+      "conditional": [],
+      "notLoaded": []
+    },
+    {
+      "id": "gemini-cli",
+      "name": "Gemini CLI",
+      "vendor": "Google",
+      "tokens": 16,
+      "start": [
+        {
+          "path": "./GEMINI.md",
+          "kind": "instructions",
+          "rule": "workspace",
+          "tokens": 16
+        }
+      ],
+      "conditional": [],
+      "notLoaded": [
+        {
+          "path": "./.github/copilot-instructions.md",
+          "reason": "not read by Gemini CLI"
+        },
+        {
+          "path": "./AGENTS.md",
+          "reason": "not read by Gemini CLI"
+        },
+        {
+          "path": "./CLAUDE.md",
+          "reason": "not read by Gemini CLI"
+        }
+      ]
+    },
+    {
+      "id": "codex",
+      "name": "Codex CLI",
+      "vendor": "OpenAI",
+      "tokens": 26,
+      "start": [
+        {
+          "path": "./AGENTS.md",
+          "kind": "instructions",
+          "rule": "project",
+          "tokens": 26
+        }
+      ],
+      "conditional": [],
+      "notLoaded": [
+        {
+          "path": "./.github/copilot-instructions.md",
+          "reason": "not read by Codex CLI"
+        },
+        {
+          "path": "./CLAUDE.md",
+          "reason": "not read by Codex CLI"
+        },
+        {
+          "path": "./GEMINI.md",
+          "reason": "not read by Codex CLI"
+        }
+      ]
+    }
+  ],
+  "unreachable": [],
+  "findings": [
+    {
+      "check": "divergence",
+      "severity": "warning",
+      "agents": [
+        "claude-code",
+        "cursor",
+        "grok-cli",
+        "gemini-cli",
+        "codex"
+      ],
+      "path": "./AGENTS.md",
+      "message": "agents are told different string quotes: Gemini CLI: double quotes (./GEMINI.md); Claude Code, Cursor, Grok CLI, Codex CLI: single quotes (./AGENTS.md)"
+    },
+    {
+      "check": "conflict",
+      "severity": "warning",
+      "agents": [
+        "claude-code",
+        "cursor",
+        "grok-cli"
+      ],
+      "path": "./CLAUDE.md",
+      "line": 5,
+      "message": "indentation: 2 spaces (./AGENTS.md:3) vs tabs (./CLAUDE.md:5)",
+      "excerpt": "- Indent with tabs."
+    },
+    {
+      "check": "conflict",
+      "severity": "warning",
+      "agents": [
+        "copilot-cli"
+      ],
+      "path": "./CLAUDE.md",
+      "line": 5,
+      "message": "indentation: 4 spaces (./.github/copilot-instructions.md:1) vs 2 spaces (./AGENTS.md:3) vs tabs (./CLAUDE.md:5)",
+      "excerpt": "- Indent with tabs."
+    },
+    {
+      "check": "conflict",
+      "severity": "warning",
+      "agents": [
+        "claude-code",
+        "cursor",
+        "grok-cli",
+        "copilot-cli"
+      ],
+      "path": "./CLAUDE.md",
+      "line": 6,
+      "message": "JavaScript package manager: npm (./AGENTS.md:4) vs pnpm (./CLAUDE.md:6)",
+      "excerpt": "- Install with `pnpm install`."
+    },
+    {
+      "check": "divergence",
+      "severity": "warning",
+      "agents": [
+        "gemini-cli",
+        "codex"
+      ],
+      "path": "./GEMINI.md",
+      "message": "agents are told different indentation: Codex CLI: 2 spaces (./AGENTS.md); Gemini CLI: 4 spaces (./GEMINI.md)"
+    },
+    {
+      "check": "conflict",
+      "severity": "warning",
+      "agents": [
+        "copilot-cli"
+      ],
+      "path": "./GEMINI.md",
+      "line": 2,
+      "message": "string quotes: single quotes (./AGENTS.md:5) vs double quotes (./GEMINI.md:2)",
+      "excerpt": "- Always use double quotes."
+    }
+  ],
+  "summary": {
+    "error": 0,
+    "warning": 6,
+    "info": 0
+  }
+}

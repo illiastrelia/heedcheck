@@ -1,6 +1,7 @@
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { loadTopics } from "../src/check/conflicts.ts";
 import { type Analysis, analyze } from "../src/check/index.ts";
 import { discover } from "../src/discover/index.ts";
 import { renderJson, renderText } from "../src/report/index.ts";
@@ -114,7 +115,7 @@ export function runFixture(fixture: Fixture, m: Materialized): FixtureRun {
     hiddenHome: m.home,
     ceiling: fixture.insideHome ? m.dir : m.project,
   });
-  const analysis = analyze(specs, project);
+  const analysis = analyze(specs, project, loadTopics("specs/agents"));
   const text = renderText(analysis, { base: m.project, color: false }).replace(
     /^heedcheck — .*/,
     "heedcheck — fixture",

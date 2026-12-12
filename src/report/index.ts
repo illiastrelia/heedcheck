@@ -186,7 +186,7 @@ function table(rows: Row[], c: ReturnType<typeof painter>): string[] {
 
 function agentsSuffix(f: Finding, names: Map<string, string>, total: number): string {
   if (f.agents.length === 0) return "";
-  if (f.check === "no-instructions") return "";
+  if (f.check === "no-instructions" || f.check === "divergence") return "";
   if (f.agents.length === total && total > 1) return " (all agents)";
   return ` (${f.agents.map((id) => names.get(id) ?? id).join(", ")})`;
 }

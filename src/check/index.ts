@@ -4,6 +4,7 @@ import type { FileKind, Finding, Severity, SkippedFile } from "../core/types.ts"
 import type { Project } from "../discover/index.ts";
 import { type Simulation, simulate } from "../simulate/index.ts";
 import type { Spec } from "../simulate/spec.ts";
+import { conflictFindings, type Topic } from "./conflicts.ts";
 
 export interface AgentReport extends Simulation {
   /** Kind of each loaded file, by absolute path. */
@@ -22,7 +23,7 @@ export interface Analysis {
 const SEVERITY_ORDER: Record<Severity, number> = { error: 0, warning: 1, info: 2 };
 
 /** Runs every spec and the cross-agent checks. Deterministic for a given project. */
-export function analyze(specs: Spec[], project: Project): Analysis {
+export function analyze(specs: Spec[], project: Project, topics: Topic[] = []): Analysis {
   const agents: AgentReport[] = sortAgents(specs).map((spec) => {
     const sim = simulate(spec, project);
     const kinds = new Map<string, FileKind>();
@@ -36,6 +37,7 @@ export function analyze(specs: Spec[], project: Project): Analysis {
   coverage(agents, project, findings);
   emptyFiles(agents, project, findings);
   duplicates(agents, project, findings);
+  findings.push(...conflictFindings(agents, project, topics, (f) => rel(project, f)));
 
   const unreachable = findUnreachable(specs, agents, project);
   const merged = mergeFindings(findings);

@@ -1,0 +1,82 @@
+# Conflict patterns: instructions that contradict each other when one agent loads both, or that
+# differ between agents. Each topic lists values; each value lists case-insensitive regular
+# expressions matched against single lines of loaded instruction files (frontmatter excluded).
+# A match preceded by a negation ("not", "never", "don't use", "instead of", "avoid") is ignored,
+# so "Use pnpm, not npm" counts only as pnpm.
+#
+# Add a topic: give it values whose patterns are specific enough to be right almost always, then
+# add positive and negative cases to test/fixtures/conflicts-*.txt. False positives cost more
+# than misses here.
+topics:
+  - id: indentation
+    label: indentation
+    values:
+      - value: tabs
+        match:
+          - '\bindent\w*\b[^\n.]{0,30}\btabs?\b'
+          - '\btabs?\b[^\n.]{0,20}\bindent\w*'
+      - value: 2 spaces
+        match:
+          - '\b(?:2|two)[ -]spaces?\b'
+          - '\bindent\w*\b[^\n.]{0,20}\b(?:2|two)\b'
+      - value: 4 spaces
+        match:
+          - '\b(?:4|four)[ -]spaces?\b'
+          - '\bindent\w*\b[^\n.]{0,20}\b(?:4|four)\b'
+  - id: js-package-manager
+    label: JavaScript package manager
+    values:
+      - value: npm
+        match:
+          - '\bnpm (?:install|i|ci|run|test|exec|add)\b'
+          - '\buse npm\b'
+      - value: pnpm
+        match:
+          - '\bpnpm (?:install|i|run|test|exec|add|dlx)\b'
+          - '\buse pnpm\b'
+      - value: yarn
+        match:
+          - '\byarn (?:install|run|test|add|dlx)\b'
+          - '\buse yarn\b'
+      - value: bun
+        match:
+          - '\bbun (?:install|run|test|add|x)\b'
+          - '\buse bun\b'
+  - id: python-package-manager
+    label: Python package manager
+    values:
+      - value: pip
+        match:
+          - '\bpip3? install\b'
+          - '\buse pip\b'
+      - value: poetry
+        match:
+          - '\bpoetry (?:install|add|run)\b'
+          - '\buse poetry\b'
+      - value: uv
+        match:
+          - '\buv (?:sync|add|run|pip)\b'
+          - '\buse uv\b'
+  - id: js-test-runner
+    label: test runner
+    values:
+      - value: Vitest
+        match: ['\bvitest\b']
+      - value: Jest
+        match: ['\bjest\b']
+      - value: Mocha
+        match: ['\bmocha\b']
+  - id: quotes
+    label: string quotes
+    values:
+      - value: single quotes
+        match: ['\bsingle[ -]quot(?:es|ed|ation)\b']
+      - value: double quotes
+        match: ['\bdouble[ -]quot(?:es|ed|ation)\b']
+  - id: semicolons
+    label: semicolons
+    values:
+      - value: semicolons
+        match: ['\b(?:always use|use|with|require) semicolons\b']
+      - value: no semicolons
+        match: ['\b(?:no|omit|without|avoid|drop) semicolons\b']
