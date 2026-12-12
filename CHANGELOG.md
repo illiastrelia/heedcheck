@@ -3,6 +3,14 @@
 All notable changes to heedcheck. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- No runtime dependencies: `yaml`, `picomatch` and `ignore` are bundled into `dist/cli.js`, so
+  installing heedcheck adds one package instead of four.
+- README: install instructions for `npx`, global and per-project use.
+
 ## [0.1.0] - 2026-12-12
 
 First release.
