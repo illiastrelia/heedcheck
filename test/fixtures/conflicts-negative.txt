@@ -9,6 +9,9 @@
 - Don't use tabs; indent with 2 spaces.
 - Avoid double quotes in JSX attributes? No: this is a question, not a rule about quotes.
 - Run `pnpm test`.
+- Don't use Jest; tests run with Vitest.
+- Never pip install globally; use uv.
+- Avoid semicolons.
 
 ```bash
 # an example from a library's README, unrelated to this project

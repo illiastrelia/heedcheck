@@ -1,0 +1,33 @@
+heedcheck — fixture
+
+Claude Code · Anthropic                               ≈54 tokens
+  ✓ ./CLAUDE.md
+  ✓ ./AGENTS.md  imported by ./CLAUDE.md
+
+Cursor · Cursor (Grok Build)                          ≈54 tokens
+  ✓ ./CLAUDE.md
+  ✓ ./AGENTS.md
+
+Grok CLI · Cursor (Grok Build)                        ≈54 tokens
+  ✓ ./AGENTS.md
+  ✓ ./CLAUDE.md
+
+Copilot CLI · GitHub                                  ≈54 tokens
+  ✓ ./AGENTS.md
+  ✓ ./CLAUDE.md
+
+Gemini CLI · Google
+  ✗ ./AGENTS.md  not read by Gemini CLI
+  ✗ ./CLAUDE.md  not read by Gemini CLI
+
+Codex CLI · OpenAI                                    ≈28 tokens
+  ✓ ./AGENTS.md
+  ✗ ./CLAUDE.md  not read by Codex CLI
+
+Problems
+  ⚠ .              no project instructions reach Gemini CLI; others read ./AGENTS.md
+  ⚠ ./CLAUDE.md:3  test runner: Jest (./AGENTS.md:1) vs Vitest (./CLAUDE.md:3) (Claude Code, Cursor, Grok CLI, Copilot CLI)
+  ⚠ ./CLAUDE.md:4  semicolons: semicolons (./AGENTS.md:2) vs no semicolons (./CLAUDE.md:4) (Claude Code, Cursor, Grok CLI, Copilot CLI)
+  ⚠ ./CLAUDE.md:5  Python package manager: pip (./AGENTS.md:3) vs poetry (./CLAUDE.md:5) (Claude Code, Cursor, Grok CLI, Copilot CLI)
+
+4 warnings

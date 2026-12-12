@@ -99,7 +99,8 @@ different agents receive.
       documented in CONTRIBUTING
 - [x] Conflict findings within one agent's start set (on-demand files are scoped overrides)
 - [x] Cross-agent divergence warnings, reported separately
-- [x] Fixtures `conflicts-positive` and `conflicts-negative` (negation, fenced code, scoped files)
+- [x] Fixtures `conflicts-positive`, `conflicts-more` and `conflicts-negative` (negation, fenced
+      code, scoped files), covering every topic
 
 **Done when:** each pattern has fixtures with both positive and negative cases. ✓
 

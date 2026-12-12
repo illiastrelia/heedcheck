@@ -1,0 +1,11 @@
+# Positive cases for the remaining topics: Python package manager, test runner, semicolons.
+-- CLAUDE.md --
+@AGENTS.md
+
+- Tests run with Vitest.
+- Omit semicolons.
+- Install dependencies with `poetry install`.
+-- AGENTS.md --
+- Write Jest tests for new modules.
+- Always use semicolons.
+- Set up with `pip install -r requirements.txt`.
