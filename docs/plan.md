@@ -19,6 +19,7 @@ Ground rules for every milestone:
 features.
 
 - [x] Check the name: `agentlint` is taken on npm and GitHub; the user chose `heedcheck`
+- [x] Public repository: https://github.com/illiastrelia/heedcheck (created 2026-12-12)
 - [x] Skeleton: `src/` pipeline modules, `specs/`, `test/`, `skills/`, `docs/`
 - [x] Tooling: TypeScript 7 typecheck, Biome lint, Vitest, esbuild bundle
 - [x] `package.json` scripts: `build`, `dev`, `test`, `typecheck`, `lint`
@@ -32,7 +33,7 @@ features.
 **Done when:**
 
 - `build`, `typecheck`, `lint` and `test` all pass locally, and `npx .` prints the version. ✓
-- GitHub CI stays "pending until the repo exists": the user decides when to create the repo and push.
+- GitHub CI runs on the public repository. ✓
 
 ---
 

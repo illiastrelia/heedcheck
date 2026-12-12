@@ -3,6 +3,14 @@
   "version": "0.0.0",
   "description": "Check that every coding agent actually loads your CLAUDE.md, AGENTS.md, Cursor rules and skills, and that it obeys them.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/illiastrelia/heedcheck.git"
+  },
+  "homepage": "https://github.com/illiastrelia/heedcheck#readme",
+  "bugs": {
+    "url": "https://github.com/illiastrelia/heedcheck/issues"
+  },
   "type": "module",
   "private": true,
   "bin": {
