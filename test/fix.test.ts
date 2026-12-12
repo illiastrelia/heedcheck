@@ -279,6 +279,8 @@ describe("unifiedDiff applies with git", () => {
     const dir = mkdtempSync(path.join(os.tmpdir(), "heedcheck-diff-"));
     try {
       spawnSync("git", ["init", "-q"], { cwd: dir });
+      // Windows runners default to autocrlf, which would rewrite line endings on apply.
+      spawnSync("git", ["config", "core.autocrlf", "false"], { cwd: dir });
       let checked = 0;
       for (let i = 0; i < 200; i++) {
         const before = make();
