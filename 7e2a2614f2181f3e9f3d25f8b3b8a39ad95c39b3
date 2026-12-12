@@ -1,0 +1,46 @@
+.github/workflows/ci.yml
+  2d671dc7f1dca60a 32-47
+
+AGENTS.md
+  2d671dc7f1dca60a 62-63
+
+CHANGELOG.md
+  2d671dc7f1dca60a 11-13,32
+
+README.md
+  2d671dc7f1dca60a 27-28,52-54
+
+docs/design.md
+  2d671dc7f1dca60a 223-227
+
+docs/plan.md
+  2d671dc7f1dca60a 67-68
+
+scripts/build.ts
+  2d671dc7f1dca60a 1-2,4,8,16,22-46
+
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "base_commit_sha": "2ef17e08a4d57d8943f0f32b41a68caf544c3f1e",
+  "prompts": {
+    "2d671dc7f1dca60a": {
+      "tool": "unknown",
+      "id": "8593115f-6f0a-4155-926c-484af766a77c",
+      "model": "unknown",
+      "author": {
+        "human": "Illia Strelia <illia.strelia.dev@gmail.com>"
+      },
+      "total_additions": 64,
+      "total_deletions": 12,
+      "sparkey": {
+        "attribution_precision": "commit"
+      }
+    }
+  },
+  "sparkey": {
+    "client_version": ""
+  }
+}
+Sparkey-Session-Id: 8593115f-6f0a-4155-926c-484af766a77c
+Sparkey-Contributor-Uuid: d9a3787c-63f0-416c-8306-ba2528498286
