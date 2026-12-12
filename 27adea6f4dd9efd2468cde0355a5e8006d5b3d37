@@ -1,0 +1,97 @@
+src/discover/index.ts
+  2d671dc7f1dca60a 3,164-174,178,188-207
+
+src/fix/index.ts
+  2d671dc7f1dca60a 1-11,34-40,42-71,73,75-78,80,83-85
+
+src/fix/plan.ts
+  2d671dc7f1dca60a 7,116-119,129-143,148,155,166,168,185-212,214-215,217-222,225-230,234-252,254-256,260-267,269-271,274-283,285-290,292,294-321,323-328,330-341,350,361-368
+
+src/fix/render.ts
+  2d671dc7f1dca60a 37-42
+
+src/main.ts
+  2d671dc7f1dca60a 7
+
+test/fix.test.ts
+  2d671dc7f1dca60a 3,5,8,151-198,255-276
+
+test/fixtures/basic.expected.fix.txt
+  2d671dc7f1dca60a 19-20
+
+test/fixtures/claude-local-and-rules.expected.fix.txt
+  2d671dc7f1dca60a 21
+
+test/fixtures/cursor-rules.expected.fix.txt
+  2d671dc7f1dca60a 18
+
+test/fixtures/fix-copies-no-agents.expected.fix.txt
+  2d671dc7f1dca60a 1-30
+
+test/fixtures/fix-copies-no-agents.expected.json
+  2d671dc7f1dca60a 1-160
+
+test/fixtures/fix-copies-no-agents.expected.txt
+  2d671dc7f1dca60a 1-31
+
+test/fixtures/fix-copies-no-agents.txt
+  2d671dc7f1dca60a 1-5
+
+test/fixtures/fix-gitignored-source.expected.fix.txt
+  2d671dc7f1dca60a 1
+
+test/fixtures/fix-gitignored-source.expected.json
+  2d671dc7f1dca60a 1-121
+
+test/fixtures/fix-gitignored-source.expected.txt
+  2d671dc7f1dca60a 1-24
+
+test/fixtures/fix-gitignored-source.txt
+  2d671dc7f1dca60a 1-5
+
+test/fixtures/fix-gitignored-target.expected.fix.txt
+  2d671dc7f1dca60a 1-15
+
+test/fixtures/fix-gitignored-target.expected.json
+  2d671dc7f1dca60a 1-122
+
+test/fixtures/fix-gitignored-target.expected.txt
+  2d671dc7f1dca60a 1-24
+
+test/fixtures/fix-gitignored-target.txt
+  2d671dc7f1dca60a 1-5
+
+test/fixtures/fix-no-deeper.expected.fix.txt
+  2d671dc7f1dca60a 9
+
+test/fixtures/import-repair.expected.fix.txt
+  2d671dc7f1dca60a 19
+
+test/fixtures/import-syntax.expected.fix.txt
+  2d671dc7f1dca60a 43-44
+
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "base_commit_sha": "098be1aa99d5accb03e229f7a77356fc878043ba",
+  "prompts": {
+    "2d671dc7f1dca60a": {
+      "tool": "unknown",
+      "id": "8593115f-6f0a-4155-926c-484af766a77c",
+      "model": "unknown",
+      "author": {
+        "human": "Illia Strelia <illia.strelia.dev@gmail.com>"
+      },
+      "total_additions": 888,
+      "total_deletions": 157,
+      "sparkey": {
+        "attribution_precision": "commit"
+      }
+    }
+  },
+  "sparkey": {
+    "client_version": ""
+  }
+}
+Sparkey-Session-Id: 8593115f-6f0a-4155-926c-484af766a77c
+Sparkey-Contributor-Uuid: d9a3787c-63f0-416c-8306-ba2528498286
