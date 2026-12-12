@@ -1,0 +1,271 @@
+.claude/skills/add-agent-spec/SKILL.md
+  2d671dc7f1dca60a 30
+
+.claude/skills/add-check/SKILL.md
+  2d671dc7f1dca60a 13,15-17
+
+AGENTS.md
+  2d671dc7f1dca60a 17-18,42-44,73,75-77
+
+CONTRIBUTING.md
+  2d671dc7f1dca60a 27,33
+
+README.md
+  2d671dc7f1dca60a 5-6,37,62,66-83
+
+docs/design.md
+  2d671dc7f1dca60a 3,5-7,105,109-115,193-200,205-227,234,237,239,242-254
+
+docs/plan.md
+  2d671dc7f1dca60a 63,67-81,85-87
+
+docs/research/cursor.md
+  2d671dc7f1dca60a 48
+
+scripts/build.ts
+  2d671dc7f1dca60a 14-17
+
+specs/agents/claude-code.yaml
+  2d671dc7f1dca60a 94-103
+
+specs/agents/copilot-cli.yaml
+  2d671dc7f1dca60a 79-80
+
+specs/agents/cursor.yaml
+  2d671dc7f1dca60a 15,23,31,45,56
+
+specs/schema.json
+  2d671dc7f1dca60a 38-40,68-73,85-90,103-105,108-113,124-129,144-150,152-160,170-175
+
+src/check/index.ts
+  2d671dc7f1dca60a 1-208
+
+src/cli.ts
+  2d671dc7f1dca60a 2-4,6-7,9-10,14-15,18,21-29,37-43,45,54-55,59,63-94,96-104,112,117-122,127-147
+
+src/core/paths.ts
+  2d671dc7f1dca60a 1-40
+
+src/core/tokens.ts
+  2d671dc7f1dca60a 1-15
+
+src/core/types.ts
+  2d671dc7f1dca60a 1-56
+
+src/discover/index.ts
+  2d671dc7f1dca60a 1-163
+
+src/discover/walk.ts
+  2d671dc7f1dca60a 1-90
+
+src/parse/frontmatter.ts
+  2d671dc7f1dca60a 1-42
+
+src/parse/imports.ts
+  2d671dc7f1dca60a 1-30
+
+src/parse/markdown.ts
+  2d671dc7f1dca60a 1-43
+
+src/report/index.ts
+  2d671dc7f1dca60a 1-252
+
+src/simulate/index.ts
+  2d671dc7f1dca60a 1-587
+
+src/simulate/load.ts
+  2d671dc7f1dca60a 1-32
+
+src/simulate/spec.ts
+  2d671dc7f1dca60a 1-141
+
+test/cli.test.ts
+  2d671dc7f1dca60a 18-19,21-36
+
+test/fixtures/basic.expected.json
+  2d671dc7f1dca60a 1-235
+
+test/fixtures/basic.expected.txt
+  2d671dc7f1dca60a 1-43
+
+test/fixtures/basic.txt
+  2d671dc7f1dca60a 1-24
+
+test/fixtures/claude-agents-fallback.expected.json
+  2d671dc7f1dca60a 1-155
+
+test/fixtures/claude-agents-fallback.expected.txt
+  2d671dc7f1dca60a 1-28
+
+test/fixtures/claude-agents-fallback.txt
+  2d671dc7f1dca60a 1-7
+
+test/fixtures/claude-local-and-rules.expected.json
+  2d671dc7f1dca60a 1-197
+
+test/fixtures/claude-local-and-rules.expected.txt
+  2d671dc7f1dca60a 1-37
+
+test/fixtures/claude-local-and-rules.txt
+  2d671dc7f1dca60a 1-23
+
+test/fixtures/codex-override.expected.json
+  2d671dc7f1dca60a 1-227
+
+test/fixtures/codex-override.expected.txt
+  2d671dc7f1dca60a 1-44
+
+test/fixtures/codex-override.txt
+  2d671dc7f1dca60a 1-12
+
+test/fixtures/codex-size-limit.expected.json
+  2d671dc7f1dca60a 1-166
+
+test/fixtures/codex-size-limit.expected.txt
+  2d671dc7f1dca60a 1-31
+
+test/fixtures/codex-size-limit.txt
+  2d671dc7f1dca60a 1-4
+
+test/fixtures/copilot.expected.json
+  2d671dc7f1dca60a 1-214
+
+test/fixtures/copilot.expected.txt
+  2d671dc7f1dca60a 1-39
+
+test/fixtures/copilot.txt
+  2d671dc7f1dca60a 1-30
+
+test/fixtures/cursor-rules.expected.json
+  2d671dc7f1dca60a 1-219
+
+test/fixtures/cursor-rules.expected.txt
+  2d671dc7f1dca60a 1-40
+
+test/fixtures/cursor-rules.txt
+  2d671dc7f1dca60a 1-39
+
+test/fixtures/duplicates.expected.json
+  2d671dc7f1dca60a 1-176
+
+test/fixtures/duplicates.expected.txt
+  2d671dc7f1dca60a 1-33
+
+test/fixtures/duplicates.txt
+  2d671dc7f1dca60a 1-12
+
+test/fixtures/home.expected.json
+  2d671dc7f1dca60a 1-170
+
+test/fixtures/home.expected.txt
+  2d671dc7f1dca60a 1-31
+
+test/fixtures/home.txt
+  2d671dc7f1dca60a 1-19
+
+test/fixtures/import-depth.expected.json
+  2d671dc7f1dca60a 1-280
+
+test/fixtures/import-depth.expected.txt
+  2d671dc7f1dca60a 1-47
+
+test/fixtures/import-depth.txt
+  2d671dc7f1dca60a 1-17
+
+test/fixtures/import-syntax.expected.json
+  2d671dc7f1dca60a 1-148
+
+test/fixtures/import-syntax.expected.txt
+  2d671dc7f1dca60a 1-27
+
+test/fixtures/import-syntax.txt
+  2d671dc7f1dca60a 1-16
+
+test/fixtures/inside-home-no-home.expected.json
+  2d671dc7f1dca60a 1-123
+
+test/fixtures/inside-home-no-home.expected.txt
+  2d671dc7f1dca60a 1-24
+
+test/fixtures/inside-home-no-home.txt
+  2d671dc7f1dca60a 1-9
+
+test/fixtures/inside-home.expected.json
+  2d671dc7f1dca60a 1-133
+
+test/fixtures/inside-home.expected.txt
+  2d671dc7f1dca60a 1-27
+
+test/fixtures/inside-home.txt
+  2d671dc7f1dca60a 1-12
+
+test/fixtures/monorepo.expected.json
+  2d671dc7f1dca60a 1-191
+
+test/fixtures/monorepo.expected.txt
+  2d671dc7f1dca60a 1-38
+
+test/fixtures/monorepo.txt
+  2d671dc7f1dca60a 1-12
+
+test/fixtures/no-git.expected.json
+  2d671dc7f1dca60a 1-129
+
+test/fixtures/no-git.expected.txt
+  2d671dc7f1dca60a 1-25
+
+test/fixtures/no-git.txt
+  2d671dc7f1dca60a 1-7
+
+test/fixtures/no-home.expected.json
+  2d671dc7f1dca60a 1-123
+
+test/fixtures/no-home.expected.txt
+  2d671dc7f1dca60a 1-24
+
+test/fixtures/no-home.txt
+  2d671dc7f1dca60a 1-6
+
+test/fixtures/skills.expected.json
+  2d671dc7f1dca60a 1-196
+
+test/fixtures/skills.expected.txt
+  2d671dc7f1dca60a 1-30
+
+test/fixtures/skills.txt
+  2d671dc7f1dca60a 1-20
+
+test/golden.test.ts
+  2d671dc7f1dca60a 1-39
+
+test/harness.ts
+  2d671dc7f1dca60a 1-123
+
+test/perf.test.ts
+  2d671dc7f1dca60a 1-40
+
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "base_commit_sha": "0d41453584f7435136b42ef52f11fba0aaeab3ad",
+  "prompts": {
+    "2d671dc7f1dca60a": {
+      "tool": "unknown",
+      "id": "8593115f-6f0a-4155-926c-484af766a77c",
+      "model": "unknown",
+      "author": {
+        "human": "Illia Strelia <illia.strelia.dev@gmail.com>"
+      },
+      "total_additions": 6127,
+      "total_deletions": 177,
+      "sparkey": {
+        "attribution_precision": "commit"
+      }
+    }
+  },
+  "sparkey": {
+    "client_version": ""
+  }
+}
+Sparkey-Session-Id: 8593115f-6f0a-4155-926c-484af766a77c
+Sparkey-Contributor-Uuid: d9a3787c-63f0-416c-8306-ba2528498286
