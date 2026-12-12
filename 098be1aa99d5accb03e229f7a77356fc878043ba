@@ -1,0 +1,163 @@
+README.md
+  2d671dc7f1dca60a 100-105
+
+docs/design.md
+  2d671dc7f1dca60a 162-165
+
+docs/plan.md
+  2d671dc7f1dca60a 122-127
+
+src/discover/index.ts
+  2d671dc7f1dca60a 27-28,49-50,54,60-86,88-102,104,137-167,169-173
+
+src/discover/walk.ts
+  2d671dc7f1dca60a 1,56-57,77-84
+
+src/fix/diff.ts
+  2d671dc7f1dca60a 3-9,11,13-19,23-26,31,33-35,42-43,47,49,52-53,58-59,67,72-75,82,104,107-110,113
+
+src/fix/index.ts
+  2d671dc7f1dca60a 1,3-27,29-30,33,36,38,44-45
+
+src/fix/plan.ts
+  2d671dc7f1dca60a 1-441
+
+src/fix/render.ts
+  2d671dc7f1dca60a 2,4,6-7,17-22,32-34,63,77-79,81-88
+
+src/main.ts
+  2d671dc7f1dca60a 118-123,139-146
+
+test/fix.test.ts
+  2d671dc7f1dca60a 1-11,99-221
+
+test/fixtures/basic.expected.fix.txt
+  2d671dc7f1dca60a 20-21,31-32
+
+test/fixtures/claude-local-and-rules.expected.fix.txt
+  2d671dc7f1dca60a 22
+
+test/fixtures/conflicts-hidden-root.expected.fix.txt
+  2d671dc7f1dca60a 13
+
+test/fixtures/conflicts-levels.expected.fix.txt
+  2d671dc7f1dca60a 13
+
+test/fixtures/copilot.expected.fix.txt
+  2d671dc7f1dca60a 3-4
+
+test/fixtures/cursor-rules.expected.fix.txt
+  2d671dc7f1dca60a 19-20
+
+test/fixtures/fix-home-git.expected.fix.txt
+  2d671dc7f1dca60a 1-12
+
+test/fixtures/fix-home-git.expected.json
+  2d671dc7f1dca60a 1-184
+
+test/fixtures/fix-home-git.expected.txt
+  2d671dc7f1dca60a 1-36
+
+test/fixtures/fix-home-git.txt
+  2d671dc7f1dca60a 1-11
+
+test/fixtures/fix-no-cycle.expected.fix.txt
+  2d671dc7f1dca60a 1-12
+
+test/fixtures/fix-no-cycle.expected.json
+  2d671dc7f1dca60a 1-155
+
+test/fixtures/fix-no-cycle.expected.txt
+  2d671dc7f1dca60a 1-30
+
+test/fixtures/fix-no-cycle.txt
+  2d671dc7f1dca60a 1-5
+
+test/fixtures/fix-no-deeper.expected.fix.txt
+  2d671dc7f1dca60a 1-15
+
+test/fixtures/fix-no-deeper.expected.json
+  2d671dc7f1dca60a 1-178
+
+test/fixtures/fix-no-deeper.expected.txt
+  2d671dc7f1dca60a 1-32
+
+test/fixtures/fix-no-deeper.txt
+  2d671dc7f1dca60a 1-12
+
+test/fixtures/fix-ordering-move.expected.fix.txt
+  2d671dc7f1dca60a 1-32
+
+test/fixtures/fix-ordering-move.expected.json
+  2d671dc7f1dca60a 1-134
+
+test/fixtures/fix-ordering-move.expected.txt
+  2d671dc7f1dca60a 1-25
+
+test/fixtures/fix-ordering-move.txt
+  2d671dc7f1dca60a 1-6
+
+test/fixtures/fix-ordering.expected.fix.txt
+  2d671dc7f1dca60a 1-19
+
+test/fixtures/fix-ordering.expected.json
+  2d671dc7f1dca60a 1-192
+
+test/fixtures/fix-ordering.expected.txt
+  2d671dc7f1dca60a 1-36
+
+test/fixtures/fix-ordering.txt
+  2d671dc7f1dca60a 1-10
+
+test/fixtures/fix-self-import.expected.fix.txt
+  2d671dc7f1dca60a 1-3
+
+test/fixtures/fix-self-import.expected.json
+  2d671dc7f1dca60a 1-149
+
+test/fixtures/fix-self-import.expected.txt
+  2d671dc7f1dca60a 1-27
+
+test/fixtures/fix-self-import.txt
+  2d671dc7f1dca60a 1-6
+
+test/fixtures/import-depth.expected.fix.txt
+  2d671dc7f1dca60a 3-4
+
+test/fixtures/import-repair.expected.fix.txt
+  2d671dc7f1dca60a 2-3,20
+
+test/fixtures/import-syntax.expected.fix.txt
+  2d671dc7f1dca60a 44
+
+test/fixtures/no-git.expected.fix.txt
+  2d671dc7f1dca60a 5
+
+test/harness.ts
+  2d671dc7f1dca60a 140-142,144-145,148
+
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "base_commit_sha": "20955190dffc4e903033ab0a2014e831bfc47318",
+  "prompts": {
+    "2d671dc7f1dca60a": {
+      "tool": "unknown",
+      "id": "8593115f-6f0a-4155-926c-484af766a77c",
+      "model": "unknown",
+      "author": {
+        "human": "Illia Strelia <illia.strelia.dev@gmail.com>"
+      },
+      "total_additions": 2138,
+      "total_deletions": 434,
+      "sparkey": {
+        "attribution_precision": "commit"
+      }
+    }
+  },
+  "sparkey": {
+    "client_version": ""
+  }
+}
+Sparkey-Session-Id: 8593115f-6f0a-4155-926c-484af766a77c
+Sparkey-Contributor-Uuid: d9a3787c-63f0-416c-8306-ba2528498286
