@@ -1,0 +1,46 @@
+docs/plan.md
+  2d671dc7f1dca60a 102-103
+
+test/fixtures/conflicts-more.expected.json
+  2d671dc7f1dca60a 1-199
+
+test/fixtures/conflicts-more.expected.txt
+  2d671dc7f1dca60a 1-33
+
+test/fixtures/conflicts-more.txt
+  2d671dc7f1dca60a 1-11
+
+test/fixtures/conflicts-negative.expected.json
+  2d671dc7f1dca60a 15,27,46,58,76,82,98,104,146,152
+
+test/fixtures/conflicts-negative.expected.txt
+  2d671dc7f1dca60a 3,8,13,17,26
+
+test/fixtures/conflicts-negative.txt
+  2d671dc7f1dca60a 12-14
+
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "base_commit_sha": "67a5a5a243efe709d3a3593359691544f5d9e20a",
+  "prompts": {
+    "2d671dc7f1dca60a": {
+      "tool": "unknown",
+      "id": "8593115f-6f0a-4155-926c-484af766a77c",
+      "model": "unknown",
+      "author": {
+        "human": "Illia Strelia <illia.strelia.dev@gmail.com>"
+      },
+      "total_additions": 263,
+      "total_deletions": 16,
+      "sparkey": {
+        "attribution_precision": "commit"
+      }
+    }
+  },
+  "sparkey": {
+    "client_version": ""
+  }
+}
+Sparkey-Session-Id: 8593115f-6f0a-4155-926c-484af766a77c
+Sparkey-Contributor-Uuid: d9a3787c-63f0-416c-8306-ba2528498286
