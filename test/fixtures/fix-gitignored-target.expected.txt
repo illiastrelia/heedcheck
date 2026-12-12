@@ -1,0 +1,24 @@
+heedcheck — fixture
+
+Claude Code · Anthropic                               ≈8 tokens
+  ✓ ./CLAUDE.md
+
+Cursor · Cursor (Grok Build)                          ≈8 tokens
+  ✓ ./CLAUDE.md
+
+Grok CLI · Cursor (Grok Build)                        ≈8 tokens
+  ✓ ./CLAUDE.md
+
+Copilot CLI · GitHub                                  ≈8 tokens
+  ✓ ./CLAUDE.md
+
+Gemini CLI · Google
+  ✗ ./CLAUDE.md  not read by Gemini CLI
+
+Codex CLI · OpenAI
+  ✗ ./CLAUDE.md  not read by Codex CLI
+
+Problems
+  ⚠ .  no project instructions reach Gemini CLI, Codex CLI; others read ./CLAUDE.md
+
+1 warning

@@ -1,0 +1,5 @@
+# CLAUDE.md and GEMINI.md are copies and there is no AGENTS.md: one run must do everything.
+-- CLAUDE.md --
+- Shared project rules, long enough.
+-- GEMINI.md --
+- Shared project rules, long enough.

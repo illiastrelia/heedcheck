@@ -1,5 +1,6 @@
 import { type Dirent, existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
+import ignore from "ignore";
 import { isInside, toPosix } from "../core/paths.ts";
 import { type WalkResult, walk } from "./walk.ts";
 
@@ -24,6 +25,8 @@ export interface DiscoverOptions {
 export interface Project {
   cwd: string;
   home: string | null;
+  /** The user's real home directory, even with `--no-home`, so `fix` can stay out of it. */
+  realHome: string | null;
   /** Nearest ancestor of cwd (inclusive) that contains `.git`, or null. */
   gitRoot: string | null;
   /** gitRoot, or cwd outside git. The tree below it is walked. */
@@ -44,24 +47,62 @@ export interface Project {
   size(abs: string): number;
 }
 
+type Base = Pick<Project, "cwd" | "home" | "realHome" | "gitRoot" | "root" | "ceiling">;
+
 export function discover(opts: DiscoverOptions): Project {
   const cwd = path.resolve(opts.cwd);
   const home = opts.home === null ? null : path.resolve(opts.home);
+  const realHome = home ?? (opts.hiddenHome ? path.resolve(opts.hiddenHome) : null);
   const ceiling = opts.ceiling ? path.resolve(opts.ceiling) : null;
   const hidden = home === null && opts.hiddenHome ? path.resolve(opts.hiddenHome) : null;
   const gitRoot = findGitRoot(cwd, ceiling);
   const root = gitRoot ?? cwd;
-  const tree = walk(root);
-  const fileSet = new Set(tree.files);
   const cache = new Map<string, string | null>();
-  const rel = (abs: string) => toPosix(path.relative(root, abs));
+  const read = (abs: string) => {
+    if (!cache.has(abs)) {
+      let text: string | null = null;
+      try {
+        text = readFileSync(abs, "utf8");
+      } catch {
+        text = null;
+      }
+      cache.set(abs, text);
+    }
+    return cache.get(abs) ?? null;
+  };
+  const size = (abs: string) => {
+    try {
+      return statSync(abs).size;
+    } catch {
+      return 0;
+    }
+  };
+  return makeProject(
+    { cwd, home, realHome, gitRoot, root, ceiling },
+    walk(root),
+    hidden,
+    read,
+    size,
+  );
+}
 
-  const project: Project = {
-    cwd,
-    home,
-    gitRoot,
+function makeProject(
+  base: Base,
+  tree: WalkResult,
+  hidden: string | null,
+  read: (abs: string) => string | null,
+  size: (abs: string) => number,
+): Project {
+  const { root } = base;
+  const fileSet = new Set(tree.files);
+  const rel = (abs: string) => toPosix(path.relative(root, abs));
+  return {
+    cwd: base.cwd,
+    home: base.home,
+    realHome: base.realHome,
+    gitRoot: base.gitRoot,
     root,
-    ceiling,
+    ceiling: base.ceiling,
     tree,
     exists(abs) {
       if (isInside(abs, root)) return fileSet.has(rel(abs));
@@ -94,27 +135,74 @@ export function discover(opts: DiscoverOptions): Project {
         .filter((d) => d.startsWith(prefix) && d !== rel(absDir))
         .map((d) => path.join(root, d));
     },
-    read(abs) {
-      if (!cache.has(abs)) {
-        let text: string | null = null;
-        try {
-          text = readFileSync(abs, "utf8");
-        } catch {
-          text = null;
-        }
-        cache.set(abs, text);
-      }
-      return cache.get(abs) ?? null;
-    },
-    size(abs) {
-      try {
-        return statSync(abs).size;
-      } catch {
-        return 0;
-      }
-    },
+    read,
+    size,
   };
-  return project;
+}
+
+/**
+ * The project as it would look with `edits` applied (absolute path → new content, or null to
+ * delete). `fix` re-simulates this to check a plan before showing it. Edits outside the root are
+ * ignored.
+ */
+export function withEdits(project: Project, edits: Map<string, string | null>): Project {
+  const root = project.root;
+  const rel = (abs: string) => toPosix(path.relative(root, abs));
+  const files = new Set(project.tree.files);
+  const dirs = new Set(project.tree.dirs);
+  for (const [abs, content] of edits) {
+    if (!isInside(abs, root) || abs === root) continue;
+    if (content === null) {
+      files.delete(rel(abs));
+      continue;
+    }
+    files.add(rel(abs));
+    for (let d = path.dirname(abs); d !== root && isInside(d, root); d = path.dirname(d)) {
+      dirs.add(rel(d));
+    }
+  }
+  const ignored = new Set(project.tree.ignored);
+  for (const [abs, content] of edits) {
+    if (
+      content !== null &&
+      isInside(abs, root) &&
+      !project.exists(abs) &&
+      ignoredByGitignore(root, abs)
+    ) {
+      ignored.add(rel(abs));
+    }
+  }
+  const tree: WalkResult = {
+    files: [...files].sort(),
+    dirs: [...dirs].sort(),
+    ignored,
+    truncated: project.tree.truncated,
+  };
+  const read = (abs: string) => (edits.has(abs) ? (edits.get(abs) ?? null) : project.read(abs));
+  const size = (abs: string) =>
+    edits.has(abs) ? Buffer.byteLength(edits.get(abs) ?? "", "utf8") : project.size(abs);
+  const hidden = project.home === null ? project.realHome : null;
+  return makeProject(project, tree, hidden, read, size);
+}
+
+/** True if a .gitignore between `root` and the file's directory ignores it (new files too). */
+export function ignoredByGitignore(root: string, abs: string): boolean {
+  if (!isInside(abs, root)) return false;
+  for (const dir of chain(root, path.dirname(abs))) {
+    let text: string;
+    try {
+      text = readFileSync(path.join(dir, ".gitignore"), "utf8");
+    } catch {
+      continue;
+    }
+    if (
+      ignore()
+        .add(text)
+        .ignores(toPosix(path.relative(dir, abs)))
+    )
+      return true;
+  }
+  return false;
 }
 
 function findGitRoot(cwd: string, ceiling: string | null): string | null {

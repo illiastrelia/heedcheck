@@ -1,0 +1,12 @@
+# Moving CLAUDE.md into AGENTS.md would add an import hop and push d.md past Claude Code's limit.
+-- CLAUDE.md --
+- Rules.
+@a.md
+-- a.md --
+@b.md
+-- b.md --
+@c.md
+-- c.md --
+@d.md
+-- d.md --
+- Deepest.

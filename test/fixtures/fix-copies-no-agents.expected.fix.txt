@@ -1,0 +1,30 @@
+2 fixes:
+  1. Move CLAUDE.md into AGENTS.md so every agent reads it; CLAUDE.md imports it
+  2. Replace the copy in ./GEMINI.md with an import of AGENTS.md
+
+--- /dev/null
++++ b/AGENTS.md
+@@ -0,0 +1,1 @@
++- Shared project rules, long enough.
+
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -1,1 +1,1 @@
+-- Shared project rules, long enough.
++@AGENTS.md
+
+--- a/GEMINI.md
++++ b/GEMINI.md
+@@ -1,1 +1,1 @@
+-- Shared project rules, long enough.
++@AGENTS.md
+
+Before → after
+  warnings  1 → 0
+  notes     1 → 0
+  Claude Code   ≈10 tokens → ≈13 tokens
+  Cursor        ≈10 tokens → ≈13 tokens
+  Grok CLI      ≈10 tokens → ≈13 tokens
+  Copilot CLI   ≈20 tokens → ≈16 tokens
+  Gemini CLI    ≈10 tokens → ≈13 tokens
+  Codex CLI     nothing → ≈10 tokens

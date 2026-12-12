@@ -1,0 +1,11 @@
+# Home is a git repository and the project lives inside it: fix stays in the launch directory.
+inside-home: true
+git: false
+-- ~/.git/HEAD --
+ref: refs/heads/main
+-- ~/AGENTS.md --
+- Dotfiles repo rules.
+-- ~/CLAUDE.md --
+- Home Claude rules.
+-- CLAUDE.md --
+- Project.

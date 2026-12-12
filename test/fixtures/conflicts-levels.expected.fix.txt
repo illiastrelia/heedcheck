@@ -10,3 +10,4 @@ Before → after
   warnings  2 → 1
   Copilot CLI   ≈12 tokens → ≈15 tokens
   Gemini CLI    ≈7 tokens → ≈16 tokens
+  new: agents are told different indentation: Gemini CLI: 2 spaces (./AGENTS.md); Claude Code, Cursor, Grok CLI, Copilot CLI, Codex CLI: 4 spaces (./pkg/AGENTS.md)

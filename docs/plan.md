@@ -119,7 +119,12 @@ different agents receive.
 - [x] Unified diff preview (`src/fix/diff.ts`, no dependency); confirmation; `--yes`;
       `--dry-run`; refuses without a terminal unless `--yes`
 - [x] Re-run after writing and print before → after (problem counts, tokens per agent)
-- [x] Never writes outside the project root (checked when planning and when writing)
+- [x] Never writes outside the project root, through a symlink, or into home (when home is a git
+      repo, only inside the launch directory); checked when planning and again when writing
+- [x] Each fix is re-simulated on top of the accepted ones and skipped if any agent would lose a
+      loaded file or gain a structural problem; repairs run before moves and prepends
+- [x] Keeps CRLF; writes nothing if a file changed during the prompt; diff verified with
+      `git apply` on 200 generated pairs, including files without a final newline
 - [x] `fix` is not part of `--ci` (M5 keeps `--ci` read-only)
 
 **Done when:** every fix is idempotent and covered by a fixture test. ✓ (every golden fixture

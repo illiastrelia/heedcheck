@@ -1,0 +1,160 @@
+{
+  "schema": 1,
+  "tool": {
+    "name": "heedcheck",
+    "version": "0.0.0"
+  },
+  "launch": ".",
+  "root": ".",
+  "home": true,
+  "agents": [
+    {
+      "id": "claude-code",
+      "name": "Claude Code",
+      "vendor": "Anthropic",
+      "tokens": 10,
+      "start": [
+        {
+          "path": "./CLAUDE.md",
+          "kind": "instructions",
+          "rule": "claude-md",
+          "tokens": 10
+        }
+      ],
+      "conditional": [],
+      "notLoaded": [
+        {
+          "path": "./GEMINI.md",
+          "reason": "not read by Claude Code"
+        }
+      ]
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "vendor": "Cursor (Grok Build)",
+      "tokens": 10,
+      "start": [
+        {
+          "path": "./CLAUDE.md",
+          "kind": "instructions",
+          "rule": "claude-md",
+          "tokens": 10
+        }
+      ],
+      "conditional": [],
+      "notLoaded": [
+        {
+          "path": "./GEMINI.md",
+          "reason": "not read by Cursor"
+        }
+      ]
+    },
+    {
+      "id": "grok-cli",
+      "name": "Grok CLI",
+      "vendor": "Cursor (Grok Build)",
+      "tokens": 10,
+      "start": [
+        {
+          "path": "./CLAUDE.md",
+          "kind": "instructions",
+          "rule": "project",
+          "tokens": 10
+        }
+      ],
+      "conditional": [],
+      "notLoaded": [
+        {
+          "path": "./GEMINI.md",
+          "reason": "not read by Grok CLI"
+        }
+      ]
+    },
+    {
+      "id": "copilot-cli",
+      "name": "Copilot CLI",
+      "vendor": "GitHub",
+      "tokens": 20,
+      "start": [
+        {
+          "path": "./CLAUDE.md",
+          "kind": "instructions",
+          "rule": "standard",
+          "tokens": 10
+        },
+        {
+          "path": "./GEMINI.md",
+          "kind": "instructions",
+          "rule": "standard",
+          "tokens": 10
+        }
+      ],
+      "conditional": [],
+      "notLoaded": []
+    },
+    {
+      "id": "gemini-cli",
+      "name": "Gemini CLI",
+      "vendor": "Google",
+      "tokens": 10,
+      "start": [
+        {
+          "path": "./GEMINI.md",
+          "kind": "instructions",
+          "rule": "workspace",
+          "tokens": 10
+        }
+      ],
+      "conditional": [],
+      "notLoaded": [
+        {
+          "path": "./CLAUDE.md",
+          "reason": "not read by Gemini CLI"
+        }
+      ]
+    },
+    {
+      "id": "codex",
+      "name": "Codex CLI",
+      "vendor": "OpenAI",
+      "tokens": 0,
+      "start": [],
+      "conditional": [],
+      "notLoaded": [
+        {
+          "path": "./CLAUDE.md",
+          "reason": "not read by Codex CLI"
+        },
+        {
+          "path": "./GEMINI.md",
+          "reason": "not read by Codex CLI"
+        }
+      ]
+    }
+  ],
+  "unreachable": [],
+  "findings": [
+    {
+      "check": "no-instructions",
+      "severity": "warning",
+      "agents": [
+        "codex"
+      ],
+      "path": ".",
+      "message": "no project instructions reach Codex CLI; others read ./CLAUDE.md"
+    },
+    {
+      "check": "duplicate-file",
+      "severity": "info",
+      "agents": [],
+      "path": "./GEMINI.md",
+      "message": "same content as ./CLAUDE.md; import one from the other to keep them in sync"
+    }
+  ],
+  "summary": {
+    "error": 0,
+    "warning": 1,
+    "info": 1
+  }
+}

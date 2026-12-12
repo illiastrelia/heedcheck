@@ -1,4 +1,17 @@
-import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import {
+  chmodSync,
+  existsSync,
+  linkSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { unifiedDiff } from "../src/fix/diff.ts";
@@ -84,5 +97,183 @@ describe("heedcheck fix (CLI)", () => {
     const r = await run(["--yes"], { tty: false });
     expect(r.asked).toBe(false);
     expect(r.claude).toBe("@AGENTS.md\n");
+  });
+});
+
+describe("fix safety", () => {
+  const specsFixture = (text: string) => parseFixture(text);
+
+  async function plan(m: ReturnType<typeof materialize>, extra: string[] = []) {
+    let out = "";
+    let err = "";
+    const code = await main(
+      ["fix", m.project, "--no-color", "--no-home", "--yes", ...extra],
+      {
+        out: (t) => (out += t),
+        err: (t) => (err += t),
+      },
+      {
+        cwd: m.project,
+        home: m.home,
+        isTTY: false,
+        stdinTTY: false,
+        vars: {},
+        confirm: async () => false,
+      },
+    );
+    return { code, out, err };
+  }
+
+  it.skipIf(process.platform === "win32")("never writes through a symlinked file", async () => {
+    const m = materialize(specsFixture("-- CLAUDE.md --\n- Project rules.\n"));
+    const outside = path.join(m.dir, "outside.md");
+    writeFileSync(outside, "- Outside, keep me.\n");
+    symlinkSync(outside, path.join(m.project, "AGENTS.md"));
+    const r = await plan(m);
+    expect(readFileSync(outside, "utf8")).toBe("- Outside, keep me.\n");
+    expect(r.out).not.toContain("+++ b/AGENTS.md");
+    m.cleanup();
+  });
+
+  it.skipIf(process.platform === "win32")("never writes into a symlinked directory", async () => {
+    const m = materialize(
+      specsFixture("-- AGENTS.md --\n- Rules.\n-- .cursorrules --\n- Legacy.\n"),
+    );
+    const target = path.join(m.home, ".cursor");
+    mkdirSync(target, { recursive: true });
+    symlinkSync(target, path.join(m.project, ".cursor"));
+    await plan(m);
+    expect(existsSync(path.join(target, "rules"))).toBe(false);
+    expect(existsSync(path.join(m.project, ".cursorrules"))).toBe(true);
+    m.cleanup();
+  });
+
+  it("doesn't edit the home directory when run from it", async () => {
+    const m = materialize(
+      specsFixture("-- ~/AGENTS.md --\n- Home rules.\n-- ~/.claude/CLAUDE.md --\n- Global.\n"),
+    );
+    let out = "";
+    await main(
+      ["fix", m.home, "--no-color", "--yes"],
+      { out: (t) => (out += t), err: () => {} },
+      {
+        cwd: m.home,
+        home: m.home,
+        isTTY: false,
+        stdinTTY: false,
+        vars: {},
+        confirm: async () => false,
+      },
+    );
+    expect(out).toContain("doesn't edit your home directory");
+    expect(existsSync(path.join(m.home, "GEMINI.md"))).toBe(false);
+    expect(readFileSync(path.join(m.home, ".claude", "CLAUDE.md"), "utf8")).toBe("- Global.\n");
+    m.cleanup();
+  });
+
+  it.skipIf(process.platform === "win32")("writes nothing when a target is read-only", async () => {
+    const m = materialize(specsFixture("-- CLAUDE.md --\n- Lone rules.\n"));
+    chmodSync(path.join(m.project, "CLAUDE.md"), 0o444);
+    const r = await plan(m);
+    expect(r.code).toBe(1);
+    expect(r.err).toContain("nothing was written");
+    expect(existsSync(path.join(m.project, "AGENTS.md"))).toBe(false);
+    expect(readdirSync(m.project).filter((f) => f.includes("heedcheck"))).toEqual([]);
+    chmodSync(path.join(m.project, "CLAUDE.md"), 0o644);
+    m.cleanup();
+  });
+
+  it.skipIf(process.platform === "win32")("doesn't write through a hardlink", async () => {
+    const m = materialize(specsFixture("-- AGENTS.md --\n- Shared.\n"));
+    const outside = path.join(m.dir, "outside-CLAUDE.md");
+    writeFileSync(outside, "- Claude rules.\n");
+    linkSync(outside, path.join(m.project, "CLAUDE.md"));
+    await plan(m);
+    expect(readFileSync(path.join(m.project, "CLAUDE.md"), "utf8")).toBe(
+      "@AGENTS.md\n\n- Claude rules.\n",
+    );
+    expect(readFileSync(outside, "utf8")).toBe("- Claude rules.\n");
+    m.cleanup();
+  });
+
+  it("keeps CRLF line endings", async () => {
+    const m = materialize(specsFixture("-- AGENTS.md --\n- Shared.\n"));
+    writeFileSync(path.join(m.project, "CLAUDE.md"), "- Claude rules.\r\n- More.\r\n");
+    writeFileSync(path.join(m.project, "AGENTS.md"), "- Shared rules.\r\n");
+    await plan(m);
+    expect(readFileSync(path.join(m.project, "CLAUDE.md"), "utf8")).toBe(
+      "@AGENTS.md\r\n\r\n- Claude rules.\r\n- More.\r\n",
+    );
+    m.cleanup();
+  });
+
+  it("writes nothing if a file changed after the plan was made", async () => {
+    const m = materialize(parseFixture(readFileSync("test/fixtures/duplicates.txt", "utf8")));
+    let err = "";
+    const code = await main(
+      ["fix", m.project, "--no-color", "--no-home"],
+      { out: () => {}, err: (t) => (err += t) },
+      {
+        cwd: m.project,
+        home: m.home,
+        isTTY: false,
+        stdinTTY: true,
+        vars: {},
+        confirm: async () => {
+          writeFileSync(path.join(m.project, "CLAUDE.md"), "- Edited while the prompt was open.\n");
+          return true;
+        },
+      },
+    );
+    expect(code).toBe(1);
+    expect(err).toContain("changed since the plan was made");
+    expect(readFileSync(path.join(m.project, "CLAUDE.md"), "utf8")).toBe(
+      "- Edited while the prompt was open.\n",
+    );
+    expect(existsSync(path.join(m.project, "GEMINI.md"))).toBe(false);
+    m.cleanup();
+  });
+});
+
+describe("unifiedDiff applies with git", () => {
+  const hasGit = spawnSync("git", ["--version"]).status === 0;
+  // Deterministic pseudo-random pairs, including files without a final newline.
+  let seed = 7;
+  const rand = (n: number) => {
+    seed = (seed * 1103515245 + 12345) % 2147483648;
+    return seed % n;
+  };
+  const make = () => {
+    const words = ["a", "b", "c", "d", "@AGENTS.md", ""];
+    const lines = Array.from({ length: rand(7) }, () => words[rand(words.length)] ?? "");
+    const text = lines.join("\n");
+    return rand(3) === 0 ? text : text === "" ? "" : `${text}\n`;
+  };
+
+  it.skipIf(!hasGit)("for 200 random pairs", () => {
+    const dir = mkdtempSync(path.join(os.tmpdir(), "heedcheck-diff-"));
+    try {
+      spawnSync("git", ["init", "-q"], { cwd: dir });
+      let checked = 0;
+      for (let i = 0; i < 200; i++) {
+        const before = make();
+        const after = make();
+        const patch = unifiedDiff(
+          "f.md",
+          before === "" ? null : before,
+          after === "" ? null : after,
+        );
+        if (patch === "" || before === "" || after === "") continue;
+        writeFileSync(path.join(dir, "f.md"), before);
+        writeFileSync(path.join(dir, "p.diff"), patch);
+        const r = spawnSync("git", ["apply", "p.diff"], { cwd: dir, encoding: "utf8" });
+        expect(r.status, `${JSON.stringify({ before, after, patch, err: r.stderr })}`).toBe(0);
+        expect(readFileSync(path.join(dir, "f.md"), "utf8")).toBe(after);
+        checked++;
+      }
+      expect(checked).toBeGreaterThan(50);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
