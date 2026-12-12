@@ -1,0 +1,103 @@
+CONTRIBUTING.md
+  2d671dc7f1dca60a 45-47
+
+docs/design.md
+  2d671dc7f1dca60a 133-138,140-142
+
+specs/conflicts.yaml
+  2d671dc7f1dca60a 3-8,11-12,19-20,23-25,28-30,36-37,40-41,44-45,48-49,55-56,59-60,63-64,69,71,73,78,80,85,87-88
+
+src/check/conflicts.ts
+  2d671dc7f1dca60a 5-6,19,27-65,68-71,73-78,84,87-101,103-113,119-131,133-148,161-162,164,168-171,173-187,189-192,200,203-214,216,230,234-238,243
+
+src/check/index.ts
+  2d671dc7f1dca60a 3,41,100,182
+
+src/core/refs.ts
+  2d671dc7f1dca60a 1-22
+
+src/parse/markdown.ts
+  2d671dc7f1dca60a 20-21
+
+src/report/index.ts
+  2d671dc7f1dca60a 4,102,143-148,243,252
+
+src/simulate/index.ts
+  2d671dc7f1dca60a 4,59
+
+test/conflicts.test.ts
+  2d671dc7f1dca60a 1-66
+
+test/fixtures/basic.expected.json
+  2d671dc7f1dca60a 226
+
+test/fixtures/basic.expected.txt
+  2d671dc7f1dca60a 41
+
+test/fixtures/conflicts-levels.expected.json
+  2d671dc7f1dca60a 1-183
+
+test/fixtures/conflicts-levels.expected.txt
+  2d671dc7f1dca60a 1-35
+
+test/fixtures/conflicts-levels.txt
+  2d671dc7f1dca60a 1-11
+
+test/fixtures/conflicts-more.expected.json
+  2d671dc7f1dca60a 15,21,27,38,44,50,60,66,72,82,88,94,122,128,161-163,175-177,189-205,210
+
+test/fixtures/conflicts-more.expected.txt
+  2d671dc7f1dca60a 3,7,11,15,23,31-32,34
+
+test/fixtures/conflicts-more.txt
+  2d671dc7f1dca60a 8-9,14
+
+test/fixtures/conflicts-negative.expected.json
+  2d671dc7f1dca60a 15,27,46,58,76,82,98,104,146,152
+
+test/fixtures/conflicts-negative.expected.txt
+  2d671dc7f1dca60a 3,8,13,17,26
+
+test/fixtures/conflicts-negative.txt
+  2d671dc7f1dca60a 20-35
+
+test/fixtures/conflicts-positive.expected.json
+  2d671dc7f1dca60a 109,115,133,143,149,208,252-254,259
+
+test/fixtures/conflicts-positive.expected.txt
+  2d671dc7f1dca60a 21,27,40,44
+
+test/fixtures/conflicts-positive.txt
+  2d671dc7f1dca60a 16,20
+
+test/fixtures/no-git.expected.json
+  2d671dc7f1dca60a 121
+
+test/fixtures/no-git.expected.txt
+  2d671dc7f1dca60a 23
+
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "base_commit_sha": "2fa332f009d42e8f90d2b2e3d193c3df21369c50",
+  "prompts": {
+    "2d671dc7f1dca60a": {
+      "tool": "unknown",
+      "id": "8593115f-6f0a-4155-926c-484af766a77c",
+      "model": "unknown",
+      "author": {
+        "human": "Illia Strelia <illia.strelia.dev@gmail.com>"
+      },
+      "total_additions": 640,
+      "total_deletions": 190,
+      "sparkey": {
+        "attribution_precision": "commit"
+      }
+    }
+  },
+  "sparkey": {
+    "client_version": ""
+  }
+}
+Sparkey-Session-Id: 8593115f-6f0a-4155-926c-484af766a77c
+Sparkey-Contributor-Uuid: d9a3787c-63f0-416c-8306-ba2528498286
