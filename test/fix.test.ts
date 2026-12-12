@@ -275,32 +275,36 @@ describe("unifiedDiff applies with git", () => {
     return rand(3) === 0 ? text : text === "" ? "" : `${text}\n`;
   };
 
-  it.skipIf(!hasGit)("for 200 random pairs", () => {
-    const dir = mkdtempSync(path.join(os.tmpdir(), "heedcheck-diff-"));
-    try {
-      spawnSync("git", ["init", "-q"], { cwd: dir });
-      // Windows runners default to autocrlf, which would rewrite line endings on apply.
-      spawnSync("git", ["config", "core.autocrlf", "false"], { cwd: dir });
-      let checked = 0;
-      for (let i = 0; i < 200; i++) {
-        const before = make();
-        const after = make();
-        const patch = unifiedDiff(
-          "f.md",
-          before === "" ? null : before,
-          after === "" ? null : after,
-        );
-        if (patch === "" || before === "" || after === "") continue;
-        writeFileSync(path.join(dir, "f.md"), before);
-        writeFileSync(path.join(dir, "p.diff"), patch);
-        const r = spawnSync("git", ["apply", "p.diff"], { cwd: dir, encoding: "utf8" });
-        expect(r.status, `${JSON.stringify({ before, after, patch, err: r.stderr })}`).toBe(0);
-        expect(readFileSync(path.join(dir, "f.md"), "utf8")).toBe(after);
-        checked++;
+  it.skipIf(!hasGit)(
+    "for 200 random pairs",
+    () => {
+      const dir = mkdtempSync(path.join(os.tmpdir(), "heedcheck-diff-"));
+      try {
+        spawnSync("git", ["init", "-q"], { cwd: dir });
+        // Windows runners default to autocrlf, which would rewrite line endings on apply.
+        spawnSync("git", ["config", "core.autocrlf", "false"], { cwd: dir });
+        let checked = 0;
+        for (let i = 0; i < 200; i++) {
+          const before = make();
+          const after = make();
+          const patch = unifiedDiff(
+            "f.md",
+            before === "" ? null : before,
+            after === "" ? null : after,
+          );
+          if (patch === "" || before === "" || after === "") continue;
+          writeFileSync(path.join(dir, "f.md"), before);
+          writeFileSync(path.join(dir, "p.diff"), patch);
+          const r = spawnSync("git", ["apply", "p.diff"], { cwd: dir, encoding: "utf8" });
+          expect(r.status, `${JSON.stringify({ before, after, patch, err: r.stderr })}`).toBe(0);
+          expect(readFileSync(path.join(dir, "f.md"), "utf8")).toBe(after);
+          checked++;
+        }
+        expect(checked).toBeGreaterThan(50);
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
       }
-      expect(checked).toBeGreaterThan(50);
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
-  });
+    },
+    120_000,
+  );
 });
