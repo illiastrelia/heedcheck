@@ -5,6 +5,15 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-13
+
+### Changed
+
+- README: the milestone roadmap is removed (the milestones are done; `docs/plan.md` keeps the
+  history).
+- Releases are published from GitHub Actions with npm provenance, and each one gets a GitHub
+  release with its notes and tarball ([docs/releasing.md](https://github.com/illiastrelia/heedcheck/blob/main/docs/releasing.md)).
+
 ## [0.1.1] - 2026-12-13
 
 ### Changed
@@ -31,6 +40,7 @@ First release.
 - `heedcheck test`: optional canary compliance tests against installed agents, in a temporary
   copy, with deterministic checks.
 
-[Unreleased]: https://github.com/illiastrelia/heedcheck/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/illiastrelia/heedcheck/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/illiastrelia/heedcheck/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/illiastrelia/heedcheck/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/illiastrelia/heedcheck/releases/tag/v0.1.0
