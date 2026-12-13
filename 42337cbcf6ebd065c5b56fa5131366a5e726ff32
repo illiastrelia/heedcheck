@@ -1,0 +1,148 @@
+CHANGELOG.md
+  2d671dc7f1dca60a 8-16,43-44
+
+package-lock.json
+  2d671dc7f1dca60a 3,9
+
+package.json
+  2d671dc7f1dca60a 3
+
+test/fixtures/basic.expected.json
+  2d671dc7f1dca60a 5
+
+test/fixtures/claude-agents-fallback.expected.json
+  2d671dc7f1dca60a 5
+
+test/fixtures/claude-local-and-rules.expected.json
+  2d671dc7f1dca60a 5
+
+test/fixtures/codex-override.expected.json
+  2d671dc7f1dca60a 5
+
+test/fixtures/codex-size-limit.expected.json
+  2d671dc7f1dca60a 5
+
+test/fixtures/conflicts-hidden-root.expected.json
+  2d671dc7f1dca60a 5
+
+test/fixtures/conflicts-levels.expected.json
+  2d671dc7f1dca60a 5
+
+test/fixtures/conflicts-long-home.expected.json
+  2d671dc7f1dca60a 5
+
+test/fixtures/conflicts-more.expected.json
+  2d671dc7f1dca60a 5
+
+test/fixtures/conflicts-negative.expected.json
+  2d671dc7f1dca60a 5
+
+test/fixtures/conflicts-positive.expected.json
+  2d671dc7f1dca60a 5
+
+test/fixtures/copilot.expected.json
+  2d671dc7f1dca60a 5
+
+test/fixtures/cursor-rules.expected.json
+  2d671dc7f1dca60a 5
+
+test/fixtures/duplicates.expected.json
+  2d671dc7f1dca60a 5
+
+test/fixtures/fix-copies-no-agents.expected.json
+  2d671dc7f1dca60a 5
+
+test/fixtures/fix-gitignored-source.expected.json
+  2d671dc7f1dca60a 5
+
+test/fixtures/fix-gitignored-target.expected.json
+  2d671dc7f1dca60a 5
+
+test/fixtures/fix-home-git.expected.json
+  2d671dc7f1dca60a 5
+
+test/fixtures/fix-no-cycle.expected.json
+  2d671dc7f1dca60a 5
+
+test/fixtures/fix-no-deeper.expected.json
+  2d671dc7f1dca60a 5
+
+test/fixtures/fix-ordering-move.expected.json
+  2d671dc7f1dca60a 5
+
+test/fixtures/fix-ordering.expected.json
+  2d671dc7f1dca60a 5
+
+test/fixtures/fix-self-import.expected.json
+  2d671dc7f1dca60a 5
+
+test/fixtures/frontmatter-alias.expected.json
+  2d671dc7f1dca60a 5
+
+test/fixtures/frontmatter-cursor-style.expected.json
+  2d671dc7f1dca60a 5
+
+test/fixtures/frontmatter-quoted-list.expected.json
+  2d671dc7f1dca60a 5
+
+test/fixtures/home.expected.json
+  2d671dc7f1dca60a 5
+
+test/fixtures/import-depth.expected.json
+  2d671dc7f1dca60a 5
+
+test/fixtures/import-local.expected.json
+  2d671dc7f1dca60a 5
+
+test/fixtures/import-not-a-path.expected.json
+  2d671dc7f1dca60a 5
+
+test/fixtures/import-repair.expected.json
+  2d671dc7f1dca60a 5
+
+test/fixtures/import-syntax.expected.json
+  2d671dc7f1dca60a 5
+
+test/fixtures/inside-home-no-home.expected.json
+  2d671dc7f1dca60a 5
+
+test/fixtures/inside-home.expected.json
+  2d671dc7f1dca60a 5
+
+test/fixtures/monorepo.expected.json
+  2d671dc7f1dca60a 5
+
+test/fixtures/no-git.expected.json
+  2d671dc7f1dca60a 5
+
+test/fixtures/no-home.expected.json
+  2d671dc7f1dca60a 5
+
+test/fixtures/skills.expected.json
+  2d671dc7f1dca60a 5
+
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "base_commit_sha": "b7eb6a7c46aece2c1daa922b4db7901216f747ec",
+  "prompts": {
+    "2d671dc7f1dca60a": {
+      "tool": "unknown",
+      "id": "8593115f-6f0a-4155-926c-484af766a77c",
+      "model": "unknown",
+      "author": {
+        "human": "Illia Strelia <illia.strelia.dev@gmail.com>"
+      },
+      "total_additions": 52,
+      "total_deletions": 47,
+      "sparkey": {
+        "attribution_precision": "commit"
+      }
+    }
+  },
+  "sparkey": {
+    "client_version": ""
+  }
+}
+Sparkey-Session-Id: 8593115f-6f0a-4155-926c-484af766a77c
+Sparkey-Contributor-Uuid: d9a3787c-63f0-416c-8306-ba2528498286
