@@ -180,11 +180,6 @@ Of the 1,000 most-starred GitHub repositories, 164 ship both `CLAUDE.md` and `AG
 of them the two files differ and Claude Code never loads the `AGENTS.md`. More findings and the
 method: [docs/launch/analysis.md](docs/launch/analysis.md).
 
-## Roadmap
-
-M0 bootstrap → M1 verified agent specs → M2 static core → M3 conflicts → M4 `fix` → M5 CI and
-distribution → M6 `test` → M7 launch. Details in [docs/plan.md](docs/plan.md).
-
 ## Contributing
 
 The most useful contribution is keeping an agent's loading spec accurate: see
