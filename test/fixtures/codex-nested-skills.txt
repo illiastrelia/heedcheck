@@ -1,0 +1,24 @@
+# Codex CLI walks .agents/skills recursively, up to 6 folders deep: a skill grouped in a subfolder
+# and one 6 folders down are its skills; one 7 folders down is not (Cursor, at any depth, sees it).
+agents: codex
+home: false
+-- AGENTS.md --
+- Use pnpm.
+-- .agents/skills/e2e/e2e-plan/SKILL.md --
+---
+name: e2e-plan
+description: Plan an end-to-end test
+---
+Write the plan first.
+-- .agents/skills/a/b/c/d/e/at-limit/SKILL.md --
+---
+name: at-limit
+description: A skill six folders down
+---
+Still found.
+-- .agents/skills/a/b/c/d/e/f/too-deep/SKILL.md --
+---
+name: too-deep
+description: A skill seven folders down
+---
+Not found by Codex.

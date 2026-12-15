@@ -55,3 +55,39 @@ discovers differently. One spec.
   hook reviewed by hash), and the same in `~/.codex`. https://learn.chatgpt.com/docs/hooks
 - Custom prompts (`~/.codex/prompts`) were removed in rust-v0.118.0 (PR #16115); no commands.
 - No rules folder: everything is AGENTS.md.
+
+## Nested skill folders (checked 2026-12-16)
+
+The docs (https://learn.chatgpt.com/docs/build-skills) say only that Codex "scans `.agents/skills`"
+in each directory from cwd to the repo root; nothing on depth. The loader, openai/codex@709e721f:
+
+- Modelled (`recursive: true`, `maxDepth: 6`): repo and user roots use
+  `SkillDiscoveryMode::Recursive` → `SkillDiscoveryLayout::Host`
+  (https://github.com/openai/codex/blob/709e721fb1c718dc7c5d126693015fa08b3497b7/codex-rs/ext/skills/src/loader/host.rs#L103-L109, #L159-L163), walked with
+  `max_depth: MAX_SCAN_DEPTH` (https://github.com/openai/codex/blob/709e721fb1c718dc7c5d126693015fa08b3497b7/codex-rs/ext/skills/src/loader/discovery.rs#L58-L75), where
+  `MAX_SCAN_DEPTH: usize = 6` (https://github.com/openai/codex/blob/709e721fb1c718dc7c5d126693015fa08b3497b7/codex-rs/ext/skills/src/loader/mod.rs#L27-L28). The loader test finds
+  `d0/d1/d2/d3/d4/d5/SKILL.md` and not `d0/…/d6/SKILL.md`
+  (https://github.com/openai/codex/blob/709e721fb1c718dc7c5d126693015fa08b3497b7/codex-rs/ext/skills/src/loader/discovery_tests.rs#L98-L119): at most 6 folders between
+  `.agents/skills` and `SKILL.md`.
+- Every `SKILL.md` in the walk is a skill, including one inside another skill's folder
+  (discovery.rs#L140-L152; open issue https://github.com/openai/codex/issues/22275). heedcheck
+  lists both for Codex; the skill-gaps check still treats the inner one as part of the outer skill.
+- Hidden folders are pruned (`prune_hidden_directories`, discovery.rs#L74, #L178-L190); already
+  modelled for every agent.
+- Not modelled: the per-root limits `MAX_SKILLS_DIRS_PER_ROOT = 2000` and 20,000 entries; directory
+  symlinks below the first level (`follow_directory_symlinks`, discovery.rs#L73: heedcheck follows
+  only top-level symlinked skill folders).
+- Confirmed on a real repo (2026-12-16): a Codex session's injected skill list contained a skill at
+  `.agents/skills/<group>/<skill>/SKILL.md`.
+
+## Explicit-only skills (checked 2026-12-16, not modelled yet)
+
+"`allow_implicit_invocation` (default: `true`): When `false`, Codex won't implicitly invoke the
+skill based on user prompt; explicit `$skill` invocation still works." The setting lives in
+`agents/openai.yaml` inside the skill folder, under `policy`
+(https://learn.chatgpt.com/docs/build-skills). In code such a skill is hidden from the prompt's skill
+list (https://github.com/openai/codex/blob/709e721fb1c718dc7c5d126693015fa08b3497b7/codex-rs/ext/skills/src/provider/host.rs#L189-L191) but still selectable by `$name`
+(https://github.com/openai/codex/blob/709e721fb1c718dc7c5d126693015fa08b3497b7/codex-rs/ext/skills/tests/skills_extension.rs#L3135-L3212). heedcheck still reports these as "picked by
+description"; showing them as explicit-only needs a report change, best done together with Claude
+Code's `disable-model-invocation: true`.
+
