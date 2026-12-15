@@ -1,0 +1,124 @@
+CHANGELOG.md
+  f861fcb8cc27a4d5 8-16
+
+README.md
+  f861fcb8cc27a4d5 67,91-92,100-124
+
+src/check/index.ts
+  f861fcb8cc27a4d5 9,16-23,26,28-33,43-48,65-73,75-81,84-93
+
+src/check/skills.ts
+  f861fcb8cc27a4d5 1-170
+
+src/core/types.ts
+  f861fcb8cc27a4d5 41-42
+
+src/discover/index.ts
+  f861fcb8cc27a4d5 53-54,91-97,104,114,160-163,215-219,221
+
+src/main.ts
+  f861fcb8cc27a4d5 25,46-47,128,130,166-190,201,235,315,335
+
+src/report/index.ts
+  f861fcb8cc27a4d5 3,83-84,188-260,322-341
+
+src/report/sarif.ts
+  f861fcb8cc27a4d5 29-31
+
+src/simulate/index.ts
+  f861fcb8cc27a4d5 348-351
+
+src/simulate/select.ts
+  f861fcb8cc27a4d5 1-78
+
+test/agents.test.ts
+  f861fcb8cc27a4d5 1-160
+
+test/fixtures/agents-no-selection.expected.fix.txt
+  f861fcb8cc27a4d5 1-12
+
+test/fixtures/agents-no-selection.expected.json
+  f861fcb8cc27a4d5 1-184
+
+test/fixtures/agents-no-selection.expected.txt
+  f861fcb8cc27a4d5 1-29
+
+test/fixtures/agents-no-selection.txt
+  f861fcb8cc27a4d5 1-22
+
+test/fixtures/agents-selection.expected.fix.txt
+  f861fcb8cc27a4d5 1-11
+
+test/fixtures/agents-selection.expected.json
+  f861fcb8cc27a4d5 1-57
+
+test/fixtures/agents-selection.expected.txt
+  f861fcb8cc27a4d5 1-10
+
+test/fixtures/agents-selection.txt
+  f861fcb8cc27a4d5 1-9
+
+test/fixtures/skills-gaps-none.expected.fix.txt
+  f861fcb8cc27a4d5 1
+
+test/fixtures/skills-gaps-none.expected.json
+  f861fcb8cc27a4d5 1-53
+
+test/fixtures/skills-gaps-none.expected.txt
+  f861fcb8cc27a4d5 1-10
+
+test/fixtures/skills-gaps-none.txt
+  f861fcb8cc27a4d5 1-18
+
+test/fixtures/skills-gaps-own-copies.expected.fix.txt
+  f861fcb8cc27a4d5 1
+
+test/fixtures/skills-gaps-own-copies.expected.json
+  f861fcb8cc27a4d5 1-82
+
+test/fixtures/skills-gaps-own-copies.expected.txt
+  f861fcb8cc27a4d5 1-13
+
+test/fixtures/skills-gaps-own-copies.txt
+  f861fcb8cc27a4d5 1-18
+
+test/fixtures/skills-gaps.expected.fix.txt
+  f861fcb8cc27a4d5 1
+
+test/fixtures/skills-gaps.expected.json
+  f861fcb8cc27a4d5 1-128
+
+test/fixtures/skills-gaps.expected.txt
+  f861fcb8cc27a4d5 1-20
+
+test/fixtures/skills-gaps.txt
+  f861fcb8cc27a4d5 1-47
+
+test/harness.ts
+  f861fcb8cc27a4d5 11,24,39-40,52,75,83,140-148,155,173
+
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "base_commit_sha": "7130480746f8f7dc9ed818f21ce5c656e9a3459b",
+  "prompts": {
+    "f861fcb8cc27a4d5": {
+      "tool": "claude_code",
+      "id": "8593115f-6f0a-4155-926c-484af766a77c",
+      "model": "unknown",
+      "author": {
+        "human": "Illia Strelia <illia.strelia.dev@gmail.com>"
+      },
+      "total_additions": 1395,
+      "total_deletions": 33,
+      "sparkey": {
+        "attribution_precision": "commit"
+      }
+    }
+  },
+  "sparkey": {
+    "client_version": ""
+  }
+}
+Sparkey-Session-Id: 8593115f-6f0a-4155-926c-484af766a77c
+Sparkey-Contributor-Uuid: d9a3787c-63f0-416c-8306-ba2528498286
