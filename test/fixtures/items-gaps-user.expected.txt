@@ -5,9 +5,9 @@ Codex CLI · OpenAI                                    ≈3 tokens
 
 MCP servers Codex CLI doesn't get
   your user-level MCP servers
-  ✗ notes  ~/.cursor/mcp.json · seen by Cursor, Grok CLI
+  ✗ notes  ~/.cursor/mcp.json · seen by Cursor
 
 Problems
-  ⚠ ~/.cursor/mcp.json  MCP server "notes" is not set up for this agent; seen by Cursor, Grok CLI (Codex CLI)
+  ⚠ ~/.cursor/mcp.json  MCP server "notes" is not set up for this agent; seen by Cursor (Codex CLI)
 
 1 warning

@@ -93,16 +93,8 @@ rules:
     base: root-to-launch
     files: [.grok/config.toml]
     format: toml
+    trust: true
     key: mcp_servers
-    source: https://docs.grok.com/build/features/mcp-servers
-    checked: 2026-12-15
-  - id: compat-mcp
-    behaviour: mcp-config
-    base: project-root
-    files: [.mcp.json, .cursor/mcp.json]
-    format: json
-    key: mcpServers
-    note: compat sources, on by default, below config.toml
     source: https://docs.grok.com/build/features/mcp-servers
     checked: 2026-12-15
   - id: user-mcp
@@ -113,10 +105,20 @@ rules:
     key: mcp_servers
     source: https://docs.grok.com/build/features/mcp-servers
     checked: 2026-12-15
+  - id: compat-mcp
+    behaviour: mcp-config
+    base: project-root
+    files: [.mcp.json, .cursor/mcp.json]
+    format: json
+    trust: true
+    key: mcpServers
+    note: "compat sources (on by default), merged below config.toml; the trust decision covers project MCP servers (hooks page)"
+    source: https://docs.grok.com/build/features/mcp-servers
+    checked: 2026-12-15
   - id: user-compat-mcp
     behaviour: mcp-config
     base: home
-    files: [.claude.json, .cursor/mcp.json]
+    files: [.claude.json]
     format: json
     key: mcpServers
     source: https://docs.grok.com/build/features/mcp-servers

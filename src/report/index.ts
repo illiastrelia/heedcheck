@@ -428,7 +428,7 @@ export function renderJson(analysis: Analysis, opts: { base: string }): string {
             kind: g.kind,
             support: g.support,
             missing: g.missing.map((m) => ({
-              name: m.name,
+              name: shortName(g.kind, m.name),
               path: show(m.file),
               ...(g.kind === "hook" ? { event: m.label } : {}),
               seenBy: m.seenBy,

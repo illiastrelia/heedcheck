@@ -144,6 +144,10 @@ your agent has no such thing (Codex CLI and Gemini CLI have no rules folder), th
 and `fix` explains where an item would go for your agent; it changes nothing for these kinds.
 Project MCP servers and hooks often wait until you trust the folder; heedcheck can't see that
 state and doesn't guess it. Slash commands are left out: the agents now treat them as skills.
+Hooks are matched by the command they run; credentials in a command (`Bearer …`, `--token …`,
+`…_KEY=…`, URL queries) are shown as `***`, and hooks without a command (`type: "http"`) are
+not compared. A config file that doesn't parse is reported (`unreadable-config`) instead of
+silently counting as empty. These items are read only with `--agents`.
 
 `✗`: no folder your agent reads has a skill with that name. `≠`: your agent has the skill, but
 another agent's copy differs (the files that differ are named; their contents never are). Copies

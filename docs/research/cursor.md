@@ -82,3 +82,8 @@ Grok CLI:
 - Hooks: `.grok/hooks/*.json`, `~/.grok/hooks/*.json`, and `.claude/settings.json`,
   `.cursor/hooks.json`; project hooks need `/hooks-trust`.
   https://docs.grok.com/build/features/hooks
+
+- Grok CLI MCP (review, 2026-12-15): the hooks page says the trust decision covers project MCP
+  servers too (`trust: true`); compat sources are "merged below config.toml", modelled below
+  the user `config.toml` as well; `~/.cursor/mcp.json` is not named on the MCP page and is not
+  modelled. `[compat.claude] mcps = false` turns the Claude sources off (not modelled).

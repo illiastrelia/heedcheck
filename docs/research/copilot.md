@@ -54,3 +54,7 @@ Cloud agent ("nearest AGENTS.md wins") and code review are candidates for later 
   Claude Code's `.claude/settings{,.local}.json` (1.0.12); `~/.copilot/hooks/*.json`,
   `~/.copilot/settings.json`. https://docs.github.com/en/copilot/reference/hooks-reference
 - Commands: reads `.claude/commands/*.md` as a lower-priority skill format; not modelled.
+
+- Subagent precedence (review, 2026-12-15): `~/.copilot/agents/` has priority 1, then every
+  project `.github/agents/` before any `.claude/agents/` (deepest first): modelled as three
+  rules in that order. Agents need no `name` (the id is the path).

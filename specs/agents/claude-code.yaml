@@ -142,6 +142,7 @@ rules:
     recursive: true
     name: frontmatter
     note: nearest folder wins; name and description are required
+    requires: [name, description]
     source: https://code.claude.com/docs/en/sub-agents
     checked: 2026-12-15
   - id: user-agents
@@ -151,6 +152,7 @@ rules:
     extensions: [.md]
     recursive: true
     name: frontmatter
+    requires: [name, description]
     source: https://code.claude.com/docs/en/sub-agents
     checked: 2026-12-15
   - id: mcp

@@ -78,6 +78,7 @@ rules:
     name: frontmatter
     skipPrefix: _
     note: flat; names starting with _ are skipped
+    requires: [name, description]
     source: https://github.com/google-gemini/gemini-cli/blob/main/docs/core/subagents.md
     checked: 2026-12-15
   - id: user-agents
@@ -87,6 +88,7 @@ rules:
     extensions: [.md]
     name: frontmatter
     skipPrefix: _
+    requires: [name, description]
     source: https://github.com/google-gemini/gemini-cli/blob/main/docs/core/subagents.md
     checked: 2026-12-15
   - id: mcp

@@ -155,12 +155,12 @@
             "recursive": { "type": "boolean" },
             "name": { "enum": ["frontmatter", "path"] },
             "skipPrefix": { "type": "string", "minLength": 1 },
+            "requires": { "$ref": "#/$defs/names" },
             "id": true,
             "source": true,
             "checked": true,
             "since": true,
-            "note": true,
-            "unless": true
+            "note": true
           },
           "required": ["behaviour", "base", "dirs", "extensions", "name"],
           "additionalProperties": false
@@ -178,8 +178,7 @@
             "source": true,
             "checked": true,
             "since": true,
-            "note": true,
-            "unless": true
+            "note": true
           },
           "required": ["behaviour", "base", "files", "format", "key"],
           "additionalProperties": false
@@ -197,8 +196,7 @@
             "source": true,
             "checked": true,
             "since": true,
-            "note": true,
-            "unless": true
+            "note": true
           },
           "required": ["behaviour", "base", "format", "key"],
           "anyOf": [{ "required": ["files"] }, { "required": ["dirs"] }],

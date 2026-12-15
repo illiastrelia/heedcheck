@@ -79,6 +79,7 @@ rules:
     recursive: true
     name: frontmatter
     note: TOML; the name key, not the file name; trusted projects only
+    requires: [name, description, developer_instructions]
     source: https://learn.chatgpt.com/docs/agent-configuration/subagents
     checked: 2026-12-15
   - id: user-agents
@@ -88,6 +89,7 @@ rules:
     extensions: [.toml]
     recursive: true
     name: frontmatter
+    requires: [name, description, developer_instructions]
     source: https://learn.chatgpt.com/docs/agent-configuration/subagents
     checked: 2026-12-15
   - id: mcp

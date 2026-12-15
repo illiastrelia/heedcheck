@@ -39,6 +39,7 @@ const RULES: Record<string, string> = {
   "mcp-differs":
     "An MCP server the chosen agent gets runs a different command or URL than another agent's.",
   "hook-missing": "A hook other agents run isn't set up for the chosen agent.",
+  "unreadable-config": "An MCP or hooks config file doesn't parse, so it is left out.",
   conflict: "One agent is told two different things.",
   divergence: "Different agents are told different things.",
 };

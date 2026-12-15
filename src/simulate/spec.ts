@@ -149,6 +149,11 @@ export interface AgentsDirRule extends RuleBase {
   name: "frontmatter" | "path";
   /** File names starting with this are skipped (Gemini CLI: `_`). */
   skipPrefix?: string;
+  /**
+   * Keys a definition must have to load (frontmatter or TOML). With any listed, frontmatter that
+   * isn't valid YAML also means the file is skipped, and `name` never falls back to the file.
+   */
+  requires?: string[];
 }
 
 /** MCP server configuration files: each server is an entry under `key`. */

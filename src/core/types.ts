@@ -67,10 +67,8 @@ export interface ConfigItem {
    * command and arguments or URL, a hook's command. Never secrets (no env or header values).
    */
   compare: string;
-  /** Short description: a server's command or URL, a hook's event. */
+  /** Short description, never secret: a hook's event (empty for other kinds). */
   label: string;
-  /** Project-level item that waits for the user to trust the folder or approve it. */
-  trust?: boolean;
 }
 
 export interface AgentResult {

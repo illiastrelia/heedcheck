@@ -66,8 +66,9 @@ export function analyze(
   topics: Topic[] = [],
   opts: AnalyzeOptions = {},
 ): Analysis {
+  const wantItems = opts.agents !== undefined && opts.agents.length > 0;
   const agents: AgentReport[] = sortAgents(specs).map((spec) => {
-    const sim = simulate(spec, project);
+    const sim = simulate(spec, project, { items: wantItems });
     const kinds = new Map<string, FileKind>();
     const kindOf = ruleKinds(spec);
     for (const f of [...sim.start, ...sim.conditional])

@@ -60,8 +60,7 @@
           "name": "notes",
           "path": "~/.cursor/mcp.json",
           "seenBy": [
-            "cursor",
-            "grok-cli"
+            "cursor"
           ]
         }
       ],
@@ -83,7 +82,7 @@
         "codex"
       ],
       "path": "~/.cursor/mcp.json",
-      "message": "MCP server \"notes\" is not set up for this agent; seen by Cursor, Grok CLI"
+      "message": "MCP server \"notes\" is not set up for this agent; seen by Cursor"
     }
   ],
   "summary": {

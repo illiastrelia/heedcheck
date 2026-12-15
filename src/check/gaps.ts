@@ -25,6 +25,8 @@ export interface ItemCopy extends ConfigItem {
   seenBy: string[];
   /** Outside the project (user-level). */
   user: boolean;
+  /** The file's real path (symlinks resolved). */
+  real: string;
 }
 
 export interface ItemDiff {
@@ -107,8 +109,15 @@ export function ruleItems(agent: AgentReport, project: Project): ConfigItem[] {
   for (const f of [...agent.start, ...agent.conditional]) {
     // A file a rule imports comes with that rule; it isn't a rule of its own.
     if (agent.kinds.get(f.file) !== "rule" || f.importedFrom) continue;
-    const base = path.basename(f.file);
-    const name = base.replace(/(\.instructions\.md|\.mdc|\.md)$/, "");
+    // Named by the path below its rules folder, so a/style.mdc and b/style.mdc stay apart.
+    const posix = toPosix(path.relative(project.root, f.file));
+    const below = /(?:^|\/)(?:\.(?:cursor|claude|grok)\/rules|\.github\/instructions)\/(.+)$/.exec(
+      posix,
+    );
+    const name = (below?.[1] ?? path.basename(f.file)).replace(
+      /(\.instructions\.md|\.mdc|\.md)$/,
+      "",
+    );
     const text = project.read(f.file) ?? "";
     out.push({
       kind: "rule",
@@ -133,11 +142,12 @@ export function itemCatalog(
   for (const a of agents) {
     for (const item of itemsOf(a)) {
       if (item.kind !== kind) continue;
-      const key = `${project.realpath(item.file)}\0${item.name}`;
+      const key = `${project.realpath(item.file)}\0${item.kind === "hook" ? `${item.label}\0` : ""}${item.name}`;
       const copy = byKey.get(key) ?? {
         ...item,
         seenBy: [],
         user: !isInside(item.file, project.root),
+        real: project.realpath(item.file),
       };
       if (!copy.seenBy.includes(a.id)) copy.seenBy.push(a.id);
       byKey.set(key, copy);
@@ -164,13 +174,23 @@ export function itemGaps(
   const has = support.supports[kind];
   const missing: ItemCopy[] = [];
   const differs: ItemDiff[] = [];
+  // Rules and subagents are one file each: a file the agent gets under another name (Copilot
+  // CLI names a subagent by its path, Claude Code by `name`) is not missing.
+  const oneFileEach = kind === "rule" || kind === "agent";
+  const myFiles = new Set(catalog.filter((c) => c.seenBy.includes(agent.id)).map((c) => c.real));
+  const listed = new Set<string>();
   for (const name of names) {
     const copies = catalog.filter((c) => c.name === name);
     const mine = copies.filter((c) => c.seenBy.includes(agent.id));
     const others = copies.filter((c) => !c.seenBy.includes(agent.id));
     if (mine.length === 0) {
-      const shown = others.find((c) => !c.user) ?? others[0];
-      if (shown) missing.push(shown);
+      const candidates = oneFileEach ? others.filter((c) => !myFiles.has(c.real)) : others;
+      const shown = candidates.find((c) => !c.user) ?? candidates[0];
+      // One file read under two names by other agents is listed once.
+      if (shown && !(oneFileEach && listed.has(shown.real))) {
+        missing.push(shown);
+        listed.add(shown.real);
+      }
       continue;
     }
     const first = mine[0] as ItemCopy;

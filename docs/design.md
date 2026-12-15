@@ -183,7 +183,12 @@ diff, writes only after confirmation, and re-runs the pipeline to print before â
   M9 extends the gaps to rules (files from `rules-dir`, matched by stem, compared by body),
   subagents (`agents-dir`), MCP servers (`mcp-config`) and hooks (`hooks-config`): each spec
   rule yields `ConfigItem`s (kind, name, file, a compare key that never holds secrets, a label),
-  first name wins in rule order and nearest folder first. Gaps per kind are missing, differs or
+  first name wins in rule order and nearest folder first (for hooks: event and command).
+  Subagent rules may list `requires` keys (Claude Code, Codex CLI, Gemini CLI: no `name` means
+  no subagent); MCP rules may set `firstFileOnly` (Copilot CLI: `.mcp.json` hides
+  `.github/mcp.json`). Rules are named by their path below the rules folder; a file an agent
+  gets under another name is not missing. Items are read only when agents are chosen; parsed
+  config files are cached per project view. Hook names mask credentials and the home folder. Gaps per kind are missing, differs or
   silent; a kind an agent lacks is reported with advice, and a kind a spec lists in
   `unmodelled` is "not checked". `fix` only advises for these kinds. JSON adds `gaps`.
 - `heedcheck --ci`: the same analysis, exit 1 on problems at `--fail-on` (`error` by default;
