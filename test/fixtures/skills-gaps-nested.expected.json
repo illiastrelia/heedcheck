@@ -28,6 +28,13 @@
           "rule": "skills",
           "trigger": "skill \"make-skill\", when its description matches the task",
           "tokens": 25
+        },
+        {
+          "path": "./.agents/skills/make-skill/templates/example/SKILL.md",
+          "kind": "skill",
+          "rule": "skills",
+          "trigger": "skill \"example\", when its description matches the task",
+          "tokens": 17
         }
       ],
       "notLoaded": []

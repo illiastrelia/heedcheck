@@ -1,0 +1,13 @@
+heedcheck — fixture
+
+Codex CLI · OpenAI                                    ≈3 tokens
+  ✓ ./AGENTS.md
+  ○ 2 skills     picked by description (--verbose lists them)
+
+Skills Codex CLI doesn't get
+  ✗ too-deep  ./.agents/skills/a/b/c/d/e/f/too-deep · seen by Cursor
+
+Problems
+  ⚠ ./.agents/skills/a/b/c/d/e/f/too-deep/SKILL.md  skill "too-deep" is in no folder this agent reads; seen by Cursor (Codex CLI)
+
+1 warning

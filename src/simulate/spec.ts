@@ -92,6 +92,8 @@ export interface SkillsRule extends RuleBase {
   dirs: string[];
   /** Find SKILL.md at any depth under the dir (default: one level). */
   recursive?: boolean;
+  /** With `recursive`: a SKILL.md at most this many folders below the dir. Absent: no limit. */
+  maxDepth?: number;
   /**
    * The agent loads a skill whose folder is a symlink to a directory elsewhere (documented, with
    * its own source). Absent: such folders are not followed, as nothing says they are.

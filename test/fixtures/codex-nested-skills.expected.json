@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "tool": {
+    "name": "heedcheck",
+    "version": "0.2.0"
+  },
+  "launch": ".",
+  "root": ".",
+  "home": false,
+  "agents": [
+    {
+      "id": "codex",
+      "name": "Codex CLI",
+      "vendor": "OpenAI",
+      "tokens": 3,
+      "start": [
+        {
+          "path": "./AGENTS.md",
+          "kind": "instructions",
+          "rule": "project",
+          "tokens": 3
+        }
+      ],
+      "conditional": [
+        {
+          "path": "./.agents/skills/a/b/c/d/e/at-limit/SKILL.md",
+          "kind": "skill",
+          "rule": "skills",
+          "trigger": "skill \"at-limit\", when its description matches the task",
+          "tokens": 19
+        },
+        {
+          "path": "./.agents/skills/e2e/e2e-plan/SKILL.md",
+          "kind": "skill",
+          "rule": "skills",
+          "trigger": "skill \"e2e-plan\", when its description matches the task",
+          "tokens": 21
+        }
+      ],
+      "notLoaded": []
+    }
+  ],
+  "unreachable": [],
+  "selected": [
+    "codex"
+  ],
+  "skillGaps": [
+    {
+      "agent": "codex",
+      "missing": [
+        {
+          "name": "too-deep",
+          "path": "./.agents/skills/a/b/c/d/e/f/too-deep",
+          "seenBy": [
+            "cursor"
+          ]
+        }
+      ],
+      "differs": []
+    }
+  ],
+  "gaps": [
+    {
+      "agent": "codex",
+      "kind": "rule",
+      "support": "no",
+      "missing": [],
+      "differs": []
+    },
+    {
+      "agent": "codex",
+      "kind": "agent",
+      "support": "yes",
+      "missing": [],
+      "differs": []
+    },
+    {
+      "agent": "codex",
+      "kind": "mcp",
+      "support": "yes",
+      "missing": [],
+      "differs": []
+    },
+    {
+      "agent": "codex",
+      "kind": "hook",
+      "support": "yes",
+      "missing": [],
+      "differs": []
+    }
+  ],
+  "findings": [
+    {
+      "check": "skill-missing",
+      "severity": "warning",
+      "agents": [
+        "codex"
+      ],
+      "path": "./.agents/skills/a/b/c/d/e/f/too-deep/SKILL.md",
+      "message": "skill \"too-deep\" is in no folder this agent reads; seen by Cursor"
+    }
+  ],
+  "summary": {
+    "error": 0,
+    "warning": 1,
+    "info": 0
+  }
+}

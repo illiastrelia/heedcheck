@@ -1,0 +1,10 @@
+1 fix:
+  1. Move skill "too-deep" to ./.agents/skills/too-deep so Codex CLI gets it
+
+diff --git a/.agents/skills/a/b/c/d/e/f/too-deep/SKILL.md b/.agents/skills/too-deep/SKILL.md
+similarity index 100%
+rename from .agents/skills/a/b/c/d/e/f/too-deep/SKILL.md
+rename to .agents/skills/too-deep/SKILL.md
+
+Before → after
+  warnings  1 → 0

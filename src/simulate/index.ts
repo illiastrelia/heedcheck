@@ -343,6 +343,12 @@ function skills(rule: SkillsRule, st: State): void {
       const found = project.filesIn(dir, true).filter((file) => {
         if (path.basename(file) !== "SKILL.md") return false;
         if (!rule.recursive && path.dirname(path.dirname(file)) !== dir) return false;
+        // Folders between the skills dir and SKILL.md: 1 for <dir>/<name>/SKILL.md.
+        if (
+          rule.maxDepth !== undefined &&
+          path.relative(dir, file).split(path.sep).length - 1 > rule.maxDepth
+        )
+          return false;
         // Hidden folders (trash, staging, caches) are not skills.
         return !path
           .relative(dir, file)

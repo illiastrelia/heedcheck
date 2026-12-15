@@ -1,5 +1,6 @@
-# A SKILL.md inside another skill (a template) is part of that skill, even for Cursor, which
-# finds skills at any depth: it is not reported as a skill Codex CLI misses, and fix leaves it.
+# A SKILL.md inside another skill (a template) is part of that skill for the gaps check, even
+# though Codex CLI (6 folders deep) and Cursor (any depth) both list it as a skill: it is not
+# reported as a skill Codex CLI misses, and fix leaves it.
 agents: codex
 home: false
 -- AGENTS.md --
