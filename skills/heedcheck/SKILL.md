@@ -29,8 +29,8 @@ anything anywhere, and reports what each agent actually receives.
 If you know which agent you are (Claude Code, Codex CLI, Gemini CLI, Cursor, Copilot CLI, Grok
 CLI), add `--agents <name>` (`claude`, `codex`, `gemini`, `cursor`, `copilot`, `grok`) unless the
 project has a `.heedcheck.json`: the report then covers only that agent and lists the skills other
-agents get that you don't ("Skills … doesn't get"), which explains skills you were told about but
-can't find.
+agents get that you don't ("Skills … doesn't get"), and the same for rules, subagents, MCP
+servers and hooks, which explains tools or conventions you were told about but can't find.
 
 For machine-readable output use `npx heedcheck --json`. In CI, `npx heedcheck --ci` exits 1 on
 errors (`--fail-on warning` to be stricter) and leaves your home directory out.

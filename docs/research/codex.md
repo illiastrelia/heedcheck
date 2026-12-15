@@ -40,3 +40,18 @@ discovers differently. One spec.
   follows the symlink target", https://learn.chatgpt.com/docs/build-skills; added in
   https://github.com/openai/codex/pull/8801 (user, admin and repo scopes; not the bundled system
   scope). A `SKILL.md` that is itself a file symlink is ignored (loader tests); not modelled.
+
+## Subagents, MCP servers and hooks (checked 2026-12-15, M9)
+
+- Subagents: TOML files in `.codex/agents/` (every `.codex` from the project root to cwd,
+  trusted projects only) and `~/.codex/agents/`; identity is the `name` key; instructions in
+  `developer_instructions`. https://learn.chatgpt.com/docs/agent-configuration/subagents
+  (discovery details from codex-rs/agent-roles/src/loader.rs).
+- MCP: `[mcp_servers.<name>]` in `.codex/config.toml` (trusted projects; closest layer wins,
+  tables merge field by field: the merge is not modelled) and `~/.codex/config.toml`.
+  https://learn.chatgpt.com/docs/extend/mcp,
+  https://learn.chatgpt.com/docs/config-file/config-advanced
+- Hooks: `.codex/hooks.json` or `[hooks]` in `.codex/config.toml` (project layers, trusted, each
+  hook reviewed by hash), and the same in `~/.codex`. https://learn.chatgpt.com/docs/hooks
+- Custom prompts (`~/.codex/prompts`) were removed in rust-v0.118.0 (PR #16115); no commands.
+- No rules folder: everything is AGENTS.md.

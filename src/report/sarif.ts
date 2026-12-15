@@ -29,6 +29,17 @@ const RULES: Record<string, string> = {
   "skill-missing": "A skill other agents get is in no folder the chosen agent reads.",
   "skill-differs":
     "A skill the chosen agent gets differs from another agent's copy with the same name.",
+  "rule-missing": "A rule other agents get doesn't reach the chosen agent.",
+  "rule-differs":
+    "A rule the chosen agent gets differs from another agent's rule with the same name.",
+  "agent-missing": "A subagent other agents get isn't defined for the chosen agent.",
+  "agent-differs":
+    "A subagent the chosen agent gets differs from another agent's with the same name.",
+  "mcp-missing": "An MCP server other agents get isn't configured for the chosen agent.",
+  "mcp-differs":
+    "An MCP server the chosen agent gets runs a different command or URL than another agent's.",
+  "hook-missing": "A hook other agents run isn't set up for the chosen agent.",
+  "unreadable-config": "An MCP or hooks config file doesn't parse, so it is left out.",
   conflict: "One agent is told two different things.",
   divergence: "Different agents are told different things.",
 };

@@ -6,6 +6,16 @@ import type { Project } from "../discover/index.ts";
 import { type Simulation, simulate } from "../simulate/index.ts";
 import type { Spec } from "../simulate/spec.ts";
 import { conflictFindings, type Topic } from "./conflicts.ts";
+import {
+  ITEM_KINDS,
+  type ItemGaps,
+  type ItemSupport,
+  itemCatalog,
+  itemFindings,
+  itemGaps,
+  itemSupport,
+  ruleItems,
+} from "./gaps.ts";
 import { gapFindings, type SkillGaps, skillCatalog, skillGaps } from "./skills.ts";
 
 export interface AgentReport extends Simulation {
@@ -17,6 +27,8 @@ export interface AgentReport extends Simulation {
   skillDirsUpToRoot: string[];
   /** True if the agent is documented to follow a skill folder that is a symlink. */
   followsSkillLinks: boolean;
+  /** Which rules, subagents, MCP servers and hooks it supports, and where they would go. */
+  support: ItemSupport;
 }
 
 export interface AnalyzeOptions {
@@ -37,6 +49,8 @@ export interface Analysis {
   selected: string[] | null;
   /** For each chosen agent: skills it misses or sees differently. Empty without a choice. */
   skillGaps: SkillGaps[];
+  /** For each chosen agent and kind: rules, subagents, MCP servers and hooks it misses. */
+  itemGaps: ItemGaps[];
   /** Instruction files in the project that no agent loads from this launch directory. */
   unreachable: string[];
   findings: Finding[];
@@ -52,8 +66,9 @@ export function analyze(
   topics: Topic[] = [],
   opts: AnalyzeOptions = {},
 ): Analysis {
+  const wantItems = opts.agents !== undefined && opts.agents.length > 0;
   const agents: AgentReport[] = sortAgents(specs).map((spec) => {
-    const sim = simulate(spec, project);
+    const sim = simulate(spec, project, { items: wantItems });
     const kinds = new Map<string, FileKind>();
     const kindOf = ruleKinds(spec);
     for (const f of [...sim.start, ...sim.conditional])
@@ -68,7 +83,14 @@ export function analyze(
     ];
     const followsSkillLinks =
       projectSkills.length > 0 && projectSkills.every((r) => r.symlinkedFolders !== undefined);
-    return { ...sim, kinds, skillDirs, skillDirsUpToRoot, followsSkillLinks };
+    return {
+      ...sim,
+      kinds,
+      skillDirs,
+      skillDirsUpToRoot,
+      followsSkillLinks,
+      support: itemSupport(spec),
+    };
   });
 
   const findings: Finding[] = agents.flatMap((a) => a.findings);
@@ -85,6 +107,18 @@ export function analyze(
     const catalog = skillCatalog(agents, project);
     for (const a of chosen) gaps.push(skillGaps(a, catalog, project));
     findings.push(...gapFindings(gaps, agents));
+  }
+  const otherGaps: ItemGaps[] = [];
+  if (selected) {
+    for (const kind of ITEM_KINDS) {
+      const items = (a: AgentReport) => (kind === "rule" ? ruleItems(a, project) : a.items);
+      const catalog = itemCatalog(kind, agents, items, project);
+      for (const a of chosen) otherGaps.push(itemGaps(a, kind, a.support, catalog));
+    }
+    // Agent by agent, in report order: the kinds of one agent together.
+    const order = new Map(chosen.map((a, i) => [a.id, i]));
+    otherGaps.sort((x, y) => (order.get(x.agent) ?? 0) - (order.get(y.agent) ?? 0));
+    findings.push(...itemFindings(otherGaps, agents));
   }
 
   const unreachable = findUnreachable(specs, agents, project);
@@ -103,6 +137,7 @@ export function analyze(
     allAgents: agents,
     selected,
     skillGaps: gaps,
+    itemGaps: otherGaps,
     unreachable,
     findings: merged,
     summary,

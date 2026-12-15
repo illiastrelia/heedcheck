@@ -59,3 +59,31 @@ https://docs.grok.com/build/agents-window/rules
   https://docs.grok.com/build/features/skills-plugins-marketplaces nor the changelog says whether a
   symlinked skill folder loads. Forum threads disagree. heedcheck therefore treats such a folder as
   not seen by these agents, and `fix` won't move a skill away from them behind a link.
+
+## Subagents, MCP servers and hooks (checked 2026-12-15, M9)
+
+Cursor (Agents Window):
+- Subagents: `.cursor/agents/` and `.claude/agents/` (`.grok/agents/` only with Third-Party
+  Imports), user `~/.cursor/agents/`, `~/.claude/agents/`; `name` defaults to the file name;
+  `.cursor` wins. https://docs.grok.com/build/agents-window/subagents
+- MCP: `.cursor/mcp.json`, `~/.cursor/mcp.json`; project wins.
+  https://docs.grok.com/build/agents-window/mcp
+- Hooks: `.cursor/hooks.json`, and Claude Code's `.claude/settings.local.json`,
+  `.claude/settings.json`, `~/.claude/settings.json` (Third-party hooks, on by default).
+  https://docs.grok.com/build/agents-window/hooks,
+  https://docs.grok.com/build/agents-window/reference/third-party-hooks
+
+Grok CLI:
+- Subagents: `.grok/agents/` and `~/.grok/agents/` exist, but the format, name rule and
+  precedence are not documented: `unmodelled: [agent]` (reported as "not checked").
+- MCP: `[mcp_servers]` in `.grok/config.toml` (cwd up to the git root) and `~/.grok/config.toml`;
+  also `.mcp.json`, `.cursor/mcp.json`, `~/.claude.json`, `~/.cursor/mcp.json` (compat, on by
+  default, below config.toml). https://docs.grok.com/build/features/mcp-servers
+- Hooks: `.grok/hooks/*.json`, `~/.grok/hooks/*.json`, and `.claude/settings.json`,
+  `.cursor/hooks.json`; project hooks need `/hooks-trust`.
+  https://docs.grok.com/build/features/hooks
+
+- Grok CLI MCP (review, 2026-12-15): the hooks page says the trust decision covers project MCP
+  servers too (`trust: true`); compat sources are "merged below config.toml", modelled below
+  the user `config.toml` as well; `~/.cursor/mcp.json` is not named on the MCP page and is not
+  modelled. `[compat.claude] mcps = false` turns the Claude sources off (not modelled).

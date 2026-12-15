@@ -1,0 +1,3 @@
+Nothing to fix automatically.
+Needs a person:
+  - ./.gemini/settings.json: MCP server "docs" for Copilot CLI: add it to .mcp.json under "mcpServers"

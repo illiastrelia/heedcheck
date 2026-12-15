@@ -128,7 +128,71 @@ export interface LimitRule extends RuleBase {
   in?: string[];
 }
 
-export type Rule = FilesRule | SubdirsRule | RulesDirRule | SkillsRule | ImportsRule | LimitRule;
+/**
+ * Subagent definitions: files in `dirs` (relative to each base directory). Nothing loads into the
+ * context; the agent can delegate to them by name.
+ */
+export interface AgentsDirRule extends RuleBase {
+  behaviour: "agents-dir";
+  base: Base;
+  dirs: string[];
+  /** File suffixes that count, longest first (`.agent.md` before `.md`). */
+  extensions: string[];
+  /** Look in subfolders too (default: top level only). */
+  recursive?: boolean;
+  /**
+   * How a definition's name is found:
+   * - `frontmatter`: `name` in YAML frontmatter (Markdown) or top-level `name` (TOML), else the
+   *   file name without its suffix;
+   * - `path`: the path below the folder without its suffix, `/` replaced by `--` (Copilot CLI).
+   */
+  name: "frontmatter" | "path";
+  /** File names starting with this are skipped (Gemini CLI: `_`). */
+  skipPrefix?: string;
+  /**
+   * Keys a definition must have to load (frontmatter or TOML). With any listed, frontmatter that
+   * isn't valid YAML also means the file is skipped, and `name` never falls back to the file.
+   */
+  requires?: string[];
+}
+
+/** MCP server configuration files: each server is an entry under `key`. */
+export interface McpConfigRule extends RuleBase {
+  behaviour: "mcp-config";
+  base: Base;
+  /** Paths relative to each base directory. */
+  files: string[];
+  format: "json" | "toml";
+  /** Key of the object that holds the servers, by name (`mcpServers`, `mcp_servers`). */
+  key: string;
+  /** Project servers wait for the user to trust the folder or approve them. */
+  trust?: boolean;
+  /** In each folder only the first of `files` present is read (Copilot CLI). */
+  firstFileOnly?: boolean;
+}
+
+/** Hook configuration: files (or every `*.json` in folders) with hooks under `key`, per event. */
+export interface HooksConfigRule extends RuleBase {
+  behaviour: "hooks-config";
+  base: Base;
+  files?: string[];
+  /** Folders whose `*.json` files each hold hooks. */
+  dirs?: string[];
+  format: "json" | "toml";
+  key: string;
+  trust?: boolean;
+}
+
+export type Rule =
+  | FilesRule
+  | SubdirsRule
+  | RulesDirRule
+  | SkillsRule
+  | ImportsRule
+  | LimitRule
+  | AgentsDirRule
+  | McpConfigRule
+  | HooksConfigRule;
 
 export interface Spec {
   id: string;
@@ -140,6 +204,8 @@ export interface Spec {
   /** Research notes for this spec, relative to the repository root. */
   notes: string;
   docs: string[];
+  /** Kinds the agent has that heedcheck can't model yet (undocumented format): not "missing". */
+  unmodelled?: ("rule" | "agent" | "mcp" | "hook")[];
   /** Documented headless command, for `heedcheck test` (M6). `{prompt}` is replaced. */
   headless?: { command: string[]; source: string; checked: string };
   rules: Rule[];

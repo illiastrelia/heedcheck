@@ -1,0 +1,12 @@
+heedcheck — fixture
+
+Grok CLI · Cursor (Grok Build)                        ≈3 tokens
+  ✓ ./AGENTS.md
+
+Subagents Grok CLI doesn't get
+  ? not checked: how Grok CLI finds subagents isn't documented
+
+MCP servers Grok CLI doesn't get
+  ✓ every MCP server the other agents get, in the same version
+
+No problems found.

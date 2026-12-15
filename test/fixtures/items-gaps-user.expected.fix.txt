@@ -1,0 +1,3 @@
+Nothing to fix automatically.
+Needs a person:
+  - ~/.cursor/mcp.json: MCP server "notes" for Codex CLI: add it to ~/.codex/config.toml as [mcp_servers.notes]

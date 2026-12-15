@@ -1,0 +1,17 @@
+# Copilot CLI reads .claude/agents and Claude Code's hooks, so with Copilot CLI chosen the Claude
+# subagent and hook are not missing. Its subagent id comes from the path. Gemini CLI's
+# .gemini/settings.json server is missing for Copilot CLI.
+agents: copilot
+home: false
+-- AGENTS.md --
+- Use pnpm.
+-- .claude/agents/reviewer.md --
+---
+name: reviewer
+description: Reviews a diff
+---
+Review the diff for bugs.
+-- .claude/settings.json --
+{ "hooks": { "PostToolUse": [ { "hooks": [ { "type": "command", "command": "pnpm lint --fix" } ] } ] } }
+-- .gemini/settings.json --
+{ "mcpServers": { "docs": { "command": "uvx", "args": ["docs-mcp"] } } }

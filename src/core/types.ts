@@ -50,6 +50,27 @@ export interface SkippedFile {
   reason: string;
 }
 
+/** Kinds of things an agent gets besides its context files: rules, subagents, MCP, hooks. */
+export type ItemKind = "rule" | "agent" | "mcp" | "hook";
+
+/** One rule, subagent, MCP server or hook an agent gets. */
+export interface ConfigItem {
+  kind: ItemKind;
+  /** Rule file stem, subagent name, MCP server name, or the command a hook runs. */
+  name: string;
+  /** Absolute path of the file that defines it. */
+  file: string;
+  /** Id of the spec rule that found it. */
+  rule: string;
+  /**
+   * What decides whether two items with one name are the same: rule or subagent body, a server's
+   * command and arguments or URL, a hook's command. Never secrets (no env or header values).
+   */
+  compare: string;
+  /** Short description, never secret: a hook's event (empty for other kinds). */
+  label: string;
+}
+
 export interface AgentResult {
   id: string;
   name: string;
@@ -59,4 +80,6 @@ export interface AgentResult {
   skipped: SkippedFile[];
   /** Approximate tokens of the start set. */
   tokens: number;
+  /** Subagents, MCP servers and hooks it gets (rules are files: see `start` and `conditional`). */
+  items: ConfigItem[];
 }

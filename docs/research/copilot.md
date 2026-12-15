@@ -40,3 +40,21 @@ Cloud agent ("nearest AGENTS.md wins") and code review are candidates for later 
   configured root", https://github.com/github/copilot-cli/blob/main/changelog.md (1.0.62); 1.0.68
   stops duplicate parse errors from symlinked scan roots. The documentation pages say nothing about
   symlinks; the changelog is the source.
+
+## Subagents, MCP servers and hooks (checked 2026-12-15, M9)
+
+- Subagents: `.github/agents/` then `.claude/agents/` (cwd up to the git root, recursive since
+  1.0.55), `~/.copilot/agents/`; the id is the path below `agents/` without `.agent.md`/`.md`,
+  `/` as `--`; first loaded wins. cli-command-reference ("Custom agent locations"); `~/.claude/`
+  agents stopped loading in 1.0.36.
+- MCP: `.mcp.json` and `.github/mcp.json` (cwd up to the git root, folder trust; `.mcp.json`
+  hides `.github/mcp.json` in one folder since 1.0.108), `~/.copilot/mcp-config.json`.
+  cli-command-reference ("MCP server loading priority").
+- Hooks: `.github/hooks/*.json`, `hooks` in `.github/copilot/settings{,.local}.json` and in
+  Claude Code's `.claude/settings{,.local}.json` (1.0.12); `~/.copilot/hooks/*.json`,
+  `~/.copilot/settings.json`. https://docs.github.com/en/copilot/reference/hooks-reference
+- Commands: reads `.claude/commands/*.md` as a lower-priority skill format; not modelled.
+
+- Subagent precedence (review, 2026-12-15): `~/.copilot/agents/` has priority 1, then every
+  project `.github/agents/` before any `.claude/agents/` (deepest first): modelled as three
+  rules in that order. Agents need no `name` (the id is the path).

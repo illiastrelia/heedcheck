@@ -1,5 +1,6 @@
 import { lstatSync, readdirSync, realpathSync } from "node:fs";
 import path from "node:path";
+import { KIND_WORDS, shortName } from "../check/gaps.ts";
 import type { AgentReport, Analysis } from "../check/index.ts";
 import type { SkillCopy } from "../check/skills.ts";
 import { comparePaths, isInside, toPosix } from "../core/paths.ts";
@@ -323,6 +324,32 @@ export function planFixes(analysis: Analysis, reanalyze?: Reanalyze): Plan {
         suggestions.push({
           file: d.mine.dir,
           text: `skill "${d.name}" differs from ${rel(project, d.other.dir)}; keep one copy and make the other a symlink to it, or delete it`,
+        });
+      }
+    }
+
+    // 7. Rules, subagents, MCP servers and hooks: advice only (their formats differ per agent).
+    for (const g of a.itemGaps) {
+      const agent = a.allAgents.find((x) => x.id === g.agent);
+      if (!agent) continue;
+      const words = KIND_WORDS[g.kind];
+      for (const m of g.missing) {
+        const what = `${words.one} "${shortName(g.kind, m.name)}"`;
+        const text =
+          g.support === "no"
+            ? g.kind === "rule"
+              ? `${agent.name} has no rules: put what ${what} says in AGENTS.md if it always applies, or make it a skill`
+              : `${agent.name} has no ${words.many}; ${what} can't reach it`
+            : `${what} for ${agent.name}: ${(
+                (m.user ? agent.support.userTarget : agent.support.target)[g.kind] ??
+                  `set it up where ${agent.name} reads ${words.many}`
+              ).replace("<name>", g.kind === "hook" ? "hooks" : m.name)}`;
+        suggestions.push({ file: m.file, text });
+      }
+      for (const d of g.differs) {
+        suggestions.push({
+          file: d.mine.file,
+          text: `${words.one} "${shortName(g.kind, d.name)}" differs from ${rel(project, d.other.file)}; keep one version for every agent`,
         });
       }
     }

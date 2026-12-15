@@ -49,3 +49,19 @@ matches the cloud surface.
   doesn't find skills in symlinked directories") is open; a comment on 2.1.212 says linked folders
   are skipped. heedcheck follows the docs. A symlinked `.claude/skills` directory itself is not
   documented and is not modelled.
+
+## Subagents, MCP servers and hooks (checked 2026-12-15, M9)
+
+- Subagents: `.claude/agents/` (recursive) from cwd up to the repo root, nearest wins;
+  `~/.claude/agents/`; Markdown with frontmatter, `name` and `description` required.
+  https://code.claude.com/docs/en/sub-agents
+- MCP: `.mcp.json` "in project root" (`mcpServers`), approval needed in interactive sessions;
+  user scope in `~/.claude.json` (top-level `mcpServers`; the local scope under
+  `projects["<path>"]` is not modelled). Same name: local > project > user, whole entry.
+  `${VAR}` expansion. https://code.claude.com/docs/en/mcp. Whether `.mcp.json` is looked up in
+  parent folders is not documented.
+- Hooks: `hooks` in `.claude/settings.json` (read from the primary working directory),
+  `.claude/settings.local.json` (repo root since 2.1.211), `~/.claude/settings.json`; held until
+  the workspace is trusted in interactive sessions. https://code.claude.com/docs/en/hooks,
+  https://code.claude.com/docs/en/settings
+- Slash commands merged into skills in 2.1.3; not modelled separately (decision, M9).

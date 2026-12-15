@@ -13,6 +13,8 @@ headless:
   command: [grok, -p, "{prompt}", --output-format, plain]
   source: https://docs.grok.com/build/cli/headless-scripting
   checked: 2026-12-12
+# Subagents (.grok/agents) exist, but their format and name rules are not documented.
+unmodelled: [agent]
 rules:
   - id: global
     behaviour: files
@@ -86,3 +88,65 @@ rules:
     dirs: [.grok/skills, .agents/skills]
     source: https://docs.grok.com/build/features/skills-plugins-marketplaces
     checked: 2026-12-12
+  - id: mcp
+    behaviour: mcp-config
+    base: root-to-launch
+    files: [.grok/config.toml]
+    format: toml
+    trust: true
+    key: mcp_servers
+    source: https://docs.grok.com/build/features/mcp-servers
+    checked: 2026-12-15
+  - id: user-mcp
+    behaviour: mcp-config
+    base: home
+    files: [.grok/config.toml]
+    format: toml
+    key: mcp_servers
+    source: https://docs.grok.com/build/features/mcp-servers
+    checked: 2026-12-15
+  - id: compat-mcp
+    behaviour: mcp-config
+    base: project-root
+    files: [.mcp.json, .cursor/mcp.json]
+    format: json
+    trust: true
+    key: mcpServers
+    note: "compat sources (on by default), merged below config.toml; the trust decision covers project MCP servers (hooks page)"
+    source: https://docs.grok.com/build/features/mcp-servers
+    checked: 2026-12-15
+  - id: user-compat-mcp
+    behaviour: mcp-config
+    base: home
+    files: [.claude.json]
+    format: json
+    key: mcpServers
+    source: https://docs.grok.com/build/features/mcp-servers
+    checked: 2026-12-15
+  - id: hooks
+    behaviour: hooks-config
+    base: project-root
+    dirs: [.grok/hooks]
+    format: json
+    key: hooks
+    trust: true
+    note: trusted with /hooks-trust or --trust
+    source: https://docs.grok.com/build/features/hooks
+    checked: 2026-12-15
+  - id: compat-hooks
+    behaviour: hooks-config
+    base: project-root
+    files: [.claude/settings.json, .cursor/hooks.json]
+    format: json
+    key: hooks
+    trust: true
+    source: https://docs.grok.com/build/features/hooks
+    checked: 2026-12-15
+  - id: user-hooks
+    behaviour: hooks-config
+    base: home
+    dirs: [.grok/hooks]
+    format: json
+    key: hooks
+    source: https://docs.grok.com/build/features/hooks
+    checked: 2026-12-15

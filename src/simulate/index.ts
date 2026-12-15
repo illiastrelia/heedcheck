@@ -6,6 +6,7 @@ import { estimateTokens } from "../core/tokens.ts";
 import type {
   AgentResult,
   ConditionalFile,
+  ConfigItem,
   Finding,
   LoadedFile,
   SkippedFile,
@@ -13,6 +14,7 @@ import type {
 import { chain, ignoredByGitignore, type Project } from "../discover/index.ts";
 import { parseFrontmatter } from "../parse/frontmatter.ts";
 import { findImports } from "../parse/imports.ts";
+import { collectItems } from "./items.ts";
 import type {
   Base,
   FilesRule,
@@ -41,7 +43,7 @@ interface State {
 }
 
 /** Applies one agent's spec to a project. Reads files only through `project`. */
-export function simulate(spec: Spec, project: Project): Simulation {
+export function simulate(spec: Spec, project: Project, opts: { items?: boolean } = {}): Simulation {
   const st: State = {
     spec,
     project,
@@ -74,7 +76,29 @@ export function simulate(spec: Spec, project: Project): Simulation {
     skipped: finalSkipped(st),
     tokens: st.start.reduce((n, f) => n + f.tokens, 0),
     findings: st.findings,
+    items: opts.items ? itemsWithFindings(spec, project, st) : [],
   };
+}
+
+/**
+ * Subagents, MCP servers and hooks, only when asked for (they are compared only for chosen
+ * agents, and config files such as ~/.claude.json can be large). A config file that doesn't
+ * parse is reported, so a server missing because of it isn't a mystery.
+ */
+function itemsWithFindings(spec: Spec, project: Project, st: State): ConfigItem[] {
+  const { items, unreadable } = collectItems(spec, project);
+  for (const file of unreadable) {
+    st.findings.push(
+      finding(
+        st,
+        "unreadable-config",
+        "info",
+        file,
+        "could not parse this file, so its MCP servers and hooks are left out",
+      ),
+    );
+  }
+  return items;
 }
 
 function apply(rule: Rule, st: State): void {

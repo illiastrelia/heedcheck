@@ -37,3 +37,14 @@ default on), lexicographic sorting of project paths.
   https://github.com/google-gemini/gemini-cli/pull/18295).
 - Caveat: when two scanned roots lead to the same folder (`.gemini` linked to `.agents`), Gemini
   CLI lists the skill twice with a conflict warning (issue 28944, closed as not planned).
+
+## Subagents, MCP servers and hooks (checked 2026-12-15, M9)
+
+- Subagents: `.gemini/agents/*.md` (cwd, flat, `_`-prefixed skipped) and `~/.gemini/agents/`;
+  `name` and `description` required. docs/core/subagents.md; packages/core/src/agents/.
+- MCP: `mcpServers` in `.gemini/settings.json` (cwd per the source, "project root" per the docs)
+  and `~/.gemini/settings.json`; untrusted folders don't connect MCP servers.
+  docs/tools/mcp-server.md, docs/reference/configuration.md.
+- Hooks: `hooks` in `.gemini/settings.json` and `~/.gemini/settings.json`; event names differ
+  from Claude Code (`BeforeTool`). docs/hooks/index.md.
+- No rules folder: everything is GEMINI.md (or the configured context file).

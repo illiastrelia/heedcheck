@@ -1,0 +1,12 @@
+# User-level items get their own block: a server in ~/.cursor/mcp.json that Codex CLI doesn't
+# have, and a Cursor user rule-less setup. Comments and trailing commas are accepted in JSON.
+agents: codex
+-- AGENTS.md --
+- Use pnpm.
+-- ~/.cursor/mcp.json --
+{
+  // personal servers
+  "mcpServers": {
+    "notes": { "command": "notes-mcp", },
+  },
+}
