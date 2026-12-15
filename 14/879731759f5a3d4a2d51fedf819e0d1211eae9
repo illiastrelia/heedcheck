@@ -1,0 +1,31 @@
+docs/research/codex.md
+  4008f72f9ed0e0fd 73-74,77-82
+
+specs/agents/codex.yaml
+  4008f72f9ed0e0fd 48-49
+
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "base_commit_sha": "38cb1be2b8dbe7daf386b7b403454448079ce009",
+  "prompts": {
+    "4008f72f9ed0e0fd": {
+      "tool": "claude_code",
+      "id": "446367e4-a125-4801-ae17-6bb0fd0d1b99",
+      "model": "unknown",
+      "author": {
+        "human": "Illia Strelia <illia.strelia.dev@gmail.com>"
+      },
+      "total_additions": 10,
+      "total_deletions": 6,
+      "sparkey": {
+        "attribution_precision": "commit"
+      }
+    }
+  },
+  "sparkey": {
+    "client_version": ""
+  }
+}
+Sparkey-Session-Id: 446367e4-a125-4801-ae17-6bb0fd0d1b99
+Sparkey-Contributor-Uuid: d9a3787c-63f0-416c-8306-ba2528498286
