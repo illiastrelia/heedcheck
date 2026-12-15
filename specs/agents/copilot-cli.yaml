@@ -118,6 +118,7 @@ rules:
     format: json
     key: mcpServers
     trust: true
+    firstFileOnly: true
     since: 1.0.61
     note: folder trust required; .mcp.json hides .github/mcp.json in one folder
     source: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference

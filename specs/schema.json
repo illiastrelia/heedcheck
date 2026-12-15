@@ -173,6 +173,7 @@
             "format": { "enum": ["json", "toml"] },
             "key": { "type": "string", "minLength": 1 },
             "trust": { "type": "boolean" },
+            "firstFileOnly": { "type": "boolean" },
             "id": true,
             "source": true,
             "checked": true,

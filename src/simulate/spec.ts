@@ -162,6 +162,8 @@ export interface McpConfigRule extends RuleBase {
   key: string;
   /** Project servers wait for the user to trust the folder or approve them. */
   trust?: boolean;
+  /** In each folder only the first of `files` present is read (Copilot CLI). */
+  firstFileOnly?: boolean;
 }
 
 /** Hook configuration: files (or every `*.json` in folders) with hooks under `key`, per event. */

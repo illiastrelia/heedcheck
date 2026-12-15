@@ -67,7 +67,9 @@ function agentsDir(rule: AgentsDirRule, project: Project): ConfigItem[] {
         let body = text;
         if (ext.endsWith(".toml")) {
           const data = tomlOf(text);
-          if (rule.name === "frontmatter" && typeof data?.name === "string") name = data.name;
+          // A definition that doesn't parse is not a subagent the agent can use.
+          if (data === null) continue;
+          if (rule.name === "frontmatter" && typeof data.name === "string") name = data.name;
           body =
             typeof data?.developer_instructions === "string" ? data.developer_instructions : "";
         } else {
@@ -94,8 +96,9 @@ function agentsDir(rule: AgentsDirRule, project: Project): ConfigItem[] {
 function mcpConfig(rule: McpConfigRule, project: Project): ConfigItem[] {
   const out: ConfigItem[] = [];
   for (const base of nearestFirst(rule, project)) {
-    for (const f of rule.files) {
-      const file = path.join(base, f);
+    // With firstFileOnly, the first file present in a folder hides the others there.
+    const present = rule.files.map((f) => path.join(base, f)).filter((f) => project.exists(f));
+    for (const file of rule.firstFileOnly ? present.slice(0, 1) : present) {
       const data = readConfig(project, file, rule.format);
       const servers = data?.[rule.key];
       if (!isObject(servers)) continue;
@@ -153,7 +156,8 @@ function hooksConfig(rule: HooksConfigRule, project: Project): ConfigItem[] {
         for (const command of hookCommands(hooks[event])) {
           out.push({
             kind: "hook",
-            name: command,
+            // The name is shown in reports: never with the user's home path in it (hard rule 6).
+            name: withoutHome(command, project.realHome),
             file,
             rule: rule.id,
             compare: command,
@@ -229,15 +233,46 @@ export function jsoncOf(text: string): Record<string, unknown> | null {
     } else out += c;
   }
   try {
-    const data: unknown = JSON.parse(out.replace(/^﻿/, "").replace(/,(\s*[}\]])/g, "$1"));
+    const data: unknown = JSON.parse(withoutTrailingCommas(out.replace(/^﻿/, "")));
     return isObject(data) ? data : null;
   } catch {
     return null;
   }
 }
 
+/** Drops a comma that only whitespace separates from `}` or `]`, outside strings. */
+function withoutTrailingCommas(text: string): string {
+  let out = "";
+  let inString = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i] as string;
+    if (inString) {
+      out += c;
+      if (c === "\\") out += text[++i] ?? "";
+      else if (c === '"') inString = false;
+      continue;
+    }
+    if (c === '"') inString = true;
+    if (c === ",") {
+      let j = i + 1;
+      while (j < text.length && /\s/.test(text[j] as string)) j++;
+      if (text[j] === "}" || text[j] === "]") continue;
+    }
+    out += c;
+  }
+  return out;
+}
+
 function isObject(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
+}
+
+/** A command with the home directory written as `~` (also with forward slashes on Windows). */
+export function withoutHome(command: string, home: string | null): string {
+  if (home === null || home === "") return command;
+  let out = command;
+  for (const h of new Set([home, home.split(path.sep).join("/")])) out = out.split(h).join("~");
+  return out;
 }
 
 /** Text compared for equality: line endings and surrounding blank space don't count. */

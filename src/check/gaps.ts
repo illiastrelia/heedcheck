@@ -105,7 +105,8 @@ export function itemSupport(spec: Spec): ItemSupport {
 export function ruleItems(agent: AgentReport, project: Project): ConfigItem[] {
   const out: ConfigItem[] = [];
   for (const f of [...agent.start, ...agent.conditional]) {
-    if (agent.kinds.get(f.file) !== "rule") continue;
+    // A file a rule imports comes with that rule; it isn't a rule of its own.
+    if (agent.kinds.get(f.file) !== "rule" || f.importedFrom) continue;
     const base = path.basename(f.file);
     const name = base.replace(/(\.instructions\.md|\.mdc|\.md)$/, "");
     const text = project.read(f.file) ?? "";
