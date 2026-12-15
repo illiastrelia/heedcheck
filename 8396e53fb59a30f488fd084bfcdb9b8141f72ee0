@@ -1,0 +1,43 @@
+specs/agents/copilot-cli.yaml
+  f861fcb8cc27a4d5 121
+
+specs/schema.json
+  f861fcb8cc27a4d5 176
+
+src/check/gaps.ts
+  f861fcb8cc27a4d5 108-109
+
+src/simulate/items.ts
+  f861fcb8cc27a4d5 70-72,99-101,159-160,236,243-265,270-277
+
+src/simulate/spec.ts
+  f861fcb8cc27a4d5 165-166
+
+test/items.test.ts
+  f861fcb8cc27a4d5 1-2,56-148
+
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "base_commit_sha": "5247c3e052c11ab5e8f0873bda873b43f6f41f5d",
+  "prompts": {
+    "f861fcb8cc27a4d5": {
+      "tool": "claude_code",
+      "id": "8593115f-6f0a-4155-926c-484af766a77c",
+      "model": "unknown",
+      "author": {
+        "human": "Illia Strelia <illia.strelia.dev@gmail.com>"
+      },
+      "total_additions": 141,
+      "total_deletions": 7,
+      "sparkey": {
+        "attribution_precision": "commit"
+      }
+    }
+  },
+  "sparkey": {
+    "client_version": ""
+  }
+}
+Sparkey-Session-Id: 8593115f-6f0a-4155-926c-484af766a77c
+Sparkey-Contributor-Uuid: d9a3787c-63f0-416c-8306-ba2528498286
