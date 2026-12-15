@@ -70,13 +70,16 @@ in each directory from cwd to the repo root; nothing on depth. The loader, opena
   (https://github.com/openai/codex/blob/709e721fb1c718dc7c5d126693015fa08b3497b7/codex-rs/ext/skills/src/loader/discovery_tests.rs#L98-L119): at most 6 folders between
   `.agents/skills` and `SKILL.md`.
 - Every `SKILL.md` in the walk is a skill, including one inside another skill's folder
-  (discovery.rs#L140-L152; open issue https://github.com/openai/codex/issues/22275). heedcheck
-  lists both for Codex; the skill-gaps check still treats the inner one as part of the outer skill.
+  (discovery.rs#L140-L152). heedcheck lists both for Codex; the skill-gaps check still treats the
+  inner one as part of the outer skill.
 - Hidden folders are pruned (`prune_hidden_directories`, discovery.rs#L74, #L178-L190); already
   modelled for every agent.
-- Not modelled: the per-root limits `MAX_SKILLS_DIRS_PER_ROOT = 2000` and 20,000 entries; directory
-  symlinks below the first level (`follow_directory_symlinks`, discovery.rs#L73: heedcheck follows
-  only top-level symlinked skill folders).
+- Not modelled: the per-root limits `MAX_SKILLS_DIRS_PER_ROOT = 2000` and 20,000 entries. Codex
+  follows directory symlinks at every level of the walk (`follow_directory_symlinks`,
+  discovery.rs#L73), so it also finds `SKILL.md` files deeper inside a symlinked folder (for
+  example `.agents/skills/pack -> …` holding `pack/foo/SKILL.md`, or a skill nested inside a
+  symlinked skill: open issue https://github.com/openai/codex/issues/22275). heedcheck reads only
+  `<link>/SKILL.md` of each top-level symlinked folder, and follows no deeper symlinks.
 - Confirmed on a real repo (2026-12-16): a Codex session's injected skill list contained a skill at
   `.agents/skills/<group>/<skill>/SKILL.md`.
 

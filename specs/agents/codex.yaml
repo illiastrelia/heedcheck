@@ -45,7 +45,8 @@ rules:
     source: https://github.com/openai/codex/blob/48056df0e4609ead93c7224c0a0d15f8aa107ecb/codex-rs/protocol/src/prompts/base_instructions/default.md
     checked: 2026-12-12
   # recursive, maxDepth: the docs don't say; the loader walks .agents/skills recursively, up to
-  # MAX_SCAN_DEPTH = 6 folders, skipping hidden folders (checked 2026-12-16; docs/research/codex.md):
+  # MAX_SCAN_DEPTH = 6 folders, skipping hidden folders; it also walks into symlinked folders, which
+  # heedcheck doesn't (checked 2026-12-16; docs/research/codex.md):
   # https://github.com/openai/codex/blob/709e721fb1c718dc7c5d126693015fa08b3497b7/codex-rs/ext/skills/src/loader/discovery.rs#L58-L75
   - id: skills
     behaviour: skills
