@@ -301,6 +301,80 @@ and review visible to Codex CLI without hiding them from Claude Code or Cursor.
 
 ---
 
+## M9 — Rules, subagents, MCP servers and hooks in the gaps (planned)
+
+**Goal:** the "doesn't get" section covers everything an agent receives besides instructions,
+not only skills: rules, subagents, MCP servers and hooks. For each chosen agent you see what
+other agents get that it doesn't, and what it gets in a different version.
+
+Decisions (maintainer, 2026-12-15): rules, subagents, MCP servers and hooks; slash commands are
+left out (Claude Code merged them into skills, Codex CLI removed them, Copilot CLI and Grok CLI
+read `.claude/commands` as skills). `fix` gives advice only for these kinds (formats differ:
+JSON or TOML, different fields and event names). MCP servers compare by name, then command,
+args and url; env values and tokens are never compared or printed. A kind an agent doesn't
+support at all is listed with advice ("Codex CLI has no rules folder; put an always-on rule in
+AGENTS.md").
+
+Research (2026-12-15, official docs, changelogs and source; notes go to `docs/research/`):
+each agent's project and user locations, format, how a name is derived, precedence, which other
+agents' files it reads (Copilot CLI and Cursor read `.claude/agents`; Copilot CLI, Cursor and
+Grok CLI read hooks from `.claude/settings.json`; Grok CLI reads `.mcp.json` and
+`.cursor/mcp.json`; Copilot CLI reads `.mcp.json`), trust gates and symlinks. Anything only
+"unknown" is not modelled.
+
+### Specs and simulation
+
+- [ ] New behaviours, each with `source` and `checked` per rule (hard rule 3), in the schema:
+  - `agents-dir`: subagent definitions (Markdown with frontmatter, or TOML for Codex CLI), with
+    the name rule (frontmatter `name`, file stem, or Copilot's path-derived id), recursion and
+    the bases each agent scans
+  - `mcp-config`: MCP server files (`.mcp.json`, `.cursor/mcp.json`, `.gemini/settings.json`,
+    `.codex/config.toml`, `.grok/config.toml`, `.github/mcp.json`, user files), the key that
+    holds servers, and precedence (whole entry vs Codex's field-by-field merge)
+  - `hooks-config`: hook files and keys (`.claude/settings*.json`, `.codex/hooks.json`,
+    `.gemini/settings.json`, `.github/hooks/*.json`, `.cursor/hooks.json`, `.grok/hooks/*.json`)
+- [ ] Rules reuse the existing `rules-dir` behaviour (no new research)
+- [ ] Trust: project MCP servers and hooks load only after the user trusts or approves them in
+      most agents; the report says "after you trust the folder" instead of guessing the state
+- [ ] TOML parsing for Codex CLI and Grok CLI configs: a library checked for size and
+      dependencies first (hard rule 7), bundled like the others
+
+### Gaps
+
+- [ ] One catalog per kind, keyed by name: skills (M8), rules (file name), subagents (agent
+      name), MCP servers (server name), hooks (the hook files an agent reads, and per event the
+      commands they run)
+- [ ] missing (`✗`), differs (`≠`), identical (silent), as for skills. Comparison per kind:
+      rules and subagents by file content when the format matches; MCP by command, args and url
+      (normalised across JSON and TOML; env and header values never compared or printed); hooks
+      by the commands they run
+- [ ] "not supported" rows: a kind the agent has no mechanism for, with advice
+- [ ] Findings `rule-missing`, `agent-missing`, `mcp-missing`, `mcp-differs`, `hook-missing`
+      (warnings, like the skill ones); SARIF rules; JSON `gaps` per agent and kind (`skillGaps`
+      kept for compatibility)
+- [ ] Text report: one section per chosen agent, grouped by kind, empty kinds hidden; user-level
+      items in their own block, collapsed past ten unless `--verbose`
+
+### `fix`
+
+- [ ] Advice only for the new kinds, under "Needs a person": where the item would go for the
+      chosen agent and in what form (file path, key, field names)
+
+### Tests and docs
+
+- [ ] Fixtures per kind: missing, differs, identical (silent), read from another agent's folder
+      (Copilot CLI reading `.claude/agents`), not supported, user-level block; JSON and TOML MCP
+      configs; secrets in env never appear in output
+- [ ] README, `docs/design.md`, `docs/research/*`, CHANGELOG, the `heedcheck` skill
+- [ ] Independent review (`review-milestone`), then release 0.2.0 (M8 + M9) from Actions
+
+**Done when:** in a repo with a Cursor rule, a Claude Code subagent, an MCP server in
+`.mcp.json` and a hook in `.claude/settings.json`, `heedcheck --agents codex` lists each one
+Codex CLI doesn't get (with advice where Codex CLI has no such mechanism), stays silent about
+items Codex CLI gets in the same version, and never prints an env value or token.
+
+---
+
 ## Later
 
 - More agents through spec files alone (OpenCode, Aider, Windsurf, …)
