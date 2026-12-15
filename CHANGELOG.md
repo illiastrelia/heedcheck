@@ -5,6 +5,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-15
+
 ### Added
 
 - `--agents <names>` for the report, `fix`, `badge` and `--ci` (it was `test` only), with
@@ -22,6 +24,15 @@ and versions follow [Semantic Versioning](https://semver.org/).
   arguments or URL, never by env or header values. `fix` advises where each item would go.
 - Skill folders that are symlinks are followed for the agents documented to do so (Claude Code,
   Codex CLI, Gemini CLI, Copilot CLI), each with its source in the spec.
+- `unreadable-config` (info): an MCP or hooks config file that doesn't parse is reported instead
+  of counting as empty.
+
+### Changed
+
+- `heedcheck test --agents` keeps every agent's files in the canary inventory, so files other
+  agents load stay checked as not loaded.
+- `smol-toml` (bundled, dev dependency) reads Codex CLI and Grok CLI TOML configs; still no
+  runtime dependencies.
 
 ## [0.1.2] - 2026-12-13
 
@@ -58,7 +69,8 @@ First release.
 - `heedcheck test`: optional canary compliance tests against installed agents, in a temporary
   copy, with deterministic checks.
 
-[Unreleased]: https://github.com/illiastrelia/heedcheck/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/illiastrelia/heedcheck/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/illiastrelia/heedcheck/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/illiastrelia/heedcheck/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/illiastrelia/heedcheck/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/illiastrelia/heedcheck/releases/tag/v0.1.0

@@ -213,7 +213,7 @@ Ctrl-C. ✓ (Claude Code and Codex CLI; Ctrl-C cleanup tested)
 
 ---
 
-## M8 — Your agents and their skill gaps (in review)
+## M8 — Your agents and their skill gaps (done 2026-12-15, released in 0.2.0)
 
 **Goal:** tell heedcheck which agents you use, and see at a glance which skills they don't get:
 skills that sit in another agent's folder (`.cursor/skills`, `.claude/skills`, …) and skills
@@ -292,7 +292,7 @@ are warnings.
 - [x] Fix fixtures: move + symlink; the copy fallback; a folder with nested files; refusal when
       the target name is taken by a different skill
 - [x] README (choosing agents, the gaps section), `skills/heedcheck/` skill, CHANGELOG
-- [ ] Independent review (`review-milestone`), then release 0.2.0 from Actions
+- [x] Independent review (`review-milestone`), then release 0.2.0 from Actions
 
 **Done when:** in a repo with `.claude/skills/deploy`, `.cursor/skills/review` and differing
 copies of `lint`, `heedcheck --agents codex` lists deploy and review as missing and lint as
@@ -301,7 +301,7 @@ and review visible to Codex CLI without hiding them from Claude Code or Cursor.
 
 ---
 
-## M9 — Rules, subagents, MCP servers and hooks in the gaps (in review)
+## M9 — Rules, subagents, MCP servers and hooks in the gaps (done 2026-12-15, released in 0.2.0)
 
 **Goal:** the "doesn't get" section covers everything an agent receives besides instructions,
 not only skills: rules, subagents, MCP servers and hooks. For each chosen agent you see what
@@ -367,7 +367,7 @@ Grok CLI read hooks from `.claude/settings.json`; Grok CLI reads `.mcp.json` and
       (Copilot CLI reading `.claude/agents`), not supported, user-level block; JSON and TOML MCP
       configs; secrets in env never appear in output
 - [x] README, `docs/design.md`, `docs/research/*`, CHANGELOG, the `heedcheck` skill
-- [ ] Independent review (`review-milestone`), then release 0.2.0 (M8 + M9) from Actions
+- [x] Independent review (`review-milestone`), then release 0.2.0 (M8 + M9) from Actions
 
 **Done when:** in a repo with a Cursor rule, a Claude Code subagent, an MCP server in
 `.mcp.json` and a hook in `.claude/settings.json`, `heedcheck --agents codex` lists each one

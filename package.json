@@ -1,6 +1,6 @@
 {
   "name": "heedcheck",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Check that every coding agent actually loads your CLAUDE.md, AGENTS.md, Cursor rules and skills, and that it obeys them.",
   "license": "MIT",
   "repository": {
