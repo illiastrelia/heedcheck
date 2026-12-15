@@ -1,0 +1,17 @@
+1 fix:
+  1. Move skill "deploy" to ./.agents/skills/deploy so Codex CLI gets it; link ./.claude/skills/deploy to it
+
+diff --git a/.claude/skills/deploy/SKILL.md b/.agents/skills/deploy/SKILL.md
+similarity index 100%
+rename from .claude/skills/deploy/SKILL.md
+rename to .agents/skills/deploy/SKILL.md
+diff --git a/.claude/skills/deploy b/.claude/skills/deploy
+new file mode 120000
+--- /dev/null
++++ b/.claude/skills/deploy
+@@ -0,0 +1 @@
++../../.agents/skills/deploy
+\ No newline at end of file
+
+Before → after
+  warnings  1 → 0

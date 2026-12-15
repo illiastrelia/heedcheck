@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "tool": {
+    "name": "heedcheck",
+    "version": "0.1.2"
+  },
+  "launch": ".",
+  "root": ".",
+  "home": false,
+  "agents": [
+    {
+      "id": "grok-cli",
+      "name": "Grok CLI",
+      "vendor": "Cursor (Grok Build)",
+      "tokens": 3,
+      "start": [
+        {
+          "path": "./AGENTS.md",
+          "kind": "instructions",
+          "rule": "project",
+          "tokens": 3
+        }
+      ],
+      "conditional": [],
+      "notLoaded": []
+    },
+    {
+      "id": "codex",
+      "name": "Codex CLI",
+      "vendor": "OpenAI",
+      "tokens": 3,
+      "start": [
+        {
+          "path": "./AGENTS.md",
+          "kind": "instructions",
+          "rule": "project",
+          "tokens": 3
+        }
+      ],
+      "conditional": [],
+      "notLoaded": []
+    }
+  ],
+  "unreachable": [],
+  "selected": [
+    "codex",
+    "grok-cli"
+  ],
+  "skillGaps": [
+    {
+      "agent": "grok-cli",
+      "missing": [
+        {
+          "name": "deploy",
+          "path": "./.cursor/skills/deploy",
+          "seenBy": [
+            "cursor"
+          ]
+        }
+      ],
+      "differs": []
+    },
+    {
+      "agent": "codex",
+      "missing": [
+        {
+          "name": "deploy",
+          "path": "./.cursor/skills/deploy",
+          "seenBy": [
+            "cursor"
+          ]
+        }
+      ],
+      "differs": []
+    }
+  ],
+  "findings": [
+    {
+      "check": "skill-missing",
+      "severity": "warning",
+      "agents": [
+        "grok-cli",
+        "codex"
+      ],
+      "path": "./.cursor/skills/deploy/SKILL.md",
+      "message": "skill \"deploy\" is in no folder this agent reads; seen by Cursor"
+    }
+  ],
+  "summary": {
+    "error": 0,
+    "warning": 1,
+    "info": 0
+  }
+}

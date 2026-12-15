@@ -114,6 +114,8 @@ interface Candidate {
   title: string;
   edits: [string, string | null][];
   moves?: Move[];
+  /** For share-skill: the skill's name, whose other gaps may change without getting worse. */
+  skill?: string;
 }
 
 /** Plans every safe fix. Pure apart from lstat/realpath checks; nothing is written. */
@@ -183,10 +185,10 @@ export function planFixes(analysis: Analysis, reanalyze?: Reanalyze): Plan {
       const next = new Map(overlay.edits);
       for (const [file, after] of edits) next.set(file, after);
       const after = reanalyze(withEdits(project, next, [...moves, ...newMoves]));
-      const worse = regression(current, after, next, project, c.id);
+      const worse = regression(current, after, next, project, c.id, c.skill);
       if (worse) {
         skipNotes.push({
-          file: edits[0]?.[0] ?? root,
+          file: edits[0]?.[0] ?? newMoves[0]?.from ?? root,
           text: `skipped "${c.title}": it would ${worse}`,
         });
         return;
@@ -413,6 +415,7 @@ function regression(
   edits: Map<string, string | null>,
   project: Project,
   fixId: string,
+  skill?: string,
 ): string | null {
   // Every agent, chosen or not: a fix must not take anything from an agent someone else uses.
   for (const a of before.allAgents) {
@@ -452,8 +455,17 @@ function regression(
     return path.basename(file) === "CLAUDE.md" ? path.join(path.dirname(file), "AGENTS.md") : file;
   };
   const had = new Set(before.findings.flatMap((f) => [key(f), key(f, movedTo(f.file))]));
+  // Moving a skill re-words the gaps it leaves for agents it can't reach; not a new problem.
+  const sameSkillGap = (f: Finding) =>
+    skill !== undefined &&
+    (f.check === "skill-missing" || f.check === "skill-differs") &&
+    f.message.startsWith(`skill "${skill}" `);
   const added = after.findings.find(
-    (f) => !CONTENT_CHECKS.has(f.check) && f.check !== "no-instructions" && !had.has(key(f)),
+    (f) =>
+      !CONTENT_CHECKS.has(f.check) &&
+      f.check !== "no-instructions" &&
+      !sameSkillGap(f) &&
+      !had.has(key(f)),
   );
   return added ? `add a problem: ${plain(added, project)}` : null;
 }
@@ -482,11 +494,22 @@ function shareSkill(
   if (missing.length === 0) return null;
   const folder = path.basename(copy.dir);
   const reads = (agent: AgentReport, dir: string) => agent.skillDirs.includes(dir);
+  // The project root serves every launch directory for agents that walk up to it; a folder only
+  // read in the launch directory has to be there.
+  const placeFor = (agents: AgentReport[], dir: string) =>
+    agents.every((x) => x.skillDirsUpToRoot.includes(dir)) ? project.root : project.cwd;
   const shared = ".agents/skills";
   const dest = missing.some((x) => reads(x, shared))
     ? shared
     : (missing[0]?.skillDirs[0] as string);
-  const to = path.join(project.cwd, dest, folder);
+  const to = path.join(
+    placeFor(
+      missing.filter((x) => reads(x, dest)),
+      dest,
+    ),
+    dest,
+    folder,
+  );
   const links: string[] = [];
   const unreachable: string[] = [];
   // Agents that see the skill where it is now keep it through a link, unless they read `dest`.
@@ -502,15 +525,22 @@ function shareSkill(
     }
     links.push(copy.dir);
   }
+  const gain: AgentReport[] = [];
   for (const agent of missing) {
-    if (reads(agent, dest)) continue;
+    if (reads(agent, dest)) {
+      gain.push(agent);
+      continue;
+    }
     if (!agent.followsSkillLinks) {
       unreachable.push(agent.name);
       continue;
     }
-    const link = path.join(project.cwd, agent.skillDirs[0] as string, folder);
+    const dir = agent.skillDirs[0] as string;
+    const link = path.join(placeFor([agent], dir), dir, folder);
     if (!links.includes(link)) links.push(link);
+    gain.push(agent);
   }
+  if (gain.length === 0) return null;
   if (unreachable.length > 0) {
     suggestions.push({
       file: copy.dir,
@@ -522,12 +552,13 @@ function shareSkill(
     .filesIn(copy.dir, true)
     .map((f) => toPosix(path.relative(copy.dir, f)))
     .sort(comparePaths);
-  const names = missing.map((x) => x.name).join(", ");
+  const names = gain.map((x) => x.name).join(", ");
   return {
     id: "share-skill",
-    title: `Move skill "${copy.name}" to ${rel(project, to)} so ${names} ${missing.length === 1 ? "gets" : "get"} it${links.length > 0 ? `; link ${links.map((l) => rel(project, l)).join(", ")} to it` : ""}`,
+    title: `Move skill "${copy.name}" to ${rel(project, to)} so ${names} ${gain.length === 1 ? "gets" : "get"} it${links.length > 0 ? `; link ${links.map((l) => rel(project, l)).join(", ")} to it` : ""}`,
     edits: [],
     moves: [{ from: copy.dir, to, links: links.sort(comparePaths), files }],
+    skill: copy.name,
   };
 }
 
@@ -547,6 +578,8 @@ function moveProblem(m: Move, project: Project, writeRoot: string, planned: Move
   for (const l of m.links) {
     if (l !== m.from && taken(l)) return `${show(l)} already exists`;
     if (throughLink(path.dirname(l), writeRoot)) return `${show(l)} is inside a symlink`;
+    if (l !== m.from && ignoredByGitignore(project.root, l))
+      return `${show(l)} would be ignored by .gitignore`;
   }
   if (m.files.some((f) => project.isIgnored(path.join(m.from, f))))
     return `${show(m.from)} holds files ignored by .gitignore`;

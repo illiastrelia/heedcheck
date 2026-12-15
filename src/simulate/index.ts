@@ -332,7 +332,8 @@ function skills(rule: SkillsRule, st: State): void {
           const file = path.join(link, "SKILL.md");
           if (project.linkTarget(link) !== null && project.read(file) !== null) found.push(file);
         }
-        found.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+        const key = (p: string) => p.split(path.sep).join("/");
+        found.sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0));
       }
       for (const file of found) {
         const fm = parseFrontmatter(project.read(file) ?? "");

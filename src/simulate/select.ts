@@ -57,7 +57,8 @@ export function splitAgents(value: string): string[] {
 export function parseConfig(text: string): { agents?: string[] } | { error: string } {
   let data: unknown;
   try {
-    data = JSON.parse(text);
+    // Editors on Windows often save JSON with a byte-order mark.
+    data = JSON.parse(text.replace(/^\uFEFF/, ""));
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
     return { error: `${CONFIG_FILE} is not valid JSON: ${reason}` };
@@ -68,6 +69,10 @@ export function parseConfig(text: string): { agents?: string[] } | { error: stri
   const extra = Object.keys(data).filter((k) => k !== "agents" && k !== "$schema");
   if (extra.length > 0) {
     return { error: `${CONFIG_FILE}: unknown key ${extra.join(", ")}; only "agents" is supported` };
+  }
+  const schema = (data as { $schema?: unknown }).$schema;
+  if (schema !== undefined && typeof schema !== "string") {
+    return { error: `${CONFIG_FILE}: "$schema" must be a string` };
   }
   const agents = (data as { agents?: unknown }).agents;
   if (agents === undefined) return {};

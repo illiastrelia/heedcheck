@@ -172,6 +172,10 @@ A symlink is only left for an agent whose documentation says it follows a symlin
 (Claude Code, Codex CLI, Gemini CLI, Copilot CLI). If an agent that sees the skill today might not
 (Cursor, Grok CLI) and doesn't read the new folder, the skill is not moved. Where a symlink can't
 be created (Windows without Developer Mode), the folder is copied instead and `fix` says so.
+Claude Code documents symlinked skill folders, but an open issue
+([anthropics/claude-code#14836](https://github.com/anthropics/claude-code/issues/14836)) reports
+some versions skipping them; if Claude Code stops listing a moved skill, replace the link with a
+copy.
 
 Every fix is re-simulated before it's offered: if it would make any agent lose a file it loads
 today, or add a problem, it's skipped and listed with the reason. `fix` never writes outside the

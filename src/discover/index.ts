@@ -45,8 +45,11 @@ export interface Project {
   exists(abs: string): boolean;
   /** True if `abs` is under the root and matched by a .gitignore. */
   isIgnored(abs: string): boolean;
-  /** Files under `absDir` (recursive or not), sorted. */
-  filesIn(absDir: string, recursive: boolean): string[];
+  /**
+   * Files under `absDir` (recursive or not), sorted. With home left out, files in it are absent,
+   * unless `throughLink`: a symlink in the project that points there is read by agents anyway.
+   */
+  filesIn(absDir: string, recursive: boolean, throughLink?: boolean): string[];
   /** Directories strictly below `absDir` within the root, sorted. */
   dirsBelow(absDir: string): string[];
   /** File contents (UTF-8), cached; null if unreadable. */
@@ -154,7 +157,7 @@ function makeProject(
     isIgnored(abs) {
       return isInside(abs, root) && tree.ignored.has(rel(abs));
     },
-    filesIn(absDir, recursive) {
+    filesIn(absDir, recursive, throughLink = false) {
       if (isInside(absDir, root)) {
         const prefix = absDir === root ? "" : `${rel(absDir)}/`;
         return tree.files
@@ -163,7 +166,7 @@ function makeProject(
           )
           .map((f) => path.join(root, f));
       }
-      if (hidden !== null && isInside(absDir, hidden)) return [];
+      if (hidden !== null && isInside(absDir, hidden) && !throughLink) return [];
       return listOutside(absDir, recursive);
     },
     dirsBelow(absDir) {
@@ -175,10 +178,7 @@ function makeProject(
     },
     read,
     size,
-    bytes(abs) {
-      if (hidden !== null && isInside(abs, hidden) && !isInside(abs, root)) return null;
-      return bytes(abs);
-    },
+    bytes,
     realpath(abs) {
       try {
         return realpathSync(abs);

@@ -234,11 +234,11 @@ are warnings.
       plus aliases: `claude` → `claude-code`, `chatgpt` / `openai` → `codex`, `gemini` →
       `gemini-cli`, `copilot` → `copilot-cli`, `grok` → `grok-cli`. Unknown names: usage error
       listing the valid ones
-- [x] `.heedcheck.json` at the project root: `{ "agents": ["codex"] }`, validated by a JSON
-      schema (unknown keys and agents are errors, not ignored). `--agents` overrides it.
+- [x] `.heedcheck.json` at the project root: `{ "agents": ["codex"] }`, strictly validated
+      (unknown keys and agents are errors, not ignored; a byte-order mark is allowed). `--agents` overrides it.
       Read through `Project`, so tests stay hermetic (hard rule 5)
 - [x] With a choice: only those agents are shown; findings are kept when they concern a chosen
-      agent or the whole project; `--ci` exit codes follow. JSON gets `"agents": [...]`
+      agent or the whole project; `--ci` exit codes follow. JSON gets `"selected": [...]`
 - [x] Without a choice: today's output, unchanged byte for byte (golden files prove it)
 
 ### Skill gaps
@@ -257,7 +257,8 @@ are warnings.
 - [x] Also `skill-differs` when the chosen agent itself sees two different skills with one name
       (for example Cursor reading both `.cursor/skills/x` and `.claude/skills/x`)
 - [x] Text report: a section per chosen agent, project skills first, then a "your user-level
-      skills" block. Long lists collapse to counts unless `--verbose`:
+      skills" block. The user-level block collapses to counts past ten rows unless `--verbose`
+      (project rows are always listed):
 
       Skills Codex CLI doesn't get
         ✗ deploy   ./.claude/skills/deploy      seen by Claude Code, Cursor, Copilot CLI
@@ -275,7 +276,8 @@ are warnings.
       first project skills directory of each agent that still misses it) and leave a relative
       symlink at the old path, so agents that read it there keep it
 - [x] Where a symlink can't be created (Windows without Developer Mode), copy instead and say so
-      in the plan; the copies then show up as `skill-differs` if they drift
+      when applying (the plan can't know in advance); the copies then show up as
+      `skill-differs` if they drift
 - [x] Safety as for every fix: unified diff first (a moved folder is shown as a rename plus the
       symlink), confirmation or `--yes`, no writes through symlinks, outside the project or into
       gitignored paths; re-simulate and refuse a plan that hides a skill from an agent that saw it

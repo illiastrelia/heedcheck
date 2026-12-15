@@ -13,6 +13,8 @@ export interface AgentReport extends Simulation {
   kinds: Map<string, FileKind>;
   /** Project skill folders the agent reads (relative to the launch directory), in spec order. */
   skillDirs: string[];
+  /** Those of `skillDirs` it also reads in every directory up to the project root. */
+  skillDirsUpToRoot: string[];
   /** True if the agent is documented to follow a skill folder that is a symlink. */
   followsSkillLinks: boolean;
 }
@@ -61,9 +63,12 @@ export function analyze(
         r.behaviour === "skills" && r.base !== "home",
     );
     const skillDirs = [...new Set(projectSkills.flatMap((r) => r.dirs))];
+    const skillDirsUpToRoot = [
+      ...new Set(projectSkills.filter((r) => r.base === "root-to-launch").flatMap((r) => r.dirs)),
+    ];
     const followsSkillLinks =
       projectSkills.length > 0 && projectSkills.every((r) => r.symlinkedFolders !== undefined);
-    return { ...sim, kinds, skillDirs, followsSkillLinks };
+    return { ...sim, kinds, skillDirs, skillDirsUpToRoot, followsSkillLinks };
   });
 
   const findings: Finding[] = agents.flatMap((a) => a.findings);

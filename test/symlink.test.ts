@@ -1,5 +1,7 @@
 import { spawnSync } from "node:child_process";
 import {
+  chmodSync,
+  existsSync,
   lstatSync,
   mkdirSync,
   readFileSync,
@@ -11,7 +13,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { loadTopics } from "../src/check/conflicts.ts";
 import { analyze } from "../src/check/index.ts";
-import { applyFixes, planFixes } from "../src/fix/index.ts";
+import { applyFixes, FixWriteError, planFixes } from "../src/fix/index.ts";
 import { painter, renderPlan } from "../src/fix/render.ts";
 import { loadSpecs } from "../src/simulate/load.ts";
 import { analyzeFixture, materialize, parseFixture } from "./harness.ts";
@@ -197,6 +199,118 @@ Run it.
       );
       expect(plan.fixes).toEqual([]);
       expect(plan.suggestions.map((s) => s.text).join("\n")).toContain("already exists");
+    } finally {
+      m.cleanup();
+    }
+  });
+});
+
+describe.skipIf(process.platform === "win32")("share-skill edge cases", () => {
+  const CURSOR_SKILL = `-- AGENTS.md --
+- Rules.
+-- .cursor/skills/deploy/SKILL.md --
+---
+name: deploy
+description: Deploy the app
+---
+Run it.
+`;
+  const plan = (
+    fixture: ReturnType<typeof parseFixture>,
+    m: ReturnType<typeof materialize>,
+    agents: string[],
+  ) =>
+    planFixes(analyzeFixture(fixture, m), (p) =>
+      analyze(loadSpecs("specs/agents"), p, loadTopics("specs/agents"), { agents }),
+    );
+
+  it("doesn't leave a link in a gitignored folder", () => {
+    const fixture = parseFixture(
+      `agents: codex,claude\nhome: false\n-- .gitignore --\n.claude/\n${CURSOR_SKILL}`,
+    );
+    const m = materialize(fixture);
+    try {
+      const p = plan(fixture, m, ["codex", "claude-code"]);
+      expect(p.fixes).toEqual([]);
+      expect(p.suggestions.map((s) => s.text).join("\n")).toContain(
+        "would be ignored by .gitignore",
+      );
+    } finally {
+      m.cleanup();
+    }
+  });
+
+  it("copies the folder where a symlink can't be made, and says so", () => {
+    const text = `agents: codex\nhome: false\n-- AGENTS.md --\n- Rules.\n-- .claude/skills/deploy/SKILL.md --\n---\nname: deploy\ndescription: Deploy\n---\nRun it.\n`;
+    const fixture = parseFixture(text);
+    const m = materialize(fixture);
+    try {
+      const p = plan(fixture, m, ["codex"]);
+      expect(p.fixes.map((f) => f.id)).toEqual(["share-skill"]);
+      const notes: string[] = [];
+      applyFixes(p, {
+        onNote: (n) => notes.push(n),
+        link: () => {
+          throw new Error("EPERM: symlinks need Developer Mode");
+        },
+      });
+      const copy = path.join(m.project, ".claude/skills/deploy");
+      expect(lstatSync(copy).isDirectory()).toBe(true);
+      expect(lstatSync(copy).isSymbolicLink()).toBe(false);
+      expect(readFileSync(path.join(copy, "SKILL.md"), "utf8")).toContain("name: deploy");
+      expect(notes).toEqual([
+        "could not create a symlink at .claude/skills/deploy; copied the skill there instead (keep the copies in sync)",
+      ]);
+      // Both copies are identical, so nothing is missing or different afterwards.
+      const after = analyzeFixture(fixture, m);
+      expect(after.skillGaps[0]).toMatchObject({ missing: [], differs: [] });
+    } finally {
+      m.cleanup();
+    }
+  });
+
+  it.skipIf(process.getuid?.() === 0)(
+    "an unwritable folder fails cleanly and changes nothing",
+    () => {
+      const text = `agents: codex\nhome: false\n-- AGENTS.md --\n- Rules.\n-- .claude/skills/deploy/SKILL.md --\n---\nname: deploy\ndescription: Deploy\n---\nRun it.\n`;
+      const fixture = parseFixture(text);
+      const m = materialize(fixture);
+      const skills = path.join(m.project, ".claude/skills");
+      try {
+        const p = plan(fixture, m, ["codex"]);
+        chmodSync(skills, 0o555);
+        let error: unknown;
+        try {
+          applyFixes(p);
+        } catch (e) {
+          error = e;
+        }
+        expect(error).toBeInstanceOf(FixWriteError);
+        expect((error as FixWriteError).reason).toBe("is not writable");
+        expect(existsSync(path.join(m.project, ".agents"))).toBe(false);
+        expect(existsSync(path.join(skills, "deploy/SKILL.md"))).toBe(true);
+      } finally {
+        chmodSync(skills, 0o755);
+        m.cleanup();
+      }
+    },
+  );
+
+  it("a link into the home directory compares with its target even with home left out", () => {
+    const skill = "---\nname: deploy\ndescription: Deploy\n---\nRun it.\n";
+    const fixture = parseFixture(
+      `agents: codex\nhome: false\ninside-home: true\n-- AGENTS.md --\n- Rules.\n-- .agents/skills/deploy/SKILL.md --\n${skill}-- ~/dotfiles/skills/deploy/SKILL.md --\n${skill}`,
+    );
+    const m = materialize(fixture);
+    try {
+      mkdirSync(path.join(m.project, ".claude/skills"), { recursive: true });
+      symlinkSync(
+        path.join(m.home, "dotfiles/skills/deploy"),
+        path.join(m.project, ".claude/skills/deploy"),
+      );
+      const analysis = analyzeFixture(fixture, m);
+      expect(analysis.project.home).toBeNull();
+      expect(analysis.skillGaps[0]).toMatchObject({ missing: [], differs: [] });
     } finally {
       m.cleanup();
     }

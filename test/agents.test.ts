@@ -84,12 +84,19 @@ describe("choosing agents", () => {
       ['{ "agents": "codex" }', '"agents" must be a list'],
       ['{ "agents": ["codx"] }', ".heedcheck.json: unknown agent codx"],
       ['{ "agents": [] }', ".heedcheck.json: no agents given"],
+      ['{ "$schema": 5, "agents": ["codex"] }', '"$schema" must be a string'],
     ];
     for (const [json, message] of cases) {
       const r = await run(`${SKILLS}-- .heedcheck.json --\n${json}\n`, []);
       expect(r.code, json).toBe(2);
       expect(r.err, json).toContain(message);
     }
+  });
+
+  it("accepts a .heedcheck.json saved with a byte-order mark", async () => {
+    const r = await run(`${SKILLS}-- .heedcheck.json --\n\uFEFF{ "agents": ["codex"] }\n`, []);
+    expect(r.code).toBe(0);
+    expect(r.out).toContain("Skills Codex CLI doesn't get");
   });
 
   it("a .heedcheck.json without agents changes nothing", async () => {

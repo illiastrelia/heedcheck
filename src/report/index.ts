@@ -102,7 +102,9 @@ export function renderText(analysis: Analysis, opts: RenderOptions): string {
       glyph: GLYPH[f.severity],
       glyphStyle: COLOR[f.severity],
       path: show(f.file) + (f.line ? `:${f.line}` : ""),
-      detail: resolveRefs(f.message, show) + agentsSuffix(f, names, analysis.agents.length),
+      detail:
+        resolveRefs(f.message, show) +
+        agentsSuffix(f, names, analysis.selected ? 0 : analysis.agents.length),
     }));
     lines.push(...table(rows, c), "");
   }
@@ -266,6 +268,7 @@ function table(rows: Row[], c: ReturnType<typeof painter>): string[] {
   });
 }
 
+/** Who a finding is about. `total` 0 always names them (with chosen agents, "all" would mislead). */
 function agentsSuffix(f: Finding, names: Map<string, string>, total: number): string {
   if (f.agents.length === 0) return "";
   if (f.check === "no-instructions" || f.check === "divergence") return "";

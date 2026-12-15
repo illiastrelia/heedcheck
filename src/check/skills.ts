@@ -49,6 +49,8 @@ export function skillCatalog(agents: AgentReport[], project: Project): SkillCopy
     for (const f of a.conditional) {
       if (a.kinds.get(f.file) !== "skill" || f.skill === undefined) continue;
       const dir = path.dirname(f.file);
+      // A SKILL.md inside another skill (a template, an example) is part of that skill.
+      if (f.group !== undefined && insideAnotherSkill(project, dir, f.group)) continue;
       const copy = byDir.get(dir) ?? {
         name: f.skill,
         dir,
@@ -60,7 +62,7 @@ export function skillCatalog(agents: AgentReport[], project: Project): SkillCopy
       byDir.set(dir, copy);
     }
   }
-  const copies = [...byDir.values()].sort((x, y) => comparePaths(x.dir, y.dir));
+  const copies = [...byDir.values()].sort((x, y) => comparePaths(toPosix(x.dir), toPosix(y.dir)));
   const byReal = new Map<string, SkillCopy>();
   for (const c of copies) {
     const real = project.realpath(c.dir);
@@ -75,11 +77,20 @@ export function skillCatalog(agents: AgentReport[], project: Project): SkillCopy
   return out;
 }
 
+/** True if a folder between `dir` and its skills folder `group` holds a SKILL.md. */
+function insideAnotherSkill(project: Project, dir: string, group: string): boolean {
+  for (let d = path.dirname(dir); d !== group && isInside(d, group); d = path.dirname(d)) {
+    if (project.read(path.join(d, "SKILL.md")) !== null) return true;
+  }
+  return false;
+}
+
 /** Files of a skill folder (through it, when it is a symlink), relative and POSIX, sorted. */
 function folderFiles(project: Project, dir: string): string[] {
-  const real = project.linkTarget(dir) ?? dir;
+  const target = project.linkTarget(dir);
+  const real = target ?? dir;
   return project
-    .filesIn(real, true)
+    .filesIn(real, true, target !== null)
     .map((f) => toPosix(path.relative(real, f)))
     .sort(comparePaths);
 }

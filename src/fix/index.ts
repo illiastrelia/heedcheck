@@ -25,7 +25,16 @@ export { combinedChanges, planFixes, writeRootOf } from "./plan.ts";
  * not through a symlink, and unchanged on disk since the plan was shown. If any check fails,
  * nothing is written.
  */
-export function applyFixes(plan: Plan, onNote: (text: string) => void = () => {}): string[] {
+export interface ApplyOptions {
+  /** Told about anything done differently from the plan (a copy instead of a symlink). */
+  onNote?: (text: string) => void;
+  /** Creates a directory symlink; replaceable in tests to exercise the copy fallback. */
+  link?: (target: string, path: string) => void;
+}
+
+export function applyFixes(plan: Plan, opts: ApplyOptions = {}): string[] {
+  const onNote = opts.onNote ?? (() => {});
+  const link = opts.link ?? ((target, p) => symlinkSync(target, p, "dir"));
   const changes = combinedChanges(plan.fixes).sort((a, b) => comparePaths(a.file, b.file));
   const moves: Move[] = plan.fixes.flatMap((f) => f.moves ?? []);
   for (const m of moves) checkMove(m, plan.writeRoot);
@@ -92,7 +101,7 @@ export function applyFixes(plan: Plan, onNote: (text: string) => void = () => {}
     const reason = error instanceof Error ? error.message : String(error);
     throw new FixWriteError(plan.writeRoot, reason, done);
   }
-  for (const m of moves) applyMove(m, plan.writeRoot, done, onNote);
+  for (const m of moves) applyMove(m, plan.writeRoot, done, onNote, link);
   return done;
 }
 
@@ -116,6 +125,22 @@ function checkMove(m: Move, writeRoot: string): void {
     if (l !== m.from && occupied(l))
       throw new FixWriteError(l, "something already exists at this path", []);
   }
+  // Every folder that gets a new entry must be writable, checked before anything is written.
+  const parents = new Set([path.dirname(m.from), ...[m.to, ...m.links].map(existingParent)]);
+  for (const dir of parents) {
+    try {
+      accessSync(dir, constants.W_OK);
+    } catch {
+      throw new FixWriteError(dir, "is not writable", []);
+    }
+  }
+}
+
+/** The nearest existing folder above `p` (where a new folder chain would start). */
+function existingParent(p: string): string {
+  let dir = path.dirname(p);
+  while (!existsSync(dir) && path.dirname(dir) !== dir) dir = path.dirname(dir);
+  return dir;
 }
 
 /**
@@ -123,32 +148,58 @@ function checkMove(m: Move, writeRoot: string): void {
  * (Windows without Developer Mode), the folder is copied there instead and a note says so. If
  * that fails too, the folder is moved back.
  */
-function applyMove(m: Move, writeRoot: string, done: string[], onNote: (t: string) => void): void {
+function applyMove(
+  m: Move,
+  writeRoot: string,
+  done: string[],
+  onNote: (t: string) => void,
+  link: (target: string, path: string) => void,
+): void {
   const show = (p: string) => path.relative(writeRoot, p).split(path.sep).join("/");
-  mkdirSync(path.dirname(m.to), { recursive: true });
-  renameSync(m.from, m.to);
-  done.push(m.to);
+  const createdDirs: string[] = [];
+  const mkdirs = (dir: string) => {
+    const top = existingParent(path.join(dir, "x"));
+    if (top !== dir) {
+      mkdirSync(dir, { recursive: true });
+      // The topmost new folder: removing it removes the whole new chain.
+      let first = dir;
+      while (path.dirname(first) !== top) first = path.dirname(first);
+      createdDirs.push(first);
+    }
+  };
+  const undoDirs = () => {
+    for (const d of createdDirs.reverse()) rmSync(d, { recursive: true, force: true });
+  };
+  try {
+    mkdirs(path.dirname(m.to));
+    renameSync(m.from, m.to);
+  } catch (error) {
+    undoDirs();
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new FixWriteError(m.from, `could not move it: ${reason}`, [...done]);
+  }
   const made: string[] = [];
   try {
-    for (const link of m.links) {
-      mkdirSync(path.dirname(link), { recursive: true });
+    for (const l of m.links) {
+      mkdirs(path.dirname(l));
       try {
-        symlinkSync(path.relative(path.dirname(link), m.to), link, "dir");
+        link(path.relative(path.dirname(l), m.to), l);
       } catch {
-        cpSync(m.to, link, { recursive: true });
+        cpSync(m.to, l, { recursive: true });
         onNote(
-          `could not create a symlink at ${show(link)}; copied the skill there instead (keep the copies in sync)`,
+          `could not create a symlink at ${show(l)}; copied the skill there instead (keep the copies in sync)`,
         );
       }
-      made.push(link);
-      done.push(link);
+      made.push(l);
     }
   } catch (error) {
     for (const l of made) rmSync(l, { recursive: true, force: true });
     renameSync(m.to, m.from);
+    undoDirs();
     const reason = error instanceof Error ? error.message : String(error);
-    throw new FixWriteError(m.from, `${reason}; the folder was moved back`, done);
+    throw new FixWriteError(m.from, `${reason}; the folder was moved back`, [...done]);
   }
+  done.push(m.to, ...made);
 }
 
 /** A write that was refused or failed. `written` lists files already replaced (usually none). */

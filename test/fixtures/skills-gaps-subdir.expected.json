@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "tool": {
+    "name": "heedcheck",
+    "version": "0.1.2"
+  },
+  "launch": "./pkg",
+  "root": ".",
+  "home": false,
+  "agents": [
+    {
+      "id": "codex",
+      "name": "Codex CLI",
+      "vendor": "OpenAI",
+      "tokens": 3,
+      "start": [
+        {
+          "path": "./AGENTS.md",
+          "kind": "instructions",
+          "rule": "project",
+          "tokens": 3
+        }
+      ],
+      "conditional": [],
+      "notLoaded": []
+    }
+  ],
+  "unreachable": [],
+  "selected": [
+    "codex"
+  ],
+  "skillGaps": [
+    {
+      "agent": "codex",
+      "missing": [
+        {
+          "name": "deploy",
+          "path": "./.claude/skills/deploy",
+          "seenBy": [
+            "claude-code"
+          ]
+        }
+      ],
+      "differs": []
+    }
+  ],
+  "findings": [
+    {
+      "check": "skill-missing",
+      "severity": "warning",
+      "agents": [
+        "codex"
+      ],
+      "path": "./.claude/skills/deploy/SKILL.md",
+      "message": "skill \"deploy\" is in no folder this agent reads; seen by Claude Code"
+    }
+  ],
+  "summary": {
+    "error": 0,
+    "warning": 1,
+    "info": 0
+  }
+}

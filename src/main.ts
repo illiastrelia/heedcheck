@@ -224,7 +224,7 @@ export async function main(argv: string[], io: Io, env: Env): Promise<number> {
       }
     }
     try {
-      applyFixes(plan, (note) => io.err(`${NAME}: ${note}\n`));
+      applyFixes(plan, { onNote: (note) => io.err(`${NAME}: ${note}\n`) });
     } catch (error) {
       if (!(error instanceof FixWriteError)) throw error;
       const show = (abs: string) => rel(analysis.project, abs);

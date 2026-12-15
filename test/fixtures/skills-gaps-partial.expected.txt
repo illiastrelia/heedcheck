@@ -1,0 +1,18 @@
+heedcheck — fixture
+
+Grok CLI · Cursor (Grok Build)                        ≈3 tokens
+  ✓ ./AGENTS.md
+
+Codex CLI · OpenAI                                    ≈3 tokens
+  ✓ ./AGENTS.md
+
+Skills Grok CLI doesn't get
+  ✗ deploy  ./.cursor/skills/deploy · seen by Cursor
+
+Skills Codex CLI doesn't get
+  ✗ deploy  ./.cursor/skills/deploy · seen by Cursor
+
+Problems
+  ⚠ ./.cursor/skills/deploy/SKILL.md  skill "deploy" is in no folder this agent reads; seen by Cursor (Grok CLI, Codex CLI)
+
+1 warning

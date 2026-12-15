@@ -126,11 +126,18 @@ export function renderBeforeAfter(before: Analysis, after: Analysis, paint: Pain
     if (tb !== ta) out.push(`  ${agentAfter.name.padEnd(14)}${tb} → ${ta}`);
   }
   const text = (f: Finding) => resolveRefs(f.message, (abs) => rel(after.project, abs));
-  const had = new Set(before.findings.map((f) => `${f.check}\0${text(f)}`));
+  // A skill gap that remains for an agent is re-worded when the skill moves: not new.
+  const skillOf = (f: Finding) =>
+    f.check === "skill-missing" || f.check === "skill-differs"
+      ? /^skill "([^"]+)"/.exec(f.message)?.[1]
+      : undefined;
+  const key = (f: Finding) => {
+    const skill = skillOf(f);
+    return skill === undefined ? `${f.check}\0${text(f)}` : `${f.check}\0${skill}`;
+  };
+  const had = new Set(before.findings.map(key));
   const surfaced = new Set(
-    after.findings
-      .filter((f) => f.check !== "no-instructions" && !had.has(`${f.check}\0${text(f)}`))
-      .map(text),
+    after.findings.filter((f) => f.check !== "no-instructions" && !had.has(key(f))).map(text),
   );
   for (const t of surfaced) out.push(`  new: ${t}`);
   return `${out.join("\n")}\n`;
