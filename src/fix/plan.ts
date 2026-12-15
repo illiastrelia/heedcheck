@@ -1,4 +1,4 @@
-import { lstatSync, realpathSync } from "node:fs";
+import { lstatSync, readdirSync, realpathSync } from "node:fs";
 import path from "node:path";
 import type { AgentReport, Analysis } from "../check/index.ts";
 import type { SkillCopy } from "../check/skills.ts";
@@ -583,9 +583,39 @@ function moveProblem(m: Move, project: Project, writeRoot: string, planned: Move
   }
   if (m.files.some((f) => project.isIgnored(path.join(m.from, f))))
     return `${show(m.from)} holds files ignored by .gitignore`;
-  if (ignoredByGitignore(project.root, path.join(m.to, "SKILL.md")))
-    return `${show(m.to)} would be ignored by .gitignore`;
+  // The diff lists m.files, but the rename moves whatever is on disk: they must be the same set,
+  // with no symlinks (a relative one would point elsewhere after the move) or special files.
+  const onDisk = plainFiles(m.from);
+  if (onDisk === null) return `${show(m.from)} holds symlinks or special files; move it yourself`;
+  const listed = new Set(m.files);
+  if (onDisk.length !== listed.size || onDisk.some((f) => !listed.has(f)))
+    return `${show(m.from)} holds files the diff can't show (ignored folders); move it yourself`;
+  const ignoredThere = m.files.find((f) => ignoredByGitignore(project.root, path.join(m.to, f)));
+  if (ignoredThere !== undefined)
+    return `${show(path.join(m.to, ignoredThere))} would be ignored by .gitignore`;
   return null;
+}
+
+/** Regular files under `dir` (POSIX, relative, sorted), or null if it holds anything else. */
+function plainFiles(dir: string): string[] | null {
+  const out: string[] = [];
+  const visit = (d: string): boolean => {
+    let entries: import("node:fs").Dirent[];
+    try {
+      entries = readdirSync(d, { withFileTypes: true });
+    } catch {
+      return false;
+    }
+    for (const e of entries) {
+      const abs = path.join(d, e.name);
+      if (e.isDirectory()) {
+        if (!visit(abs)) return false;
+      } else if (e.isFile()) out.push(toPosix(path.relative(dir, abs)));
+      else return false;
+    }
+    return true;
+  };
+  return visit(dir) ? out.sort(comparePaths) : null;
 }
 
 function repairImport(

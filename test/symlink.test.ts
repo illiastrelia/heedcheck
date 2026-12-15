@@ -316,3 +316,68 @@ Run it.
     }
   });
 });
+
+describe.skipIf(process.platform === "win32")(
+  "share-skill refuses what the diff can't show",
+  () => {
+    const SKILL = "---\nname: deploy\ndescription: Deploy\n---\nRun it.\n";
+    const base = `agents: codex\nhome: false\n-- AGENTS.md --\n- Rules.\n-- .claude/skills/deploy/SKILL.md --\n${SKILL}`;
+    const notes = (text: string, setup?: (m: ReturnType<typeof materialize>) => void) => {
+      const fixture = parseFixture(text);
+      const m = materialize(fixture);
+      try {
+        setup?.(m);
+        const plan = planFixes(analyzeFixture(fixture, m), (p) =>
+          analyze(loadSpecs("specs/agents"), p, loadTopics("specs/agents"), { agents: ["codex"] }),
+        );
+        return { fixes: plan.fixes, text: plan.suggestions.map((s) => s.text).join("\n") };
+      } finally {
+        m.cleanup();
+      }
+    };
+
+    it("a gitignored folder inside the skill", () => {
+      const r = notes(
+        `${base}-- .gitignore --\n.claude/skills/deploy/cache/\n-- .claude/skills/deploy/cache/x.bin --\nbinary\n`,
+      );
+      expect(r.fixes).toEqual([]);
+      expect(r.text).toContain("holds files the diff can't show");
+    });
+
+    it("a symlink inside the skill", () => {
+      const r = notes(`${base}-- .claude/common/run.sh --\necho run\n`, (m) => {
+        symlinkSync("../../common/run.sh", path.join(m.project, ".claude/skills/deploy/run.sh"));
+      });
+      expect(r.fixes).toEqual([]);
+      expect(r.text).toContain("holds symlinks or special files");
+    });
+
+    it("a file that would land in an ignored folder at the destination", () => {
+      const r = notes(
+        `${base}-- .gitignore --\n.agents/skills/**/scripts/\n-- .claude/skills/deploy/scripts/run.sh --\necho run\n`,
+      );
+      expect(r.fixes).toEqual([]);
+      expect(r.text).toContain(
+        ".agents/skills/deploy/scripts/run.sh would be ignored by .gitignore",
+      );
+    });
+  },
+);
+
+describe.skipIf(process.platform === "win32")("one folder under two skill names", () => {
+  it("a differently named link without `name:` is its own skill", () => {
+    const fixture = parseFixture(
+      "agents: codex\nhome: false\n-- AGENTS.md --\n- Rules.\n-- .claude/skills/release/SKILL.md --\n---\ndescription: Cut a release\n---\nTag it.\n",
+    );
+    const m = materialize(fixture);
+    try {
+      mkdirSync(path.join(m.project, ".agents/skills"), { recursive: true });
+      symlinkSync("../../.claude/skills/release", path.join(m.project, ".agents/skills/deploy"));
+      const analysis = analyzeFixture(fixture, m);
+      // Codex CLI sees it as "deploy" only; Claude Code's "release" is still missing for Codex.
+      expect(analysis.skillGaps[0]?.missing.map((c) => c.name)).toEqual(["release"]);
+    } finally {
+      m.cleanup();
+    }
+  });
+});

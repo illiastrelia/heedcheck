@@ -348,3 +348,35 @@ describe("heedcheck test", () => {
     15000,
   );
 });
+
+describe.skipIf(process.platform === "win32")("canary inventory with chosen agents", () => {
+  it("keeps other agents' files as negative controls when only one agent is chosen", async () => {
+    const { analyzeFixture } = await import("./harness.ts");
+    const { planCanaries } = await import("../src/canary/index.ts");
+    const { loadSpecs } = await import("../src/simulate/load.ts");
+    const { chmodSync, mkdtempSync, rmSync, writeFileSync } = await import("node:fs");
+    const fixture = parseFixture(
+      "agents: codex\nhome: false\n-- AGENTS.md --\n- Rules.\n-- .cursor/rules/api.mdc --\n---\nalwaysApply: true\n---\n- API rules.\n",
+    );
+    const mat = materialize(fixture);
+    const bin = mkdtempSync(path.join(os.tmpdir(), "heedcheck-bin-"));
+    try {
+      writeFileSync(path.join(bin, "codex"), "#!/bin/sh\nexit 0\n");
+      chmodSync(path.join(bin, "codex"), 0o755);
+      const analysis = analyzeFixture(fixture, mat);
+      expect(analysis.agents.map((a) => a.id)).toEqual(["codex"]);
+      const plan = planCanaries(analysis, loadSpecs("specs/agents"), {
+        agents: ["codex"],
+        runs: 1,
+        budget: 10,
+        path: bin,
+        cwd: mat.project,
+      });
+      const files = plan.agents[0]?.files.map((f) => [f.rel, f.expected]) ?? [];
+      expect(files).toContainEqual([".cursor/rules/api.mdc", "not-loaded"]);
+    } finally {
+      rmSync(bin, { recursive: true, force: true });
+      mat.cleanup();
+    }
+  });
+});

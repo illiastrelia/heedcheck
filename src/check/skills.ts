@@ -65,7 +65,8 @@ export function skillCatalog(agents: AgentReport[], project: Project): SkillCopy
   const copies = [...byDir.values()].sort((x, y) => comparePaths(toPosix(x.dir), toPosix(y.dir)));
   const byReal = new Map<string, SkillCopy>();
   for (const c of copies) {
-    const real = project.realpath(c.dir);
+    // One folder reached under two names (a link named differently, no `name:`) is two skills.
+    const real = `${project.realpath(c.dir)}\0${c.name}`;
     const twin = byReal.get(real);
     if (twin) {
       for (const id of c.seenBy) if (!twin.seenBy.includes(id)) twin.seenBy.push(id);
