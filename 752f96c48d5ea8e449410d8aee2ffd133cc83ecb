@@ -1,0 +1,40 @@
+src/canary/index.ts
+  f861fcb8cc27a4d5 81-83,94,214
+
+src/check/skills.ts
+  f861fcb8cc27a4d5 68-69
+
+src/fix/plan.ts
+  f861fcb8cc27a4d5 1,586-595,599-620
+
+test/canary.test.ts
+  f861fcb8cc27a4d5 351-382
+
+test/symlink.test.ts
+  f861fcb8cc27a4d5 319-383
+
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "base_commit_sha": "0bab2873de97e2a0e410214a319b7ac78b73e608",
+  "prompts": {
+    "f861fcb8cc27a4d5": {
+      "tool": "claude_code",
+      "id": "8593115f-6f0a-4155-926c-484af766a77c",
+      "model": "unknown",
+      "author": {
+        "human": "Illia Strelia <illia.strelia.dev@gmail.com>"
+      },
+      "total_additions": 137,
+      "total_deletions": 7,
+      "sparkey": {
+        "attribution_precision": "commit"
+      }
+    }
+  },
+  "sparkey": {
+    "client_version": ""
+  }
+}
+Sparkey-Session-Id: 8593115f-6f0a-4155-926c-484af766a77c
+Sparkey-Contributor-Uuid: d9a3787c-63f0-416c-8306-ba2528498286
