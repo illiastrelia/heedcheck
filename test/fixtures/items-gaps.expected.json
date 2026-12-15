@@ -1,0 +1,172 @@
+{
+  "schema": 1,
+  "tool": {
+    "name": "heedcheck",
+    "version": "0.1.2"
+  },
+  "launch": ".",
+  "root": ".",
+  "home": false,
+  "agents": [
+    {
+      "id": "codex",
+      "name": "Codex CLI",
+      "vendor": "OpenAI",
+      "tokens": 3,
+      "start": [
+        {
+          "path": "./AGENTS.md",
+          "kind": "instructions",
+          "rule": "project",
+          "tokens": 3
+        }
+      ],
+      "conditional": [],
+      "notLoaded": []
+    }
+  ],
+  "unreachable": [],
+  "selected": [
+    "codex"
+  ],
+  "skillGaps": [
+    {
+      "agent": "codex",
+      "missing": [],
+      "differs": []
+    }
+  ],
+  "gaps": [
+    {
+      "agent": "codex",
+      "kind": "rule",
+      "support": "no",
+      "missing": [
+        {
+          "name": "api",
+          "path": "./.cursor/rules/api.mdc",
+          "seenBy": [
+            "cursor"
+          ]
+        }
+      ],
+      "differs": []
+    },
+    {
+      "agent": "codex",
+      "kind": "agent",
+      "support": "yes",
+      "missing": [
+        {
+          "name": "planner",
+          "path": "./.claude/agents/planner.md",
+          "seenBy": [
+            "claude-code",
+            "cursor",
+            "copilot-cli"
+          ]
+        }
+      ],
+      "differs": []
+    },
+    {
+      "agent": "codex",
+      "kind": "mcp",
+      "support": "yes",
+      "missing": [
+        {
+          "name": "linear",
+          "path": "./.mcp.json",
+          "seenBy": [
+            "claude-code",
+            "grok-cli",
+            "copilot-cli"
+          ]
+        }
+      ],
+      "differs": [
+        {
+          "name": "postgres",
+          "path": "./.codex/config.toml",
+          "other": "./.mcp.json",
+          "otherSeenBy": [
+            "claude-code",
+            "grok-cli",
+            "copilot-cli"
+          ]
+        }
+      ]
+    },
+    {
+      "agent": "codex",
+      "kind": "hook",
+      "support": "yes",
+      "missing": [
+        {
+          "name": "pnpm lint --fix",
+          "path": "./.claude/settings.json",
+          "event": "PostToolUse",
+          "seenBy": [
+            "claude-code",
+            "cursor",
+            "grok-cli",
+            "copilot-cli"
+          ]
+        }
+      ],
+      "differs": []
+    }
+  ],
+  "findings": [
+    {
+      "check": "agent-missing",
+      "severity": "warning",
+      "agents": [
+        "codex"
+      ],
+      "path": "./.claude/agents/planner.md",
+      "message": "subagent \"planner\" is not set up for this agent; seen by Claude Code, Cursor, Copilot CLI"
+    },
+    {
+      "check": "hook-missing",
+      "severity": "warning",
+      "agents": [
+        "codex"
+      ],
+      "path": "./.claude/settings.json",
+      "message": "hook \"pnpm lint --fix\" (PostToolUse) is not set up for this agent; seen by Claude Code, Cursor, Grok CLI, Copilot CLI"
+    },
+    {
+      "check": "mcp-differs",
+      "severity": "warning",
+      "agents": [
+        "codex"
+      ],
+      "path": "./.codex/config.toml",
+      "message": "MCP server \"postgres\" runs something else in ./.mcp.json (command, arguments or URL differ)"
+    },
+    {
+      "check": "rule-missing",
+      "severity": "warning",
+      "agents": [
+        "codex"
+      ],
+      "path": "./.cursor/rules/api.mdc",
+      "message": "rule \"api\": this agent has no rules; seen by Cursor"
+    },
+    {
+      "check": "mcp-missing",
+      "severity": "warning",
+      "agents": [
+        "codex"
+      ],
+      "path": "./.mcp.json",
+      "message": "MCP server \"linear\" is not set up for this agent; seen by Claude Code, Grok CLI, Copilot CLI"
+    }
+  ],
+  "summary": {
+    "error": 0,
+    "warning": 5,
+    "info": 0
+  }
+}

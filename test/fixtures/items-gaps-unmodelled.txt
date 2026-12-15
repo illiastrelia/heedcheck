@@ -1,0 +1,15 @@
+# Grok CLI has subagents, but their format isn't documented: the section says "not checked"
+# instead of listing the Claude Code subagent as missing. Its MCP servers include .mcp.json
+# (compat), so the shared server is not missing.
+agents: grok
+home: false
+-- AGENTS.md --
+- Use pnpm.
+-- .claude/agents/reviewer.md --
+---
+name: reviewer
+description: Reviews a diff
+---
+Review the diff for bugs.
+-- .mcp.json --
+{ "mcpServers": { "github": { "command": "npx", "args": ["-y", "server-github"] } } }

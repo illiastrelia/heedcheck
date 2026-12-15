@@ -44,6 +44,36 @@
       "differs": []
     }
   ],
+  "gaps": [
+    {
+      "agent": "codex",
+      "kind": "rule",
+      "support": "no",
+      "missing": [],
+      "differs": []
+    },
+    {
+      "agent": "codex",
+      "kind": "agent",
+      "support": "yes",
+      "missing": [],
+      "differs": []
+    },
+    {
+      "agent": "codex",
+      "kind": "mcp",
+      "support": "yes",
+      "missing": [],
+      "differs": []
+    },
+    {
+      "agent": "codex",
+      "kind": "hook",
+      "support": "yes",
+      "missing": [],
+      "differs": []
+    }
+  ],
   "findings": [],
   "summary": {
     "error": 0,

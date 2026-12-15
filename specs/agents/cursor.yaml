@@ -65,3 +65,62 @@ rules:
     recursive: true
     source: https://docs.grok.com/build/agents-window/skills
     checked: 2026-12-12
+  - id: agents
+    behaviour: agents-dir
+    base: launch
+    dirs: [.cursor/agents, .claude/agents]
+    extensions: [.md]
+    name: frontmatter
+    note: .cursor wins over .claude; .grok/agents only with Third-Party Imports
+    source: https://docs.grok.com/build/agents-window/subagents
+    checked: 2026-12-15
+  - id: user-agents
+    behaviour: agents-dir
+    base: home
+    dirs: [.cursor/agents, .claude/agents]
+    extensions: [.md]
+    name: frontmatter
+    source: https://docs.grok.com/build/agents-window/subagents
+    checked: 2026-12-15
+  - id: mcp
+    behaviour: mcp-config
+    base: launch
+    files: [.cursor/mcp.json]
+    format: json
+    key: mcpServers
+    note: project config wins over ~/.cursor/mcp.json
+    source: https://docs.grok.com/build/agents-window/mcp
+    checked: 2026-12-15
+  - id: user-mcp
+    behaviour: mcp-config
+    base: home
+    files: [.cursor/mcp.json]
+    format: json
+    key: mcpServers
+    source: https://docs.grok.com/build/agents-window/mcp
+    checked: 2026-12-15
+  - id: hooks
+    behaviour: hooks-config
+    base: project-root
+    files: [.cursor/hooks.json]
+    format: json
+    key: hooks
+    source: https://docs.grok.com/build/agents-window/hooks
+    checked: 2026-12-15
+  - id: claude-hooks
+    behaviour: hooks-config
+    base: project-root
+    files: [.claude/settings.local.json, .claude/settings.json]
+    format: json
+    key: hooks
+    note: Third-party hooks, on by default
+    source: https://docs.grok.com/build/agents-window/reference/third-party-hooks
+    checked: 2026-12-15
+  - id: user-hooks
+    behaviour: hooks-config
+    base: home
+    files: [.cursor/hooks.json, .claude/settings.json]
+    format: json
+    key: hooks
+    source: https://docs.grok.com/build/agents-window/reference/third-party-hooks
+    checked: 2026-12-15

@@ -1,0 +1,60 @@
+# M9 done-when: with Codex CLI chosen, a Cursor rule (Codex CLI has no rules), a Claude Code
+# subagent, MCP servers and a Claude Code hook. The "github" server is configured for Codex CLI
+# with the same command (silent); "postgres" runs other arguments (differs); "linear" is only in
+# .mcp.json (missing). The reviewer subagent has a TOML twin for Codex CLI with the same
+# instructions (silent); "planner" is Claude-only (missing). Env values never appear.
+agents: codex
+home: false
+-- AGENTS.md --
+- Use pnpm.
+-- .cursor/rules/api.mdc --
+---
+description: API conventions
+globs: src/api/**
+---
+- Validate every request body.
+-- src/api/index.ts --
+export {};
+-- .claude/agents/reviewer.md --
+---
+name: reviewer
+description: Reviews a diff
+---
+Review the diff for bugs.
+-- .claude/agents/planner.md --
+---
+name: planner
+description: Plans a change
+---
+Write a plan first.
+-- .codex/agents/reviewer.toml --
+name = "reviewer"
+description = "Reviews a diff"
+developer_instructions = """
+Review the diff for bugs.
+"""
+-- .mcp.json --
+{
+  "mcpServers": {
+    "github": { "command": "npx", "args": ["-y", "@modelcontextprotocol/server-github"], "env": { "GITHUB_TOKEN": "ghp_secretvalue123" } },
+    "postgres": { "command": "npx", "args": ["-y", "pg-mcp", "--readonly"] },
+    "linear": { "url": "https://mcp.linear.app/sse", "headers": { "Authorization": "Bearer lin_secret456" } }
+  }
+}
+-- .codex/config.toml --
+[mcp_servers.github]
+command = "npx"
+args = ["-y", "@modelcontextprotocol/server-github"]
+env = { GITHUB_TOKEN = "ghp_othersecret789" }
+
+[mcp_servers.postgres]
+command = "npx"
+args = ["-y", "pg-mcp"]
+-- .claude/settings.json --
+{
+  "hooks": {
+    "PostToolUse": [
+      { "matcher": "Edit|Write", "hooks": [ { "type": "command", "command": "pnpm lint --fix" } ] }
+    ]
+  }
+}

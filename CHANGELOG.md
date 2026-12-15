@@ -15,6 +15,11 @@ and versions follow [Semantic Versioning](https://semver.org/).
   (`skill-differs`); identical copies are not listed. User-level skills get their own block.
 - `fix` shares a missing skill: it moves the folder into a skills folder the chosen agents read
   and leaves a symlink where other agents still need it. The diff applies with `git apply`.
+- The gaps cover rules, subagents, MCP servers and hooks too, one section each, with findings
+  `rule-missing`, `agent-missing`, `mcp-missing`, `hook-missing` and `rule-differs`,
+  `agent-differs`, `mcp-differs`. Specs gain `agents-dir`, `mcp-config` and `hooks-config`
+  rules (sourced, for all six agents); MCP servers compare across JSON and TOML by command and
+  arguments or URL, never by env or header values. `fix` advises where each item would go.
 - Skill folders that are symlinks are followed for the agents documented to do so (Claude Code,
   Codex CLI, Gemini CLI, Copilot CLI), each with its source in the spec.
 

@@ -180,6 +180,12 @@ diff, writes only after confirmation, and re-runs the pipeline to print before â
   (symlinked twins once, `SKILL.md` files inside another skill excluded), compared byte for byte.
   `skill-missing` and `skill-differs` are warnings; JSON adds `selected` and `skillGaps`. Without
   a choice nothing changes.
+  M9 extends the gaps to rules (files from `rules-dir`, matched by stem, compared by body),
+  subagents (`agents-dir`), MCP servers (`mcp-config`) and hooks (`hooks-config`): each spec
+  rule yields `ConfigItem`s (kind, name, file, a compare key that never holds secrets, a label),
+  first name wins in rule order and nearest folder first. Gaps per kind are missing, differs or
+  silent; a kind an agent lacks is reported with advice, and a kind a spec lists in
+  `unmodelled` is "not checked". `fix` only advises for these kinds. JSON adds `gaps`.
 - `heedcheck --ci`: the same analysis, exit 1 on problems at `--fail-on` (`error` by default;
   `warning`, `info`, `never`), home left out unless `--home`, `--format json|sarif`,
   `--output <file>`. Decided in M5: SARIF ships in v0.1, because code-scanning annotations on the
@@ -274,6 +280,12 @@ Bases: `home`, `project-root`, `launch`, `root-to-launch`, `filesystem-to-launch
 carries its own `source` and `checked`; without it such folders are not followed. Discovery lists
 directory symlinks (`WalkResult.links`) but never walks into them; only this modifier looks
 inside.
+
+M9 adds three item behaviours (no context files, so no tokens): `agents-dir` (subagent
+definitions: folders, suffixes, the name rule `frontmatter` or `path`), `mcp-config` (files, JSON
+or TOML, the key holding servers, `trust`) and `hooks-config` (files or folders of `*.json`, the
+key, `trust`). A spec may list `unmodelled` kinds the agent has but whose format isn't
+documented.
 
 - An agent that reuses these needs only a spec. A genuinely new behaviour needs a small core
   addition plus a schema change.

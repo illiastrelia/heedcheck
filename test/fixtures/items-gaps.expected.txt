@@ -1,0 +1,26 @@
+heedcheck — fixture
+
+Codex CLI · OpenAI                                    ≈3 tokens
+  ✓ ./AGENTS.md
+
+Rules Codex CLI doesn't get
+  ✗ api  ./.cursor/rules/api.mdc · Codex CLI has no rules
+
+Subagents Codex CLI doesn't get
+  ✗ planner  ./.claude/agents/planner.md · seen by Claude Code, Cursor, Copilot CLI
+
+MCP servers Codex CLI doesn't get
+  ✗ linear    ./.mcp.json · seen by Claude Code, Grok CLI, Copilot CLI
+  ≠ postgres  ./.codex/config.toml ≠ ./.mcp.json: command, arguments or URL differ
+
+Hooks Codex CLI doesn't get
+  ✗ pnpm lint --fix  ./.claude/settings.json · PostToolUse · seen by Claude Code, Cursor, Grok CLI, Copilot CLI
+
+Problems
+  ⚠ ./.claude/agents/planner.md  subagent "planner" is not set up for this agent; seen by Claude Code, Cursor, Copilot CLI (Codex CLI)
+  ⚠ ./.claude/settings.json      hook "pnpm lint --fix" (PostToolUse) is not set up for this agent; seen by Claude Code, Cursor, Grok CLI, Copilot CLI (Codex CLI)
+  ⚠ ./.codex/config.toml         MCP server "postgres" runs something else in ./.mcp.json (command, arguments or URL differ) (Codex CLI)
+  ⚠ ./.cursor/rules/api.mdc      rule "api": this agent has no rules; seen by Cursor (Codex CLI)
+  ⚠ ./.mcp.json                  MCP server "linear" is not set up for this agent; seen by Claude Code, Grok CLI, Copilot CLI (Codex CLI)
+
+5 warnings

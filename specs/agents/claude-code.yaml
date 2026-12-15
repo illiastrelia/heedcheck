@@ -134,3 +134,69 @@ rules:
     note: 40,000-character warning applies to a 200K context window
     source: https://code.claude.com/docs/en/memory
     checked: 2026-12-12
+  - id: agents
+    behaviour: agents-dir
+    base: root-to-launch
+    dirs: [.claude/agents]
+    extensions: [.md]
+    recursive: true
+    name: frontmatter
+    note: nearest folder wins; name and description are required
+    source: https://code.claude.com/docs/en/sub-agents
+    checked: 2026-12-15
+  - id: user-agents
+    behaviour: agents-dir
+    base: home
+    dirs: [.claude/agents]
+    extensions: [.md]
+    recursive: true
+    name: frontmatter
+    source: https://code.claude.com/docs/en/sub-agents
+    checked: 2026-12-15
+  - id: mcp
+    behaviour: mcp-config
+    base: project-root
+    files: [.mcp.json]
+    format: json
+    key: mcpServers
+    trust: true
+    note: project servers ask for approval in interactive sessions
+    source: https://code.claude.com/docs/en/mcp
+    checked: 2026-12-15
+  - id: user-mcp
+    behaviour: mcp-config
+    base: home
+    files: [.claude.json]
+    format: json
+    key: mcpServers
+    note: user scope; local scope (projects[path]) not modelled
+    source: https://code.claude.com/docs/en/mcp
+    checked: 2026-12-15
+  - id: hooks
+    behaviour: hooks-config
+    base: launch
+    files: [.claude/settings.json]
+    format: json
+    key: hooks
+    trust: true
+    note: shared settings from the primary working directory
+    source: https://code.claude.com/docs/en/hooks
+    checked: 2026-12-15
+  - id: local-hooks
+    behaviour: hooks-config
+    base: project-root
+    files: [.claude/settings.local.json]
+    format: json
+    key: hooks
+    trust: true
+    since: 2.1.211
+    source: https://code.claude.com/docs/en/settings
+    checked: 2026-12-15
+  - id: user-hooks
+    behaviour: hooks-config
+    base: home
+    files: [.claude/settings.json]
+    format: json
+    key: hooks
+    source: https://code.claude.com/docs/en/hooks
+    checked: 2026-12-15

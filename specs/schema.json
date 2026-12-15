@@ -14,6 +14,11 @@
     "status": { "enum": ["unverified", "verified"] },
     "notes": { "type": "string", "pattern": "^docs/research/.+\\.md$" },
     "docs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/url" } },
+    "unmodelled": {
+      "type": "array",
+      "items": { "enum": ["rule", "agent", "mcp", "hook"] },
+      "uniqueItems": true
+    },
     "headless": {
       "type": "object",
       "additionalProperties": false,
@@ -139,6 +144,63 @@
             "unless": true
           },
           "required": ["behaviour", "base", "dirs"],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "behaviour": { "const": "agents-dir" },
+            "base": { "$ref": "#/$defs/base" },
+            "dirs": { "$ref": "#/$defs/names" },
+            "extensions": { "$ref": "#/$defs/names" },
+            "recursive": { "type": "boolean" },
+            "name": { "enum": ["frontmatter", "path"] },
+            "skipPrefix": { "type": "string", "minLength": 1 },
+            "id": true,
+            "source": true,
+            "checked": true,
+            "since": true,
+            "note": true,
+            "unless": true
+          },
+          "required": ["behaviour", "base", "dirs", "extensions", "name"],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "behaviour": { "const": "mcp-config" },
+            "base": { "$ref": "#/$defs/base" },
+            "files": { "$ref": "#/$defs/names" },
+            "format": { "enum": ["json", "toml"] },
+            "key": { "type": "string", "minLength": 1 },
+            "trust": { "type": "boolean" },
+            "id": true,
+            "source": true,
+            "checked": true,
+            "since": true,
+            "note": true,
+            "unless": true
+          },
+          "required": ["behaviour", "base", "files", "format", "key"],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "behaviour": { "const": "hooks-config" },
+            "base": { "$ref": "#/$defs/base" },
+            "files": { "$ref": "#/$defs/names" },
+            "dirs": { "$ref": "#/$defs/names" },
+            "format": { "enum": ["json", "toml"] },
+            "key": { "type": "string", "minLength": 1 },
+            "trust": { "type": "boolean" },
+            "id": true,
+            "source": true,
+            "checked": true,
+            "since": true,
+            "note": true,
+            "unless": true
+          },
+          "required": ["behaviour", "base", "format", "key"],
+          "anyOf": [{ "required": ["files"] }, { "required": ["dirs"] }],
           "additionalProperties": false
         },
         {

@@ -1,0 +1,7 @@
+Nothing to fix automatically.
+Needs a person:
+  - ./.cursor/rules/api.mdc: Codex CLI has no rules: put what rule "api" says in AGENTS.md if it always applies, or make it a skill
+  - ./.claude/agents/planner.md: subagent "planner" for Codex CLI: add .codex/agents/planner.toml (TOML: name, description, developer_instructions)
+  - ./.mcp.json: MCP server "linear" for Codex CLI: add it to .codex/config.toml as [mcp_servers.linear]
+  - ./.codex/config.toml: MCP server "postgres" differs from ./.mcp.json; keep one version for every agent
+  - ./.claude/settings.json: hook "pnpm lint --fix" for Codex CLI: add it to .codex/hooks.json under "hooks"

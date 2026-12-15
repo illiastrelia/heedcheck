@@ -1,0 +1,18 @@
+heedcheck — fixture
+
+Copilot CLI · GitHub                                  ≈3 tokens
+  ✓ ./AGENTS.md
+
+Subagents Copilot CLI doesn't get
+  ✓ every subagent the other agents get, in the same version
+
+MCP servers Copilot CLI doesn't get
+  ✗ docs  ./.gemini/settings.json · seen by Gemini CLI
+
+Hooks Copilot CLI doesn't get
+  ✓ every hook the other agents get, in the same version
+
+Problems
+  ⚠ ./.gemini/settings.json  MCP server "docs" is not set up for this agent; seen by Gemini CLI (Copilot CLI)
+
+1 warning

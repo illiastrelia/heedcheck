@@ -92,3 +92,68 @@ rules:
     note: import depth and what relative paths resolve against are not documented
     source: https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions
     checked: 2026-12-12
+  - id: agents
+    behaviour: agents-dir
+    base: root-to-launch
+    dirs: [.github/agents, .claude/agents]
+    extensions: [.agent.md, .md]
+    recursive: true
+    name: path
+    note: id is the path below agents/ without the suffix, / as --
+    source: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference
+    checked: 2026-12-15
+  - id: user-agents
+    behaviour: agents-dir
+    base: home
+    dirs: [.copilot/agents]
+    extensions: [.agent.md, .md]
+    recursive: true
+    name: path
+    source: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference
+    checked: 2026-12-15
+  - id: mcp
+    behaviour: mcp-config
+    base: root-to-launch
+    files: [.mcp.json, .github/mcp.json]
+    format: json
+    key: mcpServers
+    trust: true
+    since: 1.0.61
+    note: folder trust required; .mcp.json hides .github/mcp.json in one folder
+    source: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference
+    checked: 2026-12-15
+  - id: user-mcp
+    behaviour: mcp-config
+    base: home
+    files: [.copilot/mcp-config.json]
+    format: json
+    key: mcpServers
+    source: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference
+    checked: 2026-12-15
+  - id: hooks
+    behaviour: hooks-config
+    base: project-root
+    dirs: [.github/hooks]
+    files:
+      [
+        .github/copilot/settings.json,
+        .github/copilot/settings.local.json,
+        .claude/settings.json,
+        .claude/settings.local.json,
+      ]
+    format: json
+    key: hooks
+    trust: true
+    since: 1.0.12
+    note: reads Claude Code's settings files too
+    source: https://docs.github.com/en/copilot/reference/hooks-reference
+    checked: 2026-12-15
+  - id: user-hooks
+    behaviour: hooks-config
+    base: home
+    dirs: [.copilot/hooks]
+    files: [.copilot/settings.json]
+    format: json
+    key: hooks
+    source: https://docs.github.com/en/copilot/reference/hooks-reference
+    checked: 2026-12-15

@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "tool": {
+    "name": "heedcheck",
+    "version": "0.1.2"
+  },
+  "launch": ".",
+  "root": ".",
+  "home": true,
+  "agents": [
+    {
+      "id": "codex",
+      "name": "Codex CLI",
+      "vendor": "OpenAI",
+      "tokens": 3,
+      "start": [
+        {
+          "path": "./AGENTS.md",
+          "kind": "instructions",
+          "rule": "project",
+          "tokens": 3
+        }
+      ],
+      "conditional": [],
+      "notLoaded": []
+    }
+  ],
+  "unreachable": [],
+  "selected": [
+    "codex"
+  ],
+  "skillGaps": [
+    {
+      "agent": "codex",
+      "missing": [],
+      "differs": []
+    }
+  ],
+  "gaps": [
+    {
+      "agent": "codex",
+      "kind": "rule",
+      "support": "no",
+      "missing": [],
+      "differs": []
+    },
+    {
+      "agent": "codex",
+      "kind": "agent",
+      "support": "yes",
+      "missing": [],
+      "differs": []
+    },
+    {
+      "agent": "codex",
+      "kind": "mcp",
+      "support": "yes",
+      "missing": [
+        {
+          "name": "notes",
+          "path": "~/.cursor/mcp.json",
+          "seenBy": [
+            "cursor",
+            "grok-cli"
+          ]
+        }
+      ],
+      "differs": []
+    },
+    {
+      "agent": "codex",
+      "kind": "hook",
+      "support": "yes",
+      "missing": [],
+      "differs": []
+    }
+  ],
+  "findings": [
+    {
+      "check": "mcp-missing",
+      "severity": "warning",
+      "agents": [
+        "codex"
+      ],
+      "path": "~/.cursor/mcp.json",
+      "message": "MCP server \"notes\" is not set up for this agent; seen by Cursor, Grok CLI"
+    }
+  ],
+  "summary": {
+    "error": 0,
+    "warning": 1,
+    "info": 0
+  }
+}

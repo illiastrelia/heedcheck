@@ -1,4 +1,5 @@
 import path from "node:path";
+import { type ItemGaps, KIND_WORDS, shortName } from "../check/gaps.ts";
 import type { AgentReport, Analysis } from "../check/index.ts";
 import { fileList, type SkillCopy, type SkillGaps } from "../check/skills.ts";
 import { comparePaths, type DisplayRoots, displayPath, isInside } from "../core/paths.ts";
@@ -80,7 +81,11 @@ export function renderText(analysis: Analysis, opts: RenderOptions): string {
     lines.push(...table(rows, c), "");
   }
 
-  for (const g of analysis.skillGaps) lines.push(...gapBlock(g, analysis, show, c, opts));
+  for (const g of analysis.skillGaps) {
+    lines.push(...gapBlock(g, analysis, show, c, opts));
+    for (const ig of analysis.itemGaps.filter((x) => x.agent === g.agent))
+      lines.push(...itemBlock(ig, analysis, show, c, opts));
+  }
 
   if (analysis.unreachable.length > 0) {
     lines.push(c("bold", "Not loaded by any agent"));
@@ -260,6 +265,84 @@ function gapBlock(
   return out;
 }
 
+/** "Rules Codex CLI doesn't get", and the same for subagents, MCP servers and hooks. */
+function itemBlock(
+  g: ItemGaps,
+  analysis: Analysis,
+  show: (abs: string) => string,
+  c: ReturnType<typeof painter>,
+  opts: RenderOptions,
+): string[] {
+  if (g.total === 0) return [];
+  const names = new Map(analysis.allAgents.map((a) => [a.id, a.name]));
+  const name = names.get(g.agent) ?? g.agent;
+  const words = KIND_WORDS[g.kind];
+  const title = words.many.charAt(0).toUpperCase() + words.many.slice(1);
+  const out = [c("bold", `${title} ${name} doesn't get`)];
+  if (g.support === "unmodelled") {
+    out.push(
+      `  ${c("dim", "?")} ${c("dim", `not checked: how ${name} finds ${words.many} isn't documented`)}`,
+      "",
+    );
+    return out;
+  }
+  const seen = (ids: string[]) => `seen by ${ids.map((id) => names.get(id) ?? id).join(", ")}`;
+  const rowsFor = (user: boolean): Row[] => [
+    ...g.missing
+      .filter((m) => m.user === user)
+      .map((m) => ({
+        glyph: "✗",
+        glyphStyle: "yellow" as Style,
+        path: shortName(g.kind, m.name),
+        detail: [
+          show(m.file),
+          g.kind === "hook" ? m.label : "",
+          g.support === "no" ? `${name} has no ${words.many}` : seen(m.seenBy),
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      })),
+    ...g.differs
+      .filter((d) => d.other.user === user)
+      .map((d) => ({
+        glyph: "≠",
+        glyphStyle: "yellow" as Style,
+        path: shortName(g.kind, d.name),
+        detail: `${show(d.mine.file)} ≠ ${show(d.other.file)}${g.kind === "mcp" ? ": command, arguments or URL differ" : ""}`,
+      })),
+  ];
+  const project = rowsFor(false);
+  const user = rowsFor(true);
+  if (project.length + user.length === 0) {
+    out.push(
+      `  ${c("green", "✓")} ${c("dim", `every ${words.one} the other agents get, in the same version`)}`,
+      "",
+    );
+    return out;
+  }
+  if (project.length > 0) out.push(...table(project, c));
+  if (user.length > 0) {
+    out.push(c("dim", `  your user-level ${words.many}`));
+    if (user.length > USER_GAP_ROWS && !opts.verbose) {
+      out.push(
+        ...table(
+          [
+            {
+              glyph: "✗",
+              glyphStyle: "yellow",
+              path: `${user.length} ${words.many}`,
+              detail: "(--verbose lists them)",
+            },
+          ],
+          c,
+        ),
+      );
+    } else out.push(...table(user, c));
+  }
+  out.push("");
+  return out;
+}
+
 function table(rows: Row[], c: ReturnType<typeof painter>): string[] {
   const width = Math.min(40, Math.max(...rows.map((r) => r.path.length)));
   return rows.map((r) => {
@@ -338,6 +421,23 @@ export function renderJson(analysis: Analysis, opts: { base: string }): string {
               other: show(d.other.dir),
               otherSeenBy: d.other.seenBy,
               files: d.files,
+            })),
+          })),
+          gaps: analysis.itemGaps.map((g) => ({
+            agent: g.agent,
+            kind: g.kind,
+            support: g.support,
+            missing: g.missing.map((m) => ({
+              name: m.name,
+              path: show(m.file),
+              ...(g.kind === "hook" ? { event: m.label } : {}),
+              seenBy: m.seenBy,
+            })),
+            differs: g.differs.map((d) => ({
+              name: d.name,
+              path: show(d.mine.file),
+              other: show(d.other.file),
+              otherSeenBy: d.other.seenBy,
             })),
           })),
         }

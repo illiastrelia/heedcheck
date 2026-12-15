@@ -90,6 +90,8 @@ Agents: Claude Code, Codex CLI, Gemini CLI, Cursor (Agents Window), Grok CLI (Cu
 | `skill-no-description` | warning | skills without a description, which can't be picked |
 | `skill-missing` | warning | with `--agents`: a skill another agent gets (in `.cursor/skills`, `.claude/skills`, …) that sits in no folder your agent reads |
 | `skill-differs` | warning | with `--agents`: a skill your agent gets whose folder differs from another agent's copy with the same name |
+| `rule-missing`, `agent-missing`, `mcp-missing`, `hook-missing` | warning | with `--agents`: a rule, subagent, MCP server or hook other agents get that your agent doesn't |
+| `rule-differs`, `agent-differs`, `mcp-differs` | warning | with `--agents`: one your agent gets that differs from another agent's with the same name (an MCP server running another command, arguments or URL) |
 | `conflict` | warning | one agent is told two different things (indentation, package manager, test runner, quotes, semicolons) |
 | `divergence` | warning | different agents are told different things on the same topic |
 | `duplicate-file` | info | instruction files with identical content |
@@ -115,6 +117,33 @@ Skills Codex CLI doesn't get
   your user-level skills
   ✗ notes   ~/.claude/skills/notes · seen by Claude Code, Cursor
 ```
+
+The same comparison covers rules, subagents, MCP servers and hooks (one section each, left out
+when no agent has any):
+
+```
+Rules Codex CLI doesn't get
+  ✗ api  ./.cursor/rules/api.mdc · Codex CLI has no rules
+
+Subagents Codex CLI doesn't get
+  ✗ planner  ./.claude/agents/planner.md · seen by Claude Code, Cursor, Copilot CLI
+
+MCP servers Codex CLI doesn't get
+  ✗ linear    ./.mcp.json · seen by Claude Code, Grok CLI, Copilot CLI
+  ≠ postgres  ./.codex/config.toml ≠ ./.mcp.json: command, arguments or URL differ
+
+Hooks Codex CLI doesn't get
+  ✗ pnpm lint --fix  ./.claude/settings.json · PostToolUse · seen by Claude Code, Cursor, Grok CLI, Copilot CLI
+```
+
+It knows which agents read other agents' files: Copilot CLI and Cursor read `.claude/agents`,
+Copilot CLI, Cursor and Grok CLI run the hooks in `.claude/settings.json`, Grok CLI and Copilot
+CLI read `.mcp.json`. MCP servers are compared by name, then by command and arguments or URL,
+across JSON and TOML; environment variables and headers are never compared or printed. Where
+your agent has no such thing (Codex CLI and Gemini CLI have no rules folder), the row says so,
+and `fix` explains where an item would go for your agent; it changes nothing for these kinds.
+Project MCP servers and hooks often wait until you trust the folder; heedcheck can't see that
+state and doesn't guess it. Slash commands are left out: the agents now treat them as skills.
 
 `✗`: no folder your agent reads has a skill with that name. `≠`: your agent has the skill, but
 another agent's copy differs (the files that differ are named; their contents never are). Copies

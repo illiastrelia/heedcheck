@@ -13,6 +13,7 @@ import type {
 import { chain, ignoredByGitignore, type Project } from "../discover/index.ts";
 import { parseFrontmatter } from "../parse/frontmatter.ts";
 import { findImports } from "../parse/imports.ts";
+import { collectItems } from "./items.ts";
 import type {
   Base,
   FilesRule,
@@ -74,6 +75,7 @@ export function simulate(spec: Spec, project: Project): Simulation {
     skipped: finalSkipped(st),
     tokens: st.start.reduce((n, f) => n + f.tokens, 0),
     findings: st.findings,
+    items: collectItems(spec, project),
   };
 }
 

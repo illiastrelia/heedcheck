@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "tool": {
+    "name": "heedcheck",
+    "version": "0.1.2"
+  },
+  "launch": ".",
+  "root": ".",
+  "home": false,
+  "agents": [
+    {
+      "id": "copilot-cli",
+      "name": "Copilot CLI",
+      "vendor": "GitHub",
+      "tokens": 3,
+      "start": [
+        {
+          "path": "./AGENTS.md",
+          "kind": "instructions",
+          "rule": "standard",
+          "tokens": 3
+        }
+      ],
+      "conditional": [],
+      "notLoaded": []
+    }
+  ],
+  "unreachable": [],
+  "selected": [
+    "copilot-cli"
+  ],
+  "skillGaps": [
+    {
+      "agent": "copilot-cli",
+      "missing": [],
+      "differs": []
+    }
+  ],
+  "gaps": [
+    {
+      "agent": "copilot-cli",
+      "kind": "rule",
+      "support": "yes",
+      "missing": [],
+      "differs": []
+    },
+    {
+      "agent": "copilot-cli",
+      "kind": "agent",
+      "support": "yes",
+      "missing": [],
+      "differs": []
+    },
+    {
+      "agent": "copilot-cli",
+      "kind": "mcp",
+      "support": "yes",
+      "missing": [
+        {
+          "name": "docs",
+          "path": "./.gemini/settings.json",
+          "seenBy": [
+            "gemini-cli"
+          ]
+        }
+      ],
+      "differs": []
+    },
+    {
+      "agent": "copilot-cli",
+      "kind": "hook",
+      "support": "yes",
+      "missing": [],
+      "differs": []
+    }
+  ],
+  "findings": [
+    {
+      "check": "mcp-missing",
+      "severity": "warning",
+      "agents": [
+        "copilot-cli"
+      ],
+      "path": "./.gemini/settings.json",
+      "message": "MCP server \"docs\" is not set up for this agent; seen by Gemini CLI"
+    }
+  ],
+  "summary": {
+    "error": 0,
+    "warning": 1,
+    "info": 0
+  }
+}

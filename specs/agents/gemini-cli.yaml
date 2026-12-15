@@ -70,3 +70,57 @@ rules:
     withinProject: true
     source: https://github.com/google-gemini/gemini-cli/blob/main/docs/reference/memport.md
     checked: 2026-12-12
+  - id: agents
+    behaviour: agents-dir
+    base: launch
+    dirs: [.gemini/agents]
+    extensions: [.md]
+    name: frontmatter
+    skipPrefix: _
+    note: flat; names starting with _ are skipped
+    source: https://github.com/google-gemini/gemini-cli/blob/main/docs/core/subagents.md
+    checked: 2026-12-15
+  - id: user-agents
+    behaviour: agents-dir
+    base: home
+    dirs: [.gemini/agents]
+    extensions: [.md]
+    name: frontmatter
+    skipPrefix: _
+    source: https://github.com/google-gemini/gemini-cli/blob/main/docs/core/subagents.md
+    checked: 2026-12-15
+  - id: mcp
+    behaviour: mcp-config
+    base: launch
+    files: [.gemini/settings.json]
+    format: json
+    key: mcpServers
+    trust: true
+    note: untrusted folders don't connect MCP servers
+    source: https://github.com/google-gemini/gemini-cli/blob/main/docs/tools/mcp-server.md
+    checked: 2026-12-15
+  - id: user-mcp
+    behaviour: mcp-config
+    base: home
+    files: [.gemini/settings.json]
+    format: json
+    key: mcpServers
+    source: https://github.com/google-gemini/gemini-cli/blob/main/docs/tools/mcp-server.md
+    checked: 2026-12-15
+  - id: hooks
+    behaviour: hooks-config
+    base: launch
+    files: [.gemini/settings.json]
+    format: json
+    key: hooks
+    trust: true
+    source: https://github.com/google-gemini/gemini-cli/blob/main/docs/hooks/index.md
+    checked: 2026-12-15
+  - id: user-hooks
+    behaviour: hooks-config
+    base: home
+    files: [.gemini/settings.json]
+    format: json
+    key: hooks
+    source: https://github.com/google-gemini/gemini-cli/blob/main/docs/hooks/index.md
+    checked: 2026-12-15
