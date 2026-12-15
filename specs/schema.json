@@ -126,6 +126,7 @@
             "base": { "$ref": "#/$defs/base" },
             "dirs": { "$ref": "#/$defs/names" },
             "recursive": { "type": "boolean" },
+            "maxDepth": { "type": "integer", "minimum": 1 },
             "symlinkedFolders": {
               "type": "object",
               "properties": {
