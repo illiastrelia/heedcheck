@@ -28,3 +28,12 @@ default on), lexicographic sorting of project paths.
 
 - docs/reference/configuration.md still describes a start-up scan below cwd (`discoveryMaxDirs`); G and the source say just-in-time. Modelled: just in time.
 - Folder-trust default: trusted-folders.md says off, configuration.md and source say on.
+
+## Symlinked skill folders (checked 2026-12-15)
+
+- Modelled (`symlinkedFolders`, since 0.29.0): `/skills link <path>` installs a skill by creating a
+  symlink to its folder in `.gemini/skills` or `~/.gemini/skills`,
+  https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/skills.md (implemented in
+  https://github.com/google-gemini/gemini-cli/pull/18295).
+- Caveat: when two scanned roots lead to the same folder (`.gemini` linked to `.agents`), Gemini
+  CLI lists the skill twice with a conflict warning (issue 28944, closed as not planned).

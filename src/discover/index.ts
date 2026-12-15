@@ -1,6 +1,7 @@
 import {
   type Dirent,
   existsSync,
+  lstatSync,
   readdirSync,
   readFileSync,
   realpathSync,
@@ -44,16 +45,38 @@ export interface Project {
   exists(abs: string): boolean;
   /** True if `abs` is under the root and matched by a .gitignore. */
   isIgnored(abs: string): boolean;
-  /** Files under `absDir` (recursive or not), sorted. */
-  filesIn(absDir: string, recursive: boolean): string[];
+  /**
+   * Files under `absDir` (recursive or not), sorted. With home left out, files in it are absent,
+   * unless `throughLink`: a symlink in the project that points there is read by agents anyway.
+   */
+  filesIn(absDir: string, recursive: boolean, throughLink?: boolean): string[];
   /** Directories strictly below `absDir` within the root, sorted. */
   dirsBelow(absDir: string): string[];
   /** File contents (UTF-8), cached; null if unreadable. */
   read(abs: string): string | null;
+  /** File contents as bytes, for exact comparison; null if unreadable. Not cached. */
+  bytes(abs: string): Buffer | null;
   /** File size in bytes, or 0. */
   size(abs: string): number;
   /** The real path of a file (symlinks resolved), or the path itself if it can't be resolved. */
   realpath(abs: string): string;
+  /** Symlinks to directories directly inside `absDir` (absolute paths, sorted). Not followed. */
+  dirLinks(absDir: string): string[];
+  /** The directory a symlinked directory points at (absolute), or null. */
+  linkTarget(absLink: string): string | null;
+}
+
+/**
+ * A folder moved by `fix`, with symlinks left pointing at its new place. `withEdits` simulates
+ * it; `applyFixes` performs it.
+ */
+export interface Relocation {
+  /** Absolute folder before the move. */
+  from: string;
+  /** Absolute folder after the move. */
+  to: string;
+  /** Absolute paths of the symlinks to `to` created afterwards (`from` among them, usually). */
+  links: string[];
 }
 
 type Base = Pick<Project, "cwd" | "home" | "realHome" | "gitRoot" | "root" | "ceiling">;
@@ -86,12 +109,20 @@ export function discover(opts: DiscoverOptions): Project {
       return 0;
     }
   };
+  const bytes = (abs: string) => {
+    try {
+      return readFileSync(abs);
+    } catch {
+      return null;
+    }
+  };
   return makeProject(
     { cwd, home, realHome, gitRoot, root, ceiling },
     walk(root),
     hidden,
     read,
     size,
+    bytes,
   );
 }
 
@@ -101,6 +132,7 @@ function makeProject(
   hidden: string | null,
   read: (abs: string) => string | null,
   size: (abs: string) => number,
+  bytes: (abs: string) => Buffer | null,
 ): Project {
   const { root } = base;
   const fileSet = new Set(tree.files);
@@ -125,7 +157,7 @@ function makeProject(
     isIgnored(abs) {
       return isInside(abs, root) && tree.ignored.has(rel(abs));
     },
-    filesIn(absDir, recursive) {
+    filesIn(absDir, recursive, throughLink = false) {
       if (isInside(absDir, root)) {
         const prefix = absDir === root ? "" : `${rel(absDir)}/`;
         return tree.files
@@ -134,7 +166,7 @@ function makeProject(
           )
           .map((f) => path.join(root, f));
       }
-      if (hidden !== null && isInside(absDir, hidden)) return [];
+      if (hidden !== null && isInside(absDir, hidden) && !throughLink) return [];
       return listOutside(absDir, recursive);
     },
     dirsBelow(absDir) {
@@ -146,6 +178,7 @@ function makeProject(
     },
     read,
     size,
+    bytes,
     realpath(abs) {
       try {
         return realpathSync(abs);
@@ -153,7 +186,45 @@ function makeProject(
         return abs;
       }
     },
+    dirLinks(absDir) {
+      if (isInside(absDir, root)) {
+        const prefix = absDir === root ? "" : `${rel(absDir)}/`;
+        return tree.links
+          .filter((l) => l.startsWith(prefix) && !l.slice(prefix.length).includes("/"))
+          .map((l) => path.join(root, l));
+      }
+      if (hidden !== null && isInside(absDir, hidden)) return [];
+      return listLinksOutside(absDir);
+    },
+    linkTarget(absLink) {
+      try {
+        if (!lstatSync(absLink).isSymbolicLink() || !statSync(absLink).isDirectory()) return null;
+        return realpathSync(absLink);
+      } catch {
+        return null;
+      }
+    },
   };
+}
+
+function listLinksOutside(absDir: string): string[] {
+  let entries: Dirent[];
+  try {
+    entries = readdirSync(absDir, { withFileTypes: true });
+  } catch {
+    return [];
+  }
+  return entries
+    .filter((e) => e.isSymbolicLink())
+    .map((e) => path.join(absDir, e.name))
+    .filter((abs) => {
+      try {
+        return statSync(abs).isDirectory();
+      } catch {
+        return false;
+      }
+    })
+    .sort();
 }
 
 /**
@@ -161,11 +232,49 @@ function makeProject(
  * delete). `fix` re-simulates this to check a plan before showing it. Edits outside the root are
  * ignored.
  */
-export function withEdits(project: Project, edits: Map<string, string | null>): Project {
+export function withEdits(
+  project: Project,
+  edits: Map<string, string | null>,
+  relocations: Relocation[] = [],
+): Project {
   const root = project.root;
   const rel = (abs: string) => toPosix(path.relative(root, abs));
   const files = new Set(project.tree.files);
   const dirs = new Set(project.tree.dirs);
+  const links = new Set(project.tree.links);
+  // A moved folder: its files leave `from` and appear under `to`; new links point at `to`.
+  const moved = relocations.filter((r) => isInside(r.from, root) && isInside(r.to, root));
+  for (const r of moved) {
+    for (const f of [...files]) {
+      const abs = path.join(root, f);
+      if (!isInside(abs, r.from)) continue;
+      files.delete(f);
+      files.add(rel(path.join(r.to, path.relative(r.from, abs))));
+    }
+    for (const d of [...dirs]) {
+      const abs = path.join(root, d);
+      if (isInside(abs, r.from)) dirs.delete(d);
+    }
+    for (let d = r.to; d !== root && isInside(d, root); d = path.dirname(d)) dirs.add(rel(d));
+    for (const l of r.links) if (isInside(l, root)) links.add(rel(l));
+  }
+  /** Where a path's content is on disk today: undoes the planned moves and links. */
+  const original = (abs: string): string => {
+    for (const r of moved) {
+      for (const l of r.links)
+        if (isInside(abs, l)) return original(path.join(r.to, path.relative(l, abs)));
+      if (isInside(abs, r.to)) return path.join(r.from, path.relative(r.to, abs));
+    }
+    return abs;
+  };
+  /** Where a path will really be after the plan: follows the planned links. */
+  const planned = (abs: string): string | null => {
+    for (const r of moved) {
+      for (const l of r.links) if (isInside(abs, l)) return path.join(r.to, path.relative(l, abs));
+      if (isInside(abs, r.to)) return abs;
+    }
+    return null;
+  };
   for (const [abs, content] of edits) {
     if (!isInside(abs, root) || abs === root) continue;
     if (content === null) {
@@ -191,14 +300,32 @@ export function withEdits(project: Project, edits: Map<string, string | null>): 
   const tree: WalkResult = {
     files: [...files].sort(),
     dirs: [...dirs].sort(),
+    links: [...links].sort(),
     ignored,
     truncated: project.tree.truncated,
   };
-  const read = (abs: string) => (edits.has(abs) ? (edits.get(abs) ?? null) : project.read(abs));
+  const read = (abs: string) =>
+    edits.has(abs) ? (edits.get(abs) ?? null) : project.read(original(abs));
   const size = (abs: string) =>
-    edits.has(abs) ? Buffer.byteLength(edits.get(abs) ?? "", "utf8") : project.size(abs);
+    edits.has(abs) ? Buffer.byteLength(edits.get(abs) ?? "", "utf8") : project.size(original(abs));
+  const bytes = (abs: string) => {
+    if (!edits.has(abs)) return project.bytes(original(abs));
+    const content = edits.get(abs);
+    return content === null || content === undefined ? null : Buffer.from(content, "utf8");
+  };
   const hidden = project.home === null ? project.realHome : null;
-  return makeProject(project, tree, hidden, read, size);
+  const view = makeProject(project, tree, hidden, read, size, bytes);
+  if (moved.length === 0) return view;
+  return {
+    ...view,
+    realpath: (abs) => planned(abs) ?? view.realpath(abs),
+    linkTarget: (abs) => {
+      for (const r of moved) if (r.links.includes(abs)) return r.to;
+      // The old folder is gone; a link elsewhere may still point there.
+      const target = view.linkTarget(abs);
+      return target !== null && moved.some((r) => isInside(target, r.from)) ? null : target;
+    },
+  };
 }
 
 /** True if a .gitignore between `root` and the file's directory ignores it (new files too). */

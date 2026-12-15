@@ -121,6 +121,16 @@
             "base": { "$ref": "#/$defs/base" },
             "dirs": { "$ref": "#/$defs/names" },
             "recursive": { "type": "boolean" },
+            "symlinkedFolders": {
+              "type": "object",
+              "properties": {
+                "source": { "$ref": "#/$defs/url" },
+                "checked": { "$ref": "#/$defs/date" },
+                "since": { "type": "string" }
+              },
+              "required": ["source", "checked"],
+              "additionalProperties": false
+            },
             "id": true,
             "source": true,
             "checked": true,

@@ -1,5 +1,6 @@
 import path from "node:path";
 import type { AgentReport, Analysis } from "../check/index.ts";
+import { fileList, type SkillCopy, type SkillGaps } from "../check/skills.ts";
 import { comparePaths, type DisplayRoots, displayPath, isInside } from "../core/paths.ts";
 import { resolveRefs } from "../core/refs.ts";
 import { formatTokens } from "../core/tokens.ts";
@@ -79,6 +80,8 @@ export function renderText(analysis: Analysis, opts: RenderOptions): string {
     lines.push(...table(rows, c), "");
   }
 
+  for (const g of analysis.skillGaps) lines.push(...gapBlock(g, analysis, show, c, opts));
+
   if (analysis.unreachable.length > 0) {
     lines.push(c("bold", "Not loaded by any agent"));
     const detail =
@@ -99,7 +102,9 @@ export function renderText(analysis: Analysis, opts: RenderOptions): string {
       glyph: GLYPH[f.severity],
       glyphStyle: COLOR[f.severity],
       path: show(f.file) + (f.line ? `:${f.line}` : ""),
-      detail: resolveRefs(f.message, show) + agentsSuffix(f, names, analysis.agents.length),
+      detail:
+        resolveRefs(f.message, show) +
+        agentsSuffix(f, names, analysis.selected ? 0 : analysis.agents.length),
     }));
     lines.push(...table(rows, c), "");
   }
@@ -182,6 +187,79 @@ function agentBlock(
   return out;
 }
 
+/** Rows past this many user-level skills collapse into a count, unless --verbose. */
+const USER_GAP_ROWS = 10;
+
+/** "Skills Codex CLI doesn't get": skills other agents see that this one misses or sees differently. */
+function gapBlock(
+  g: SkillGaps,
+  analysis: Analysis,
+  show: (abs: string) => string,
+  c: ReturnType<typeof painter>,
+  opts: RenderOptions,
+): string[] {
+  const names = new Map(analysis.allAgents.map((a) => [a.id, a.name]));
+  const name = names.get(g.agent) ?? g.agent;
+  const seen = (copy: SkillCopy) =>
+    `seen by ${copy.seenBy.map((id) => names.get(id) ?? id).join(", ")}`;
+  const rowsFor = (user: boolean): Row[] => [
+    ...g.missing
+      .filter((m) => m.user === user)
+      .map((m) => ({
+        glyph: "✗",
+        glyphStyle: "yellow" as Style,
+        path: m.name,
+        detail: `${show(m.dir)} · ${seen(m)}`,
+      })),
+    ...g.differs
+      .filter((d) => d.other.user === user)
+      .map((d) => ({
+        glyph: "≠",
+        glyphStyle: "yellow" as Style,
+        path: d.name,
+        detail: `${show(d.mine.dir)} ≠ ${show(d.other.dir)}: ${fileList(d.files)}`,
+      })),
+  ];
+  const project = rowsFor(false);
+  const user = rowsFor(true);
+  if (g.skills === 0) return [];
+  const out = [c("bold", `Skills ${name} doesn't get`)];
+  if (project.length + user.length === 0) {
+    out.push(
+      `  ${c("green", "✓")} ${c("dim", "every skill the other agents get, in the same version")}`,
+      "",
+    );
+    return out;
+  }
+  if (project.length > 0) out.push(...table(project, c));
+  if (user.length > 0) {
+    out.push(c("dim", "  your user-level skills"));
+    if (user.length > USER_GAP_ROWS && !opts.verbose) {
+      const missing = user.filter((r) => r.glyph === "✗").length;
+      const differ = user.length - missing;
+      const parts = [
+        missing ? `${missing} missing` : "",
+        differ ? `${differ} different` : "",
+      ].filter(Boolean);
+      out.push(
+        ...table(
+          [
+            {
+              glyph: "✗",
+              glyphStyle: "yellow",
+              path: `${user.length} skills`,
+              detail: `${parts.join(", ")} (--verbose lists them)`,
+            },
+          ],
+          c,
+        ),
+      );
+    } else out.push(...table(user, c));
+  }
+  out.push("");
+  return out;
+}
+
 function table(rows: Row[], c: ReturnType<typeof painter>): string[] {
   const width = Math.min(40, Math.max(...rows.map((r) => r.path.length)));
   return rows.map((r) => {
@@ -190,6 +268,7 @@ function table(rows: Row[], c: ReturnType<typeof painter>): string[] {
   });
 }
 
+/** Who a finding is about. `total` 0 always names them (with chosen agents, "all" would mislead). */
 function agentsSuffix(f: Finding, names: Map<string, string>, total: number): string {
   if (f.agents.length === 0) return "";
   if (f.check === "no-instructions" || f.check === "divergence") return "";
@@ -243,6 +322,26 @@ export function renderJson(analysis: Analysis, opts: { base: string }): string {
         .map((s) => ({ path: show(s.file), reason: resolveRefs(s.reason, show) })),
     })),
     unreachable: analysis.unreachable.map(show),
+    ...(analysis.selected
+      ? {
+          selected: analysis.selected,
+          skillGaps: analysis.skillGaps.map((g) => ({
+            agent: g.agent,
+            missing: g.missing.map((m) => ({
+              name: m.name,
+              path: show(m.dir),
+              seenBy: m.seenBy,
+            })),
+            differs: g.differs.map((d) => ({
+              name: d.name,
+              path: show(d.mine.dir),
+              other: show(d.other.dir),
+              otherSeenBy: d.other.seenBy,
+              files: d.files,
+            })),
+          })),
+        }
+      : {}),
     findings: analysis.findings.map((f) => ({
       check: f.check,
       severity: f.severity,

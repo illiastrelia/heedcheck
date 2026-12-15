@@ -1,0 +1,18 @@
+# A SKILL.md inside another skill (a template) is part of that skill, even for Cursor, which
+# finds skills at any depth: it is not reported as a skill Codex CLI misses, and fix leaves it.
+agents: codex
+home: false
+-- AGENTS.md --
+- Use pnpm.
+-- .agents/skills/make-skill/SKILL.md --
+---
+name: make-skill
+description: Create a new skill from the template
+---
+Copy templates/example.
+-- .agents/skills/make-skill/templates/example/SKILL.md --
+---
+name: example
+description: An example skill
+---
+Fill this in.

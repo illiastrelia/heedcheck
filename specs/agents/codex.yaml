@@ -50,12 +50,20 @@ rules:
     dirs: [.agents/skills]
     source: https://learn.chatgpt.com/docs/build-skills
     checked: 2026-12-12
+    symlinkedFolders:
+      source: https://learn.chatgpt.com/docs/build-skills
+      checked: 2026-12-15
+      since: "0.80.0"
   - id: user-skills
     behaviour: skills
     base: home
     dirs: [.agents/skills]
     source: https://learn.chatgpt.com/docs/build-skills
     checked: 2026-12-12
+    symlinkedFolders:
+      source: https://learn.chatgpt.com/docs/build-skills
+      checked: 2026-12-15
+      since: "0.80.0"
   - id: limits
     behaviour: size-limit
     maxTotalBytes: 32768

@@ -163,6 +163,23 @@ diff, writes only after confirmation, and re-runs the pipeline to print before â
   no agent loses a loaded file and no structural problem appears (conflicts it surfaces are
   shown as "new:"). They are idempotent (tested on every fixture) and never write outside the
   project, through symlinks, or into home.
+  M8 adds `share-skill` for `skill-missing`: it moves the skill folder into a skills folder the
+  chosen agents read (`.agents/skills` when it covers them; the project root when every such
+  agent reads it from the root up, else the launch directory) and leaves relative symlinks where
+  agents still need the skill, only for agents whose spec says they follow a symlinked skill
+  folder. A fix carries file edits and folder moves (`Relocation`: from, to, links); `withEdits`
+  simulates both, and the regression check covers every agent, chosen or not, by skill name. The
+  plan is a git patch (`rename from/to`, `new file mode 120000`). Applying checks every folder is
+  writable first; a symlink that can't be made becomes a copy, reported when applying; a failed
+  move is undone. Differing copies and user-level skills are advice only.
+- `--agents <names>` (M8): spec ids or aliases (`chatgpt`/`openai` â†’ codex, `claude`, `gemini`,
+  `copilot`, `grok`), else `agents` in `.heedcheck.json` at the project root (strictly validated:
+  only `agents` and `$schema`). Every agent is still simulated; the report, findings, summary
+  and `--ci` exit code are narrowed to the chosen ones (findings keep only chosen agent ids), and
+  each chosen agent gets its skill gaps: a catalog of every skill folder any agent sees, by name
+  (symlinked twins once, `SKILL.md` files inside another skill excluded), compared byte for byte.
+  `skill-missing` and `skill-differs` are warnings; JSON adds `selected` and `skillGaps`. Without
+  a choice nothing changes.
 - `heedcheck --ci`: the same analysis, exit 1 on problems at `--fail-on` (`error` by default;
   `warning`, `info`, `never`), home left out unless `--home`, `--format json|sarif`,
   `--output <file>`. Decided in M5: SARIF ships in v0.1, because code-scanning annotations on the
@@ -252,7 +269,11 @@ of **six behaviours** built into `src/simulate/`:
 
 Bases: `home`, `project-root`, `launch`, `root-to-launch`, `filesystem-to-launch`. Modifiers:
 `unless` (skip a rule if other rules loaded something, as Claude Code does with AGENTS.md),
-`skipIfSiblings`, `firstNonEmpty`, `respectGitignore`, `deprecated`.
+`skipIfSiblings`, `firstNonEmpty`, `respectGitignore`, `deprecated`, and on `skills`,
+`symlinkedFolders` (M8): the agent loads a skill whose folder is a symlink to a directory. It
+carries its own `source` and `checked`; without it such folders are not followed. Discovery lists
+directory symlinks (`WalkResult.links`) but never walks into them; only this modifier looks
+inside.
 
 - An agent that reuses these needs only a spec. A genuinely new behaviour needs a small core
   addition plus a schema change.

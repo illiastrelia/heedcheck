@@ -78,7 +78,9 @@ export function planCanaries(
   const candidates: AgentPlan[] = [];
   const relOf = (abs: string) => toPosix(path.relative(project.root, abs));
   const instructionFiles = new Set<string>();
-  for (const a of analysis.agents) {
+  // Every agent's files, chosen or not: files another agent loads are this agent's negative
+  // controls (a canary it reports means it loaded something its spec says it doesn't).
+  for (const a of analysis.allAgents) {
     for (const f of [...a.start, ...a.conditional, ...a.skipped]) {
       if (isInside(f.file, project.root) && a.kinds.get(f.file) !== "skill") {
         instructionFiles.add(f.file);
@@ -89,7 +91,7 @@ export function planCanaries(
 
   for (const spec of specs) {
     if (opts.agents && !opts.agents.includes(spec.id)) continue;
-    const result = analysis.agents.find((a) => a.id === spec.id);
+    const result = analysis.allAgents.find((a) => a.id === spec.id);
     if (!result) continue;
     if (!spec.headless) {
       skipped.push({ id: spec.id, name: spec.name, reason: "no documented headless mode" });
@@ -209,7 +211,7 @@ export function buildWorkspace(
     if (init.status !== 0) mkdirSync(path.join(dir, ".git"), { recursive: true });
   }
   const imported = new Set<string>();
-  for (const a of analysis.agents) {
+  for (const a of analysis.allAgents) {
     for (const f of [...a.start, ...a.conditional]) {
       if (f.importedFrom && isInside(f.file, project.root)) imported.add(f.file);
     }

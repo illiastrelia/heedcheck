@@ -1,0 +1,12 @@
+heedcheck — fixture
+
+Codex CLI · OpenAI                                    ≈3 tokens
+  ✓ ./AGENTS.md
+
+Skills Codex CLI doesn't get
+  ✗ deploy  ./.claude/skills/deploy · seen by Claude Code
+
+Problems
+  ⚠ ./.claude/skills/deploy/SKILL.md  skill "deploy" is in no folder this agent reads; seen by Claude Code (Codex CLI)
+
+1 warning

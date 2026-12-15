@@ -92,6 +92,11 @@ export interface SkillsRule extends RuleBase {
   dirs: string[];
   /** Find SKILL.md at any depth under the dir (default: one level). */
   recursive?: boolean;
+  /**
+   * The agent loads a skill whose folder is a symlink to a directory elsewhere (documented, with
+   * its own source). Absent: such folders are not followed, as nothing says they are.
+   */
+  symlinkedFolders?: { source: string; checked: string; since?: string };
 }
 
 /** `@path` imports inside loaded files. Imported files load with the file that imports them. */

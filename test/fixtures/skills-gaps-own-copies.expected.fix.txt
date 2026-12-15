@@ -1,0 +1,3 @@
+Nothing to fix automatically.
+Needs a person:
+  - ./.claude/skills/release: skill "release" differs from ./.cursor/skills/release; keep one copy and make the other a symlink to it, or delete it

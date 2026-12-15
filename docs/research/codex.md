@@ -33,3 +33,10 @@ discovers differently. One spec.
 
 - Byte limit wording: config docs say "per file", A says "combined"; source says combined budget for project files. Modelled: combined.
 - An empty `AGENTS.override.md` in a project directory is chosen and then skipped as empty (inferred from source, untested). Modelled: shadows AGENTS.md and contributes nothing, with a warning.
+
+## Symlinked skill folders (checked 2026-12-15)
+
+- Modelled (`symlinkedFolders`, since 0.80.0): "Codex supports symlinked skill folders and
+  follows the symlink target", https://learn.chatgpt.com/docs/build-skills; added in
+  https://github.com/openai/codex/pull/8801 (user, admin and repo scopes; not the bundled system
+  scope). A `SKILL.md` that is itself a file symlink is ignored (loader tests); not modelled.

@@ -1,0 +1,18 @@
+# Cursor reads both .cursor/skills and .claude/skills, and they hold different skills named
+# "release": Cursor itself sees two versions.
+agents: cursor
+home: false
+-- AGENTS.md --
+- Use pnpm.
+-- .cursor/skills/release/SKILL.md --
+---
+name: release
+description: Cut a release
+---
+Tag and push.
+-- .claude/skills/release/SKILL.md --
+---
+name: release
+description: Cut a release
+---
+Bump the version, tag and push.

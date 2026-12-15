@@ -13,6 +13,11 @@ export interface WalkResult {
   ignored: Set<string>;
   /** Directories under the root (excluding the root), POSIX relative paths, sorted. */
   dirs: string[];
+  /**
+   * Symlinks to directories under the root, POSIX relative paths, sorted. They are not followed:
+   * only rules that say an agent follows them (skill folders) look inside.
+   */
+  links: string[];
   /** True if the walk stopped at `maxEntries`. */
   truncated: boolean;
 }
@@ -31,6 +36,7 @@ export function walk(root: string, maxEntries = 100_000): WalkResult {
   const files: string[] = [];
   const ignored = new Set<string>();
   const dirs: string[] = [];
+  const links: string[] = [];
   let count = 0;
   let truncated = false;
 
@@ -54,6 +60,10 @@ export function walk(root: string, maxEntries = 100_000): WalkResult {
       const isDir = entry.isDirectory();
       if (isDir && ALWAYS_SKIP.has(entry.name)) continue;
       // Symlinked files are listed (agents read them); symlinked directories are not followed.
+      if (entry.isSymbolicLink() && isDirTarget(abs)) {
+        if (!isIgnored(abs, true, here)) links.push(toPosix(path.relative(root, abs)));
+        continue;
+      }
       if (!isDir && !entry.isFile() && !(entry.isSymbolicLink() && isFileTarget(abs))) continue;
       const isIgn = isIgnored(abs, isDir, here);
       const rel = toPosix(path.relative(root, abs));
@@ -71,7 +81,16 @@ export function walk(root: string, maxEntries = 100_000): WalkResult {
   visit(root, []);
   files.sort();
   dirs.sort();
-  return { files, ignored, dirs, truncated };
+  links.sort();
+  return { files, ignored, dirs, links, truncated };
+}
+
+function isDirTarget(abs: string): boolean {
+  try {
+    return statSync(abs).isDirectory();
+  } catch {
+    return false;
+  }
 }
 
 function isFileTarget(abs: string): boolean {

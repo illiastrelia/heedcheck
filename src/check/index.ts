@@ -6,15 +6,37 @@ import type { Project } from "../discover/index.ts";
 import { type Simulation, simulate } from "../simulate/index.ts";
 import type { Spec } from "../simulate/spec.ts";
 import { conflictFindings, type Topic } from "./conflicts.ts";
+import { gapFindings, type SkillGaps, skillCatalog, skillGaps } from "./skills.ts";
 
 export interface AgentReport extends Simulation {
   /** Kind of each loaded file, by absolute path. */
   kinds: Map<string, FileKind>;
+  /** Project skill folders the agent reads (relative to the launch directory), in spec order. */
+  skillDirs: string[];
+  /** Those of `skillDirs` it also reads in every directory up to the project root. */
+  skillDirsUpToRoot: string[];
+  /** True if the agent is documented to follow a skill folder that is a symlink. */
+  followsSkillLinks: boolean;
+}
+
+export interface AnalyzeOptions {
+  /**
+   * Spec ids of the agents the user works with. The report, the findings and the summary are
+   * narrowed to them, and their skill gaps are computed. Absent: every agent, no gaps.
+   */
+  agents?: string[];
 }
 
 export interface Analysis {
   project: Project;
+  /** The agents shown: the chosen ones when there is a choice, otherwise all. */
   agents: AgentReport[];
+  /** Every simulated agent, chosen or not. */
+  allAgents: AgentReport[];
+  /** The chosen agents' ids, or null when there is no choice. */
+  selected: string[] | null;
+  /** For each chosen agent: skills it misses or sees differently. Empty without a choice. */
+  skillGaps: SkillGaps[];
   /** Instruction files in the project that no agent loads from this launch directory. */
   unreachable: string[];
   findings: Finding[];
@@ -24,14 +46,29 @@ export interface Analysis {
 const SEVERITY_ORDER: Record<Severity, number> = { error: 0, warning: 1, info: 2 };
 
 /** Runs every spec and the cross-agent checks. Deterministic for a given project. */
-export function analyze(specs: Spec[], project: Project, topics: Topic[] = []): Analysis {
+export function analyze(
+  specs: Spec[],
+  project: Project,
+  topics: Topic[] = [],
+  opts: AnalyzeOptions = {},
+): Analysis {
   const agents: AgentReport[] = sortAgents(specs).map((spec) => {
     const sim = simulate(spec, project);
     const kinds = new Map<string, FileKind>();
     const kindOf = ruleKinds(spec);
     for (const f of [...sim.start, ...sim.conditional])
       kinds.set(f.file, kindOf.get(f.rule) ?? "instructions");
-    return { ...sim, kinds };
+    const projectSkills = spec.rules.filter(
+      (r): r is Extract<typeof r, { behaviour: "skills" }> =>
+        r.behaviour === "skills" && r.base !== "home",
+    );
+    const skillDirs = [...new Set(projectSkills.flatMap((r) => r.dirs))];
+    const skillDirsUpToRoot = [
+      ...new Set(projectSkills.filter((r) => r.base === "root-to-launch").flatMap((r) => r.dirs)),
+    ];
+    const followsSkillLinks =
+      projectSkills.length > 0 && projectSkills.every((r) => r.symlinkedFolders !== undefined);
+    return { ...sim, kinds, skillDirs, skillDirsUpToRoot, followsSkillLinks };
   });
 
   const findings: Finding[] = agents.flatMap((a) => a.findings);
@@ -41,11 +78,35 @@ export function analyze(specs: Spec[], project: Project, topics: Topic[] = []): 
   duplicates(agents, project, findings);
   findings.push(...conflictFindings(agents, project, topics));
 
+  const selected = opts.agents && opts.agents.length > 0 ? [...opts.agents] : null;
+  const chosen = selected ? agents.filter((a) => selected.includes(a.id)) : agents;
+  const gaps: SkillGaps[] = [];
+  if (selected) {
+    const catalog = skillCatalog(agents, project);
+    for (const a of chosen) gaps.push(skillGaps(a, catalog, project));
+    findings.push(...gapFindings(gaps, agents));
+  }
+
   const unreachable = findUnreachable(specs, agents, project);
-  const merged = mergeFindings(findings, project);
+  let merged = mergeFindings(findings, project);
+  if (selected) {
+    // Keep project-wide findings and those about a chosen agent, naming only chosen agents.
+    merged = merged
+      .filter((f) => f.agents.length === 0 || f.agents.some((id) => selected.includes(id)))
+      .map((f) => ({ ...f, agents: f.agents.filter((id) => selected.includes(id)) }));
+  }
   const summary: Record<Severity, number> = { error: 0, warning: 0, info: 0 };
   for (const f of merged) summary[f.severity]++;
-  return { project, agents, unreachable, findings: merged, summary };
+  return {
+    project,
+    agents: chosen,
+    allAgents: agents,
+    selected,
+    skillGaps: gaps,
+    unreachable,
+    findings: merged,
+    summary,
+  };
 }
 
 /** Grouped by vendor, then by name. */

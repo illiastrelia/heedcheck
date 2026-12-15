@@ -1,10 +1,12 @@
+import path from "node:path";
 import type { Analysis } from "../check/index.ts";
+import { toPosix } from "../core/paths.ts";
 import { resolveRefs } from "../core/refs.ts";
 import { formatTokens } from "../core/tokens.ts";
 import type { Finding } from "../core/types.ts";
 import { unifiedDiff } from "./diff.ts";
 import { combinedChanges, type Plan } from "./index.ts";
-import { rel } from "./plan.ts";
+import { type Move, rel } from "./plan.ts";
 
 type Paint = (style: "red" | "green" | "cyan" | "bold" | "dim", text: string) => string;
 
@@ -32,6 +34,14 @@ export function renderPlan(plan: Plan, analysis: Analysis, paint: Paint): string
     for (const c of combinedChanges(plan.fixes)) {
       out.push(colorDiff(unifiedDiff(show(c.file).replace(/^\.\//, ""), c.before, c.after), paint));
     }
+    for (const m of plan.fixes.flatMap((f) => f.moves ?? [])) {
+      out.push(
+        colorDiff(
+          moveDiff(m, (abs) => show(abs).replace(/^\.\//, "")),
+          paint,
+        ),
+      );
+    }
   }
   if (plan.suggestions.length > 0) {
     out.push(
@@ -46,6 +56,38 @@ export function renderPlan(plan: Plan, analysis: Analysis, paint: Paint): string
     out.push("");
   }
   return `${out.join("\n").replace(/\n+$/, "")}\n`;
+}
+
+/**
+ * A folder move as a git patch: every file renamed unchanged, then each link created as a
+ * symlink (mode 120000). `git apply` performs the same change.
+ */
+export function moveDiff(m: Move, show: (abs: string) => string): string {
+  const out: string[] = [];
+  for (const f of m.files) {
+    const a = show(path.join(m.from, f));
+    const b = show(path.join(m.to, f));
+    out.push(
+      `diff --git a/${a} b/${b}`,
+      "similarity index 100%",
+      `rename from ${a}`,
+      `rename to ${b}`,
+    );
+  }
+  for (const link of m.links) {
+    const name = show(link);
+    const target = toPosix(path.relative(path.dirname(link), m.to));
+    out.push(
+      `diff --git a/${name} b/${name}`,
+      "new file mode 120000",
+      "--- /dev/null",
+      `+++ b/${name}`,
+      "@@ -0,0 +1 @@",
+      `+${target}`,
+      "\\ No newline at end of file",
+    );
+  }
+  return `${out.join("\n")}\n`;
 }
 
 function colorDiff(diff: string, paint: Paint): string {
@@ -84,11 +126,18 @@ export function renderBeforeAfter(before: Analysis, after: Analysis, paint: Pain
     if (tb !== ta) out.push(`  ${agentAfter.name.padEnd(14)}${tb} → ${ta}`);
   }
   const text = (f: Finding) => resolveRefs(f.message, (abs) => rel(after.project, abs));
-  const had = new Set(before.findings.map((f) => `${f.check}\0${text(f)}`));
+  // A skill gap that remains for an agent is re-worded when the skill moves: not new.
+  const skillOf = (f: Finding) =>
+    f.check === "skill-missing" || f.check === "skill-differs"
+      ? /^skill "([^"]+)"/.exec(f.message)?.[1]
+      : undefined;
+  const key = (f: Finding) => {
+    const skill = skillOf(f);
+    return skill === undefined ? `${f.check}\0${text(f)}` : `${f.check}\0${skill}`;
+  };
+  const had = new Set(before.findings.map(key));
   const surfaced = new Set(
-    after.findings
-      .filter((f) => f.check !== "no-instructions" && !had.has(`${f.check}\0${text(f)}`))
-      .map(text),
+    after.findings.filter((f) => f.check !== "no-instructions" && !had.has(key(f))).map(text),
   );
   for (const t of surfaced) out.push(`  new: ${t}`);
   return `${out.join("\n")}\n`;

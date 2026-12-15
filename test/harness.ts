@@ -8,6 +8,7 @@ import { applyFixes, planFixes } from "../src/fix/index.ts";
 import { painter, renderBeforeAfter, renderPlan } from "../src/fix/render.ts";
 import { renderJson, renderText } from "../src/report/index.ts";
 import { loadSpecs } from "../src/simulate/load.ts";
+import { resolveAgents } from "../src/simulate/select.ts";
 
 /**
  * A fixture is one text file, so the instruction files inside it are never loaded by agents that
@@ -20,6 +21,7 @@ import { loadSpecs } from "../src/simulate/load.ts";
  *   inside-home: true         (optional: the project lives at ~/code/project)
  *   project-dir: a/b          (optional: where the project lives under the temp dir)
  *   home-dir: a/b             (optional: where home lives under the temp dir)
+ *   agents: codex,claude      (optional: run with --agents)
  *   -- CLAUDE.md --
  *   file content
  *   -- ~/.claude/CLAUDE.md --
@@ -34,6 +36,8 @@ export interface Fixture {
   insideHome: boolean;
   projectDir: string;
   homeDir: string;
+  /** Spec ids for --agents, or null for every agent. */
+  agents: string[] | null;
   files: { path: string; content: string }[];
 }
 
@@ -45,6 +49,7 @@ export function parseFixture(text: string): Fixture {
     insideHome: false,
     projectDir: "project",
     homeDir: "home",
+    agents: null,
     files: [],
   };
   const lines = text.replace(/\r\n/g, "\n").split("\n");
@@ -67,7 +72,7 @@ export function parseFixture(text: string): Fixture {
       current.lines.push(line);
       continue;
     }
-    const opt = /^(launch|git|home|inside-home|project-dir|home-dir):\s*(.+)$/.exec(line);
+    const opt = /^(launch|git|home|inside-home|project-dir|home-dir|agents):\s*(.+)$/.exec(line);
     if (opt) {
       if (opt[1] === "launch") fixture.launch = opt[2] ?? ".";
       if (opt[1] === "git") fixture.git = opt[2] !== "false";
@@ -75,6 +80,7 @@ export function parseFixture(text: string): Fixture {
       if (opt[1] === "inside-home") fixture.insideHome = opt[2] === "true";
       if (opt[1] === "project-dir") fixture.projectDir = opt[2] ?? "project";
       if (opt[1] === "home-dir") fixture.homeDir = opt[2] ?? "home";
+      if (opt[1] === "agents") fixture.agents = (opt[2] ?? "").split(",").map((a) => a.trim());
     }
   }
   flush();
@@ -131,14 +137,22 @@ export function analyzeFixture(fixture: Fixture, m: Materialized): Analysis {
     hiddenHome: m.home,
     ceiling: fixture.insideHome ? m.dir : m.project,
   });
-  return analyze(specs, project, loadTopics("specs/agents"));
+  return analyze(specs, project, loadTopics("specs/agents"), agentOptions(fixture));
+}
+
+/** --agents for a fixture, aliases resolved as the CLI does. */
+function agentOptions(fixture: Fixture) {
+  if (!fixture.agents) return {};
+  const r = resolveAgents(fixture.agents, loadSpecs("specs/agents"), "agents");
+  if ("error" in r) throw new Error(r.error);
+  return { agents: r.ids };
 }
 
 /** Plans fixes, renders them, applies them, and returns the plan, the summary and a second plan. */
 export function fixFixture(fixture: Fixture, m: Materialized) {
   const before = analyzeFixture(fixture, m);
   const reanalyze = (p: Parameters<typeof analyze>[1]) =>
-    analyze(loadSpecs("specs/agents"), p, loadTopics("specs/agents"));
+    analyze(loadSpecs("specs/agents"), p, loadTopics("specs/agents"), agentOptions(fixture));
   const plan = planFixes(before, reanalyze);
   const paint = painter(false);
   let text = renderPlan(plan, before, paint);
@@ -156,7 +170,7 @@ export function runFixture(fixture: Fixture, m: Materialized): FixtureRun {
     hiddenHome: m.home,
     ceiling: fixture.insideHome ? m.dir : m.project,
   });
-  const analysis = analyze(specs, project, loadTopics("specs/agents"));
+  const analysis = analyze(specs, project, loadTopics("specs/agents"), agentOptions(fixture));
   const text = renderText(analysis, { base: m.project, color: false }).replace(
     /^heedcheck — .*/,
     "heedcheck — fixture",

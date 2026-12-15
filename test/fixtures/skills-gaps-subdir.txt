@@ -1,0 +1,15 @@
+# Launched in a package, a skill at the root moves to the root's .agents/skills (Codex CLI reads it
+# from every directory up to the root), not into the package.
+agents: codex
+home: false
+launch: pkg
+-- AGENTS.md --
+- Use pnpm.
+-- .claude/skills/deploy/SKILL.md --
+---
+name: deploy
+description: Deploy the app
+---
+Run it.
+-- pkg/README.md --
+A package.

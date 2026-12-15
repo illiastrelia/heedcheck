@@ -1,0 +1,10 @@
+heedcheck — fixture
+
+Codex CLI · OpenAI                                    ≈3 tokens
+  ✓ ./AGENTS.md
+  ○ 1 skill      picked by description (--verbose lists them)
+
+Skills Codex CLI doesn't get
+  ✓ every skill the other agents get, in the same version
+
+No problems found.

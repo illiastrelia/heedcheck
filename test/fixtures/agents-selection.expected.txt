@@ -1,0 +1,10 @@
+heedcheck — fixture
+
+Gemini CLI · Google
+  ✗ ./AGENTS.md  not read by Gemini CLI
+  ✗ ./CLAUDE.md  not read by Gemini CLI
+
+Problems
+  ⚠ .  no project instructions reach Gemini CLI; others read ./AGENTS.md
+
+1 warning

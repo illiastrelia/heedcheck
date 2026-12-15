@@ -1,0 +1,13 @@
+1 fix:
+  1. Move skill "deploy" to ./.agents/skills/deploy so Codex CLI gets it
+
+diff --git a/.cursor/skills/deploy/SKILL.md b/.agents/skills/deploy/SKILL.md
+similarity index 100%
+rename from .cursor/skills/deploy/SKILL.md
+rename to .agents/skills/deploy/SKILL.md
+
+Needs a person (after these fixes):
+  - ./.agents/skills/deploy: not moved: Cursor would lose it, and nothing says it follows a symlinked skill folder; copy it into .grok/skills/ yourself
+
+Before → after
+  warnings  1 → 1

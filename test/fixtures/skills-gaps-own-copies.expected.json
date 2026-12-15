@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "tool": {
+    "name": "heedcheck",
+    "version": "0.1.2"
+  },
+  "launch": ".",
+  "root": ".",
+  "home": false,
+  "agents": [
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "vendor": "Cursor (Grok Build)",
+      "tokens": 3,
+      "start": [
+        {
+          "path": "./AGENTS.md",
+          "kind": "instructions",
+          "rule": "agents-md",
+          "tokens": 3
+        }
+      ],
+      "conditional": [
+        {
+          "path": "./.cursor/skills/release/SKILL.md",
+          "kind": "skill",
+          "rule": "skills",
+          "trigger": "skill \"release\", when its description matches the task",
+          "tokens": 16
+        },
+        {
+          "path": "./.claude/skills/release/SKILL.md",
+          "kind": "skill",
+          "rule": "skills",
+          "trigger": "skill \"release\", when its description matches the task",
+          "tokens": 21
+        }
+      ],
+      "notLoaded": []
+    }
+  ],
+  "unreachable": [],
+  "selected": [
+    "cursor"
+  ],
+  "skillGaps": [
+    {
+      "agent": "cursor",
+      "missing": [],
+      "differs": [
+        {
+          "name": "release",
+          "path": "./.claude/skills/release",
+          "other": "./.cursor/skills/release",
+          "otherSeenBy": [
+            "cursor"
+          ],
+          "files": [
+            "SKILL.md"
+          ]
+        }
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "check": "skill-differs",
+      "severity": "warning",
+      "agents": [
+        "cursor"
+      ],
+      "path": "./.claude/skills/release/SKILL.md",
+      "message": "skill \"release\" differs from ./.cursor/skills/release/SKILL.md: SKILL.md"
+    }
+  ],
+  "summary": {
+    "error": 0,
+    "warning": 1,
+    "info": 0
+  }
+}

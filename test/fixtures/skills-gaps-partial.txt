@@ -1,0 +1,13 @@
+# Codex CLI and Grok CLI both miss deploy. Moving it to .agents/skills helps Codex CLI; Grok CLI
+# reads only .grok/skills and isn't documented to follow links, so it is left as advice. The fix
+# is still offered, and only Codex CLI is named as gaining the skill.
+agents: codex,grok
+home: false
+-- AGENTS.md --
+- Use pnpm.
+-- .cursor/skills/deploy/SKILL.md --
+---
+name: deploy
+description: Deploy the app
+---
+Run it.

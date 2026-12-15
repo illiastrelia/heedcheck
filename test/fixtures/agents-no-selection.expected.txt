@@ -1,0 +1,29 @@
+heedcheck — fixture
+
+Claude Code · Anthropic                               ≈3 tokens
+  ✓ ./AGENTS.md
+  ○ 1 skill      picked by description (--verbose lists them)
+
+Cursor · Cursor (Grok Build)                          ≈3 tokens
+  ✓ ./AGENTS.md
+  ○ 3 skills     picked by description (--verbose lists them)
+
+Grok CLI · Cursor (Grok Build)                        ≈3 tokens
+  ✓ ./AGENTS.md
+
+Copilot CLI · GitHub                                  ≈3 tokens
+  ✓ ./AGENTS.md
+  ○ 2 skills     picked by description (--verbose lists them)
+
+Gemini CLI · Google
+  ✗ ./AGENTS.md  not read by Gemini CLI
+  ○ 1 skill      picked by description (--verbose lists them)
+
+Codex CLI · OpenAI                                    ≈3 tokens
+  ✓ ./AGENTS.md
+  ○ 1 skill      picked by description (--verbose lists them)
+
+Problems
+  ⚠ .  no project instructions reach Gemini CLI; others read ./AGENTS.md
+
+1 warning

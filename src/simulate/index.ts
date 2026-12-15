@@ -316,17 +316,26 @@ function skills(rule: SkillsRule, st: State): void {
   for (const base of baseDirs(rule.base, project)) {
     for (const d of rule.dirs) {
       const dir = path.join(base, d);
-      for (const file of project.filesIn(dir, true)) {
-        if (path.basename(file) !== "SKILL.md") continue;
-        if (!rule.recursive && path.dirname(path.dirname(file)) !== dir) continue;
+      const found = project.filesIn(dir, true).filter((file) => {
+        if (path.basename(file) !== "SKILL.md") return false;
+        if (!rule.recursive && path.dirname(path.dirname(file)) !== dir) return false;
         // Hidden folders (trash, staging, caches) are not skills.
-        if (
-          path
-            .relative(dir, file)
-            .split(path.sep)
-            .some((part) => part.startsWith("."))
-        )
-          continue;
+        return !path
+          .relative(dir, file)
+          .split(path.sep)
+          .some((part) => part.startsWith("."));
+      });
+      // A skill folder that is a symlink to a directory, for agents documented to follow it.
+      if (rule.symlinkedFolders) {
+        for (const link of project.dirLinks(dir)) {
+          if (path.basename(link).startsWith(".")) continue;
+          const file = path.join(link, "SKILL.md");
+          if (project.linkTarget(link) !== null && project.read(file) !== null) found.push(file);
+        }
+        const key = (p: string) => p.split(path.sep).join("/");
+        found.sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0));
+      }
+      for (const file of found) {
         const fm = parseFrontmatter(project.read(file) ?? "");
         const name =
           typeof fm.data?.name === "string" ? fm.data.name : path.basename(path.dirname(file));
@@ -345,7 +354,10 @@ function skills(rule: SkillsRule, st: State): void {
         }
         addConditional(st, file, rule.id, `skill "${name}", when its description matches the task`);
         const entry = st.conditional.at(-1);
-        if (entry?.file === file) entry.group = dir;
+        if (entry?.file === file) {
+          entry.group = dir;
+          entry.skill = name;
+        }
       }
     }
   }

@@ -22,6 +22,7 @@ import { NAME, VERSION } from "./meta.ts";
 import { renderJson, renderText } from "./report/index.ts";
 import { renderBadge, renderSarif } from "./report/sarif.ts";
 import { loadSpecs } from "./simulate/load.ts";
+import { CONFIG_FILE, parseConfig, resolveAgents, splitAgents } from "./simulate/select.ts";
 import type { Spec } from "./simulate/spec.ts";
 
 const HELP = `${NAME} v${VERSION}
@@ -42,7 +43,8 @@ Options:
   --output <file>           write the report to <file> instead of stdout
   --ci                      exit 1 on problems at --fail-on or worse; home left out
   --fail-on <error|warning|info|never>   default: error
-  --agents <ids>            test: only these agents (comma-separated spec ids)
+  --agents <names>          only these agents, comma-separated (codex, claude, cursor, …);
+                            shows the skills they miss. Default: "agents" in .heedcheck.json
   --runs <n>                test: runs per agent and probe (default 3)
   --budget <n>              test: most agent invocations in total (default 12)
   --timeout <seconds>       test: per run (default 180)
@@ -123,9 +125,9 @@ export async function main(argv: string[], io: Io, env: Env): Promise<number> {
   }
   if (values["fail-on"] && !values.ci) return usage("--fail-on only applies with --ci");
   if (values.ci && command === "fix") return usage("fix doesn't run with --ci; run it locally");
-  const testOnly = ["agents", "runs", "budget", "timeout", "workdir"] as const;
+  const testOnly = ["runs", "budget", "timeout", "workdir"] as const;
   if (command !== "test" && testOnly.some((k) => values[k] !== undefined)) {
-    return usage("--agents, --runs, --budget, --timeout and --workdir only apply to test");
+    return usage("--runs, --budget, --timeout and --workdir only apply to test");
   }
   if (command !== "report" && (values.output || values.format)) {
     return usage(`${command} doesn't support --output or --format`);
@@ -161,15 +163,31 @@ export async function main(argv: string[], io: Io, env: Env): Promise<number> {
   // In CI, home is out unless asked for: the result must not depend on the runner's home.
   // In CI and for the badge, home is out unless asked for: neither may depend on whose machine runs it.
   const useHome = values.ci || command === "badge" ? values.home === true : values.home !== false;
-  const run = (): ReturnType<typeof analyze> => {
-    const project: Project = discover({
-      cwd: launch,
-      home: useHome ? env.home : null,
-      hiddenHome: env.home,
-    });
-    return analyze(specs, project, topics);
-  };
-  const analysis = run();
+  const discoverProject = (): Project =>
+    discover({ cwd: launch, home: useHome ? env.home : null, hiddenHome: env.home });
+  const project = discoverProject();
+
+  // The agents to work with: --agents, else "agents" in .heedcheck.json, else all of them.
+  let selection: string[] | undefined;
+  if (values.agents !== undefined) {
+    const r = resolveAgents(splitAgents(values.agents), specs, "--agents");
+    if ("error" in r) return usage(r.error);
+    selection = r.ids;
+  } else {
+    const text = project.read(path.join(project.root, CONFIG_FILE));
+    if (text !== null) {
+      const config = parseConfig(text);
+      if ("error" in config) return usage(config.error);
+      if (config.agents !== undefined) {
+        const r = resolveAgents(config.agents, specs, CONFIG_FILE);
+        if ("error" in r) return usage(r.error);
+        selection = r.ids;
+      }
+    }
+  }
+  const options = selection ? { agents: selection } : {};
+  const run = (): ReturnType<typeof analyze> => analyze(specs, discoverProject(), topics, options);
+  const analysis = analyze(specs, project, topics, options);
   const color =
     format === "text" &&
     values.output === undefined &&
@@ -180,7 +198,7 @@ export async function main(argv: string[], io: Io, env: Env): Promise<number> {
   if (command === "fix") {
     const paint = painter(color);
     if (values.json) return usage("fix prints a diff; --json isn't supported here");
-    const plan = planFixes(analysis, (p) => analyze(specs, p, topics));
+    const plan = planFixes(analysis, (p) => analyze(specs, p, topics, options));
     io.out(renderPlan(plan, analysis, paint));
     if (plan.fixes.length === 0 || values["dry-run"]) return 0;
     if (!values.yes) {
@@ -188,7 +206,15 @@ export async function main(argv: string[], io: Io, env: Env): Promise<number> {
         io.err(`${NAME}: not applying without confirmation; re-run with --yes to apply\n`);
         return 1;
       }
-      const files = new Set(plan.fixes.flatMap((f) => f.changes.map((c) => c.file))).size;
+      const files = new Set(
+        plan.fixes.flatMap((f) => [
+          ...f.changes.map((c) => c.file),
+          ...(f.moves ?? []).flatMap((m) => [
+            ...m.files.map((x) => path.join(m.from, x)),
+            ...m.links,
+          ]),
+        ]),
+      ).size;
       const ok = await env.confirm(
         `Apply ${plan.fixes.length} fix${plan.fixes.length === 1 ? "" : "es"} to ${files} file${files === 1 ? "" : "s"}? [y/N] `,
       );
@@ -198,7 +224,7 @@ export async function main(argv: string[], io: Io, env: Env): Promise<number> {
       }
     }
     try {
-      applyFixes(plan);
+      applyFixes(plan, { onNote: (note) => io.err(`${NAME}: ${note}\n`) });
     } catch (error) {
       if (!(error instanceof FixWriteError)) throw error;
       const show = (abs: string) => rel(analysis.project, abs);
@@ -214,7 +240,7 @@ export async function main(argv: string[], io: Io, env: Env): Promise<number> {
   }
 
   if (command === "test") {
-    return runTestCommand(values, analysis, specs, io, env);
+    return runTestCommand(values, analysis, specs, selection, io, env);
   }
 
   if (command === "badge") {
@@ -294,6 +320,7 @@ async function runTestCommand(
   values: ReturnType<typeof parse>["values"],
   analysis: Analysis,
   specs: Spec[],
+  selection: string[] | undefined,
   io: Io,
   env: Env,
 ): Promise<number> {
@@ -313,16 +340,7 @@ async function runTestCommand(
   if (![runs, budget, timeout].every(Number.isInteger)) {
     return usage("--runs (1–100), --budget (1–10000) and --timeout (1–86400 s) take whole numbers");
   }
-  const wanted = values.agents
-    ?.split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
-  const unknown = wanted?.filter((id) => !specs.some((s) => s.id === id)) ?? [];
-  if (unknown.length > 0) {
-    return usage(
-      `unknown agent ${unknown.join(", ")}; known: ${specs.map((s) => s.id).join(", ")}`,
-    );
-  }
+  const wanted = selection;
 
   // The temporary workspaces go outside the project, in a directory with no instruction files
   // above it (agents that walk parents would load those).
