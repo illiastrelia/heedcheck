@@ -1,0 +1,106 @@
+README.md
+  f861fcb8cc27a4d5 175-178
+
+docs/design.md
+  f861fcb8cc27a4d5 166-182,272-276
+
+docs/plan.md
+  f861fcb8cc27a4d5 237-238,241,260-261,279-280
+
+src/check/index.ts
+  f861fcb8cc27a4d5 16-17,66-68,71
+
+src/check/skills.ts
+  f861fcb8cc27a4d5 52-53,65,80-87,90-91,93
+
+src/discover/index.ts
+  f861fcb8cc27a4d5 48-52,160,169,181
+
+src/fix/index.ts
+  f861fcb8cc27a4d5 28-37,104,128-143,151-157,159-180,183-184,186,188,190,193,198,200,202
+
+src/fix/plan.ts
+  f861fcb8cc27a4d5 117-118,188,191,418,458-462,464-468,497-500,505-512,528,530-533,538-539,541,543,555,558,561,581-582
+
+src/fix/render.ts
+  f861fcb8cc27a4d5 129-138,140
+
+src/main.ts
+  f861fcb8cc27a4d5 227
+
+src/report/index.ts
+  f861fcb8cc27a4d5 105-107,271
+
+src/simulate/index.ts
+  f861fcb8cc27a4d5 335-336
+
+src/simulate/select.ts
+  f861fcb8cc27a4d5 60-61,73-76
+
+test/agents.test.ts
+  f861fcb8cc27a4d5 87,96-101
+
+test/fixtures/skills-gaps-nested.expected.fix.txt
+  f861fcb8cc27a4d5 1
+
+test/fixtures/skills-gaps-nested.expected.json
+  f861fcb8cc27a4d5 1-53
+
+test/fixtures/skills-gaps-nested.expected.txt
+  f861fcb8cc27a4d5 1-10
+
+test/fixtures/skills-gaps-nested.txt
+  f861fcb8cc27a4d5 1-18
+
+test/fixtures/skills-gaps-partial.expected.fix.txt
+  f861fcb8cc27a4d5 1-13
+
+test/fixtures/skills-gaps-partial.expected.json
+  f861fcb8cc27a4d5 1-94
+
+test/fixtures/skills-gaps-partial.expected.txt
+  f861fcb8cc27a4d5 1-18
+
+test/fixtures/skills-gaps-partial.txt
+  f861fcb8cc27a4d5 1-13
+
+test/fixtures/skills-gaps-subdir.expected.fix.txt
+  f861fcb8cc27a4d5 1-17
+
+test/fixtures/skills-gaps-subdir.expected.json
+  f861fcb8cc27a4d5 1-63
+
+test/fixtures/skills-gaps-subdir.expected.txt
+  f861fcb8cc27a4d5 1-12
+
+test/fixtures/skills-gaps-subdir.txt
+  f861fcb8cc27a4d5 1-15
+
+test/symlink.test.ts
+  f861fcb8cc27a4d5 3-4,16,207-318
+
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "base_commit_sha": "28072475da0577b72f474c04e2fee4dd138d91fc",
+  "prompts": {
+    "f861fcb8cc27a4d5": {
+      "tool": "claude_code",
+      "id": "8593115f-6f0a-4155-926c-484af766a77c",
+      "model": "unknown",
+      "author": {
+        "human": "Illia Strelia <illia.strelia.dev@gmail.com>"
+      },
+      "total_additions": 639,
+      "total_deletions": 49,
+      "sparkey": {
+        "attribution_precision": "commit"
+      }
+    }
+  },
+  "sparkey": {
+    "client_version": ""
+  }
+}
+Sparkey-Session-Id: 8593115f-6f0a-4155-926c-484af766a77c
+Sparkey-Contributor-Uuid: d9a3787c-63f0-416c-8306-ba2528498286
