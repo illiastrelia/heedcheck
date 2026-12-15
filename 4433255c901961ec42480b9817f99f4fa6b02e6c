@@ -1,0 +1,187 @@
+CHANGELOG.md
+  f861fcb8cc27a4d5 8-9,27-35,72-73
+
+docs/plan.md
+  f861fcb8cc27a4d5 216,295,304,370
+
+package-lock.json
+  f861fcb8cc27a4d5 3,9
+
+package.json
+  f861fcb8cc27a4d5 3
+
+test/fixtures/agents-no-selection.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/agents-selection.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/basic.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/claude-agents-fallback.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/claude-local-and-rules.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/codex-override.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/codex-size-limit.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/conflicts-hidden-root.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/conflicts-levels.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/conflicts-long-home.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/conflicts-more.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/conflicts-negative.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/conflicts-positive.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/copilot.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/cursor-rules.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/duplicates.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/fix-copies-no-agents.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/fix-gitignored-source.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/fix-gitignored-target.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/fix-home-git.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/fix-no-cycle.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/fix-no-deeper.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/fix-ordering-move.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/fix-ordering.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/fix-self-import.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/frontmatter-alias.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/frontmatter-cursor-style.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/frontmatter-quoted-list.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/home.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/import-depth.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/import-local.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/import-not-a-path.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/import-repair.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/import-syntax.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/inside-home-no-home.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/inside-home.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/items-gaps-shared.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/items-gaps-unmodelled.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/items-gaps-user.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/items-gaps.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/monorepo.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/no-git.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/no-home.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/skills-gaps-nested.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/skills-gaps-none.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/skills-gaps-own-copies.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/skills-gaps-partial.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/skills-gaps-subdir.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/skills-gaps.expected.json
+  f861fcb8cc27a4d5 5
+
+test/fixtures/skills.expected.json
+  f861fcb8cc27a4d5 5
+
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "base_commit_sha": "69741a0ce9d8c72c9315630eb299bf4f31820e81",
+  "prompts": {
+    "f861fcb8cc27a4d5": {
+      "tool": "claude_code",
+      "id": "8593115f-6f0a-4155-926c-484af766a77c",
+      "model": "unknown",
+      "author": {
+        "human": "Illia Strelia <illia.strelia.dev@gmail.com>"
+      },
+      "total_additions": 70,
+      "total_deletions": 58,
+      "sparkey": {
+        "attribution_precision": "commit"
+      }
+    }
+  },
+  "sparkey": {
+    "client_version": ""
+  }
+}
+Sparkey-Session-Id: 8593115f-6f0a-4155-926c-484af766a77c
+Sparkey-Contributor-Uuid: d9a3787c-63f0-416c-8306-ba2528498286
