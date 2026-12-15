@@ -1,0 +1,34 @@
+specs/schema.json
+  4008f72f9ed0e0fd 129
+
+src/simulate/index.ts
+  4008f72f9ed0e0fd 346-351
+
+src/simulate/spec.ts
+  4008f72f9ed0e0fd 95-96
+
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "base_commit_sha": "4b5a14f7e68892e7e1ec2c59eb025f1602302766",
+  "prompts": {
+    "4008f72f9ed0e0fd": {
+      "tool": "claude_code",
+      "id": "446367e4-a125-4801-ae17-6bb0fd0d1b99",
+      "model": "unknown",
+      "author": {
+        "human": "Illia Strelia <illia.strelia.dev@gmail.com>"
+      },
+      "total_additions": 9,
+      "total_deletions": 0,
+      "sparkey": {
+        "attribution_precision": "commit"
+      }
+    }
+  },
+  "sparkey": {
+    "client_version": ""
+  }
+}
+Sparkey-Session-Id: 446367e4-a125-4801-ae17-6bb0fd0d1b99
+Sparkey-Contributor-Uuid: d9a3787c-63f0-416c-8306-ba2528498286
