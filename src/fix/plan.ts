@@ -1,10 +1,11 @@
 import { lstatSync, realpathSync } from "node:fs";
 import path from "node:path";
-import type { Analysis } from "../check/index.ts";
+import type { AgentReport, Analysis } from "../check/index.ts";
+import type { SkillCopy } from "../check/skills.ts";
 import { comparePaths, isInside, toPosix } from "../core/paths.ts";
 import { refsIn, resolveRefs } from "../core/refs.ts";
 import type { Finding } from "../core/types.ts";
-import { ignoredByGitignore, type Project, withEdits } from "../discover/index.ts";
+import { ignoredByGitignore, type Project, type Relocation, withEdits } from "../discover/index.ts";
 import { findImports } from "../parse/imports.ts";
 
 /** One file edit. `before`/`after` null mean the file doesn't exist before / is deleted after. */
@@ -14,10 +15,18 @@ export interface Change {
   after: string | null;
 }
 
+/** A folder `fix` moves, leaving symlinks to its new place. */
+export interface Move extends Relocation {
+  /** The folder's files, POSIX paths relative to it, sorted. */
+  files: string[];
+}
+
 export interface Fix {
   id: string;
   title: string;
   changes: Change[];
+  /** Folders moved by this fix (applied after the file changes). */
+  moves?: Move[];
 }
 
 /** A problem heedcheck can't (or won't) repair safely, with advice. */
@@ -104,6 +113,7 @@ interface Candidate {
   id: string;
   title: string;
   edits: [string, string | null][];
+  moves?: Move[];
 }
 
 /** Plans every safe fix. Pure apart from lstat/realpath checks; nothing is written. */
@@ -120,12 +130,22 @@ export function planFixes(analysis: Analysis, reanalyze?: Reanalyze): Plan {
   const at = (name: string) => path.join(writeRoot, name);
   const show = (abs: string) => rel(project, abs);
   let current = analysis;
+  /** Folder moves accepted so far, simulated together with the file edits. */
+  const moves: Move[] = [];
 
   /** Checks a candidate and keeps it if it's safe and doesn't make anything worse. */
   const offer = (c: Candidate | null) => {
     if (!c) return;
     const edits = c.edits.filter(([file, after]) => overlay.read(file) !== after);
-    if (edits.length === 0) return;
+    const newMoves = c.moves ?? [];
+    if (edits.length === 0 && newMoves.length === 0) return;
+    for (const m of newMoves) {
+      const why = moveProblem(m, project, writeRoot, moves);
+      if (why) {
+        skipNotes.push({ file: m.from, text: `skipped "${c.title}": ${why}` });
+        return;
+      }
+    }
     for (const [file, after] of edits) {
       if (project.realHome && isInside(project.realHome, writeRoot)) {
         skipNotes.push({
@@ -162,7 +182,7 @@ export function planFixes(analysis: Analysis, reanalyze?: Reanalyze): Plan {
     if (reanalyze) {
       const next = new Map(overlay.edits);
       for (const [file, after] of edits) next.set(file, after);
-      const after = reanalyze(withEdits(project, next));
+      const after = reanalyze(withEdits(project, next, [...moves, ...newMoves]));
       const worse = regression(current, after, next, project, c.id);
       if (worse) {
         skipNotes.push({
@@ -179,7 +199,13 @@ export function planFixes(analysis: Analysis, reanalyze?: Reanalyze): Plan {
       after,
     }));
     for (const [file, after] of edits) overlay.edits.set(file, after);
-    fixes.push({ id: c.id, title: c.title, changes });
+    moves.push(...newMoves);
+    fixes.push({
+      id: c.id,
+      title: c.title,
+      changes,
+      ...(newMoves.length ? { moves: newMoves } : {}),
+    });
   };
 
   // Providers run until a pass accepts nothing new (a fixpoint), each pass on the analysis of
@@ -279,6 +305,26 @@ export function planFixes(analysis: Analysis, reanalyze?: Reanalyze): Plan {
       }
     }
 
+    // 6. A skill the chosen agents miss moves into a folder they read; links keep it where it was.
+    for (const g of a.skillGaps) {
+      for (const copy of g.missing) {
+        if (copy.user) {
+          suggestions.push({
+            file: copy.dir,
+            text: `link or copy this skill into a skills folder ${agentName(a, g.agent)} reads (heedcheck doesn't edit your home directory)`,
+          });
+          continue;
+        }
+        offer(shareSkill(copy, a, moves, suggestions));
+      }
+      for (const d of g.differs) {
+        suggestions.push({
+          file: d.mine.dir,
+          text: `skill "${d.name}" differs from ${rel(project, d.other.dir)}; keep one copy and make the other a symlink to it, or delete it`,
+        });
+      }
+    }
+
     for (const f of a.findings) {
       switch (f.check) {
         case "deprecated-file": {
@@ -368,12 +414,17 @@ function regression(
   project: Project,
   fixId: string,
 ): string | null {
-  for (const a of before.agents) {
-    const b = after.agents.find((x) => x.id === a.id);
+  // Every agent, chosen or not: a fix must not take anything from an agent someone else uses.
+  for (const a of before.allAgents) {
+    const b = after.allAgents.find((x) => x.id === a.id);
     if (!b) continue;
     const now = new Set([...b.start, ...b.conditional].map((f) => f.file));
+    const skillsNow = new Set(b.conditional.map((f) => f.skill).filter((n) => n !== undefined));
     for (const f of [...a.start, ...a.conditional]) {
       if (edits.has(f.file) && edits.get(f.file) === null) continue;
+      // A moved skill still counts when the agent sees a skill of that name elsewhere.
+      const skill = "skill" in f ? (f as { skill?: string }).skill : undefined;
+      if (fixId === "share-skill" && skill !== undefined && skillsNow.has(skill)) continue;
       if (!now.has(f.file)) return `stop ${a.name} from loading ${rel(project, f.file)}`;
     }
   }
@@ -405,6 +456,103 @@ function regression(
     (f) => !CONTENT_CHECKS.has(f.check) && f.check !== "no-instructions" && !had.has(key(f)),
   );
   return added ? `add a problem: ${plain(added, project)}` : null;
+}
+
+function agentName(a: Analysis, id: string): string {
+  return a.allAgents.find((x) => x.id === id)?.name ?? id;
+}
+
+/**
+ * Moves a skill folder into a skills folder every chosen agent that misses it reads (preferring
+ * the shared `.agents/skills`), and leaves symlinks where agents still need them: at the old place
+ * for agents that saw it there, and in the folders of chosen agents that don't read the new one.
+ * A link is only left for agents documented to follow it; otherwise the fix is not offered.
+ */
+function shareSkill(
+  copy: SkillCopy,
+  a: Analysis,
+  planned: Move[],
+  suggestions: Suggestion[],
+): Candidate | null {
+  const { project } = a;
+  const missing = a.skillGaps
+    .filter((g) => g.missing.some((m) => m.dir === copy.dir))
+    .map((g) => a.allAgents.find((x) => x.id === g.agent))
+    .filter((x): x is AgentReport => x !== undefined && x.skillDirs.length > 0);
+  if (missing.length === 0) return null;
+  const folder = path.basename(copy.dir);
+  const reads = (agent: AgentReport, dir: string) => agent.skillDirs.includes(dir);
+  const shared = ".agents/skills";
+  const dest = missing.some((x) => reads(x, shared))
+    ? shared
+    : (missing[0]?.skillDirs[0] as string);
+  const to = path.join(project.cwd, dest, folder);
+  const links: string[] = [];
+  const unreachable: string[] = [];
+  // Agents that see the skill where it is now keep it through a link, unless they read `dest`.
+  const sawIt = a.allAgents.filter((x) => copy.seenBy.includes(x.id) && !reads(x, dest));
+  if (sawIt.length > 0) {
+    const blind = sawIt.filter((x) => !x.followsSkillLinks);
+    if (blind.length > 0) {
+      suggestions.push({
+        file: copy.dir,
+        text: `not moved: ${blind.map((x) => x.name).join(", ")} would lose it, and nothing says ${blind.length === 1 ? "it follows" : "they follow"} a symlinked skill folder; copy it into ${dest}/ yourself`,
+      });
+      return null;
+    }
+    links.push(copy.dir);
+  }
+  for (const agent of missing) {
+    if (reads(agent, dest)) continue;
+    if (!agent.followsSkillLinks) {
+      unreachable.push(agent.name);
+      continue;
+    }
+    const link = path.join(project.cwd, agent.skillDirs[0] as string, folder);
+    if (!links.includes(link)) links.push(link);
+  }
+  if (unreachable.length > 0) {
+    suggestions.push({
+      file: copy.dir,
+      text: `${unreachable.join(", ")} can't get it through a link (not documented); copy it into a folder ${unreachable.length === 1 ? "it reads" : "they read"}`,
+    });
+  }
+  if (planned.some((m) => m.from === copy.dir)) return null;
+  const files = project
+    .filesIn(copy.dir, true)
+    .map((f) => toPosix(path.relative(copy.dir, f)))
+    .sort(comparePaths);
+  const names = missing.map((x) => x.name).join(", ");
+  return {
+    id: "share-skill",
+    title: `Move skill "${copy.name}" to ${rel(project, to)} so ${names} ${missing.length === 1 ? "gets" : "get"} it${links.length > 0 ? `; link ${links.map((l) => rel(project, l)).join(", ")} to it` : ""}`,
+    edits: [],
+    moves: [{ from: copy.dir, to, links: links.sort(comparePaths), files }],
+  };
+}
+
+/** Why a folder move is unsafe, or null. */
+function moveProblem(m: Move, project: Project, writeRoot: string, planned: Move[]): string | null {
+  const show = (abs: string) => rel(project, abs);
+  for (const p of [m.from, m.to, ...m.links]) {
+    if (!isInside(p, writeRoot) || p === writeRoot) return `${show(p)} is outside the project`;
+    if (project.realHome && isInside(p, project.realHome) && !isInside(p, project.cwd))
+      return "heedcheck doesn't edit your home directory";
+  }
+  if (throughLink(m.from, writeRoot)) return `${show(m.from)} is a symlink (or inside one)`;
+  if (throughLink(m.to, writeRoot)) return `${show(m.to)} is inside a symlink`;
+  if (m.files.length === 0) return `${show(m.from)} has no files`;
+  const taken = (p: string) => exists(p) || planned.some((x) => x.to === p || x.links.includes(p));
+  if (taken(m.to)) return `${show(m.to)} already exists`;
+  for (const l of m.links) {
+    if (l !== m.from && taken(l)) return `${show(l)} already exists`;
+    if (throughLink(path.dirname(l), writeRoot)) return `${show(l)} is inside a symlink`;
+  }
+  if (m.files.some((f) => project.isIgnored(path.join(m.from, f))))
+    return `${show(m.from)} holds files ignored by .gitignore`;
+  if (ignoredByGitignore(project.root, path.join(m.to, "SKILL.md")))
+    return `${show(m.to)} would be ignored by .gitignore`;
+  return null;
 }
 
 function repairImport(

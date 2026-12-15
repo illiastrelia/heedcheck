@@ -206,7 +206,15 @@ export async function main(argv: string[], io: Io, env: Env): Promise<number> {
         io.err(`${NAME}: not applying without confirmation; re-run with --yes to apply\n`);
         return 1;
       }
-      const files = new Set(plan.fixes.flatMap((f) => f.changes.map((c) => c.file))).size;
+      const files = new Set(
+        plan.fixes.flatMap((f) => [
+          ...f.changes.map((c) => c.file),
+          ...(f.moves ?? []).flatMap((m) => [
+            ...m.files.map((x) => path.join(m.from, x)),
+            ...m.links,
+          ]),
+        ]),
+      ).size;
       const ok = await env.confirm(
         `Apply ${plan.fixes.length} fix${plan.fixes.length === 1 ? "" : "es"} to ${files} file${files === 1 ? "" : "s"}? [y/N] `,
       );
@@ -216,7 +224,7 @@ export async function main(argv: string[], io: Io, env: Env): Promise<number> {
       }
     }
     try {
-      applyFixes(plan);
+      applyFixes(plan, (note) => io.err(`${NAME}: ${note}\n`));
     } catch (error) {
       if (!(error instanceof FixWriteError)) throw error;
       const show = (abs: string) => rel(analysis.project, abs);

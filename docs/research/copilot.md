@@ -33,3 +33,10 @@ Cloud agent ("nearest AGENTS.md wins") and code review are candidates for later 
 - Frontmatter that isn't valid YAML (for example `applyTo: **/*.ts` unquoted): the docs' examples
   always quote `applyTo`, so nothing documents what Copilot does. heedcheck reads such blocks as
   plain `key: value` lines, the same as for Cursor. This is an assumption.
+
+## Symlinked skill folders (checked 2026-12-15)
+
+- Modelled (`symlinkedFolders`, since 1.0.62): "Load skills from symlinked directories outside the
+  configured root", https://github.com/github/copilot-cli/blob/main/changelog.md (1.0.62); 1.0.68
+  stops duplicate parse errors from symlinked scan roots. The documentation pages say nothing about
+  symlinks; the changelog is the source.

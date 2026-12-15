@@ -213,12 +213,16 @@ Ctrl-C. ✓ (Claude Code and Codex CLI; Ctrl-C cleanup tested)
 
 ---
 
-## M8 — Your agents and their skill gaps (planned)
+## M8 — Your agents and their skill gaps (in review)
 
 **Goal:** tell heedcheck which agents you use, and see at a glance which skills they don't get:
 skills that sit in another agent's folder (`.cursor/skills`, `.claude/skills`, …) and skills
 whose copy differs from another agent's. Identical copies are not reported. `fix` makes the
 missing ones visible.
+
+Research (2026-12-15): Claude Code, Codex CLI, Gemini CLI and Copilot CLI document that a skill
+folder may be a symlink; Cursor and Grok CLI say nothing, so links don't count for them
+(`symlinkedFolders` in the specs, notes in `docs/research/`).
 
 Decisions (maintainer, 2026-12-15): `fix` moves the skill and leaves a symlink; the choice of
 agents is saved in `.heedcheck.json`; user-level skills get their own block; both new findings
@@ -226,23 +230,23 @@ are warnings.
 
 ### Choosing agents
 
-- [ ] `--agents <ids>` for the report, `fix`, `badge` and `--ci` (today: `test` only). Spec ids
+- [x] `--agents <ids>` for the report, `fix`, `badge` and `--ci` (today: `test` only). Spec ids
       plus aliases: `claude` → `claude-code`, `chatgpt` / `openai` → `codex`, `gemini` →
       `gemini-cli`, `copilot` → `copilot-cli`, `grok` → `grok-cli`. Unknown names: usage error
       listing the valid ones
-- [ ] `.heedcheck.json` at the project root: `{ "agents": ["codex"] }`, validated by a JSON
+- [x] `.heedcheck.json` at the project root: `{ "agents": ["codex"] }`, validated by a JSON
       schema (unknown keys and agents are errors, not ignored). `--agents` overrides it.
       Read through `Project`, so tests stay hermetic (hard rule 5)
-- [ ] With a choice: only those agents are shown; findings are kept when they concern a chosen
+- [x] With a choice: only those agents are shown; findings are kept when they concern a chosen
       agent or the whole project; `--ci` exit codes follow. JSON gets `"agents": [...]`
-- [ ] Without a choice: today's output, unchanged byte for byte (golden files prove it)
+- [x] Without a choice: today's output, unchanged byte for byte (golden files prove it)
 
 ### Skill gaps
 
-- [ ] Skill catalog: every skill folder in any skill directory of any spec (project; home when
+- [x] Skill catalog: every skill folder in any skill directory of any spec (project; home when
       home is included), keyed by skill name (frontmatter `name`, else the folder name).
       Symlinked twins count once (same realpath)
-- [ ] For each chosen agent, every catalog name falls in one of three groups:
+- [x] For each chosen agent, every catalog name falls in one of three groups:
   - **missing**: the agent sees no skill of that name. Shown with where it lives and which
     agents do see it → finding `skill-missing` (warning)
   - **differs**: the agent sees a skill of that name, but another copy's folder differs. Shown
@@ -250,9 +254,9 @@ are warnings.
     file contents → finding `skill-differs` (warning)
   - **identical**: the folders are byte-for-byte equal (or the same file through a symlink).
     Not shown
-- [ ] Also `skill-differs` when the chosen agent itself sees two different skills with one name
+- [x] Also `skill-differs` when the chosen agent itself sees two different skills with one name
       (for example Cursor reading both `.cursor/skills/x` and `.claude/skills/x`)
-- [ ] Text report: a section per chosen agent, project skills first, then a "your user-level
+- [x] Text report: a section per chosen agent, project skills first, then a "your user-level
       skills" block. Long lists collapse to counts unless `--verbose`:
 
       Skills Codex CLI doesn't get
@@ -260,32 +264,32 @@ are warnings.
         ✗ review   ./.cursor/skills/review      seen by Cursor
         ≠ lint     ./.agents/skills/lint ≠ ./.cursor/skills/lint   SKILL.md, scripts/run.sh differ
 
-- [ ] JSON: `skillGaps: [{ agent, missing: [...], differs: [...] }]` with POSIX, `~/` paths;
+- [x] JSON: `skillGaps: [{ agent, missing: [...], differs: [...] }]` with POSIX, `~/` paths;
       SARIF: the two findings, with rule help
-- [ ] No new loading rules: the gaps come only from the existing, sourced specs (hard rule 3)
+- [x] No new loading rules: the gaps come only from the existing, sourced specs (hard rule 3)
 
 ### `fix`
 
-- [ ] New provider `share-skill` for `skill-missing`: move the skill folder into a skills
+- [x] New provider `share-skill` for `skill-missing`: move the skill folder into a skills
       directory the chosen agents read (`.agents/skills` when it covers them all; otherwise the
       first project skills directory of each agent that still misses it) and leave a relative
       symlink at the old path, so agents that read it there keep it
-- [ ] Where a symlink can't be created (Windows without Developer Mode), copy instead and say so
+- [x] Where a symlink can't be created (Windows without Developer Mode), copy instead and say so
       in the plan; the copies then show up as `skill-differs` if they drift
-- [ ] Safety as for every fix: unified diff first (a moved folder is shown as a rename plus the
+- [x] Safety as for every fix: unified diff first (a moved folder is shown as a rename plus the
       symlink), confirmation or `--yes`, no writes through symlinks, outside the project or into
       gitignored paths; re-simulate and refuse a plan that hides a skill from an agent that saw it
-- [ ] `skill-differs` gets no automatic fix: which copy wins is the maintainer's call
+- [x] `skill-differs` gets no automatic fix: which copy wins is the maintainer's call
 
 ### Tests and docs
 
-- [ ] Fixtures that trigger and must not trigger each finding: missing; identical copies (silent);
+- [x] Fixtures that trigger and must not trigger each finding: missing; identical copies (silent);
       symlinked twin (silent); differs (changed, added, removed file); one agent seeing two
       different copies; home skills block; aliases; `.heedcheck.json` and the flag overriding it;
       invalid config; unknown agent
-- [ ] Fix fixtures: move + symlink; the copy fallback; a folder with nested files; refusal when
+- [x] Fix fixtures: move + symlink; the copy fallback; a folder with nested files; refusal when
       the target name is taken by a different skill
-- [ ] README (choosing agents, the gaps section), `skills/heedcheck/` skill, CHANGELOG
+- [x] README (choosing agents, the gaps section), `skills/heedcheck/` skill, CHANGELOG
 - [ ] Independent review (`review-milestone`), then release 0.2.0 from Actions
 
 **Done when:** in a repo with `.claude/skills/deploy`, `.cursor/skills/review` and differing

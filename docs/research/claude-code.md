@@ -38,3 +38,14 @@ matches the cloud surface.
 - Where rules without `paths` sit relative to CLAUDE.md: "same priority as `.claude/CLAUDE.md`". Modelled: after the cwd-level CLAUDE.md files, user rules before project rules.
 - Subdirectory AGENTS.md trigger: docs name the Read tool only.
 - Whether `~/CLAUDE.md` loads as an ancestor when cwd is under home: undocumented. Modelled: ancestors walk stops before the filesystem root; home dir counts as an ordinary ancestor.
+
+## Symlinked skill folders (checked 2026-12-15)
+
+- Modelled (`symlinkedFolders` on `skills` and `user-skills`): a `<skill-name>` entry in a skills
+  directory may be a symlink to a directory elsewhere, and a skill reached through several links
+  loads once. Source: https://code.claude.com/docs/en/skills ("Choose where skills load",
+  "Symlinked folders"). The rule names the project, personal and enterprise locations only.
+- Ambiguous: issue https://github.com/anthropics/claude-code/issues/14836 ("/skills command
+  doesn't find skills in symlinked directories") is open; a comment on 2.1.212 says linked folders
+  are skipped. heedcheck follows the docs. A symlinked `.claude/skills` directory itself is not
+  documented and is not modelled.

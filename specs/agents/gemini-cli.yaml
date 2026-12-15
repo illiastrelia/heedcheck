@@ -46,12 +46,20 @@ rules:
     dirs: [.agents/skills, .gemini/skills]
     source: https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/skills.md
     checked: 2026-12-12
+    symlinkedFolders:
+      source: https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/skills.md
+      checked: 2026-12-15
+      since: "0.29.0"
   - id: user-skills
     behaviour: skills
     base: home
     dirs: [.agents/skills, .gemini/skills]
     source: https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/skills.md
     checked: 2026-12-12
+    symlinkedFolders:
+      source: https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/skills.md
+      checked: 2026-12-15
+      since: "0.29.0"
   - id: imports
     behaviour: import-syntax
     syntax: at-path

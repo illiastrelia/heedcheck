@@ -55,18 +55,30 @@ rules:
     dirs: [.github/skills, .agents/skills, .claude/skills]
     source: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference
     checked: 2026-12-12
+    symlinkedFolders:
+      source: https://github.com/github/copilot-cli/blob/main/changelog.md
+      checked: 2026-12-15
+      since: "1.0.62"
   - id: parent-skills
     behaviour: skills
     base: root-to-launch
     dirs: [.github/skills]
     source: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference
     checked: 2026-12-12
+    symlinkedFolders:
+      source: https://github.com/github/copilot-cli/blob/main/changelog.md
+      checked: 2026-12-15
+      since: "1.0.62"
   - id: user-skills
     behaviour: skills
     base: home
     dirs: [.copilot/skills, .agents/skills]
     source: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference
     checked: 2026-12-12
+    symlinkedFolders:
+      source: https://github.com/github/copilot-cli/blob/main/changelog.md
+      checked: 2026-12-15
+      since: "1.0.62"
   - id: imports
     behaviour: import-syntax
     syntax: at-path

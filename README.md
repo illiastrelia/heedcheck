@@ -163,8 +163,15 @@ Badge: `npx heedcheck badge` prints Markdown like
 | broken import whose file exists elsewhere (one match) | point the import at it |
 | legacy `.cursorrules` | move it to `.cursor/rules/cursorrules.mdc` with `alwaysApply: true` |
 | empty `AGENTS.override.md` hiding `AGENTS.md` | delete it |
+| with `--agents`: a skill your agent misses (`skill-missing`) | move its folder to a skills folder your agents read (`.agents/skills` when it covers them) and leave a symlink at the old place for agents that read it there |
 
-Dead globs, missing `applyTo` and ambiguous imports are listed under "Needs a person" with hints.
+Dead globs, missing `applyTo`, ambiguous imports, skills whose copies differ and user-level
+skills are listed under "Needs a person" with hints.
+
+A symlink is only left for an agent whose documentation says it follows a symlinked skill folder
+(Claude Code, Codex CLI, Gemini CLI, Copilot CLI). If an agent that sees the skill today might not
+(Cursor, Grok CLI) and doesn't read the new folder, the skill is not moved. Where a symlink can't
+be created (Windows without Developer Mode), the folder is copied instead and `fix` says so.
 
 Every fix is re-simulated before it's offered: if it would make any agent lose a file it loads
 today, or add a problem, it's skipped and listed with the reason. `fix` never writes outside the

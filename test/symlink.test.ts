@@ -1,7 +1,19 @@
-import { symlinkSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import {
+  lstatSync,
+  mkdirSync,
+  readFileSync,
+  readlinkSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { planFixes } from "../src/fix/index.ts";
+import { loadTopics } from "../src/check/conflicts.ts";
+import { analyze } from "../src/check/index.ts";
+import { applyFixes, planFixes } from "../src/fix/index.ts";
+import { painter, renderPlan } from "../src/fix/render.ts";
+import { loadSpecs } from "../src/simulate/load.ts";
 import { analyzeFixture, materialize, parseFixture } from "./harness.ts";
 
 describe.skipIf(process.platform === "win32")("symlinked instruction files", () => {
@@ -32,6 +44,159 @@ describe.skipIf(process.platform === "win32")("symlinked instruction files", () 
       const agents = gemini?.skipped.find((s) => s.file.endsWith("AGENTS.md"));
       expect(agents?.reason).toMatch(/^same file as .*GEMINI\.md.* \(symlink\)$/);
       expect(analysis.findings.some((f) => f.check === "no-instructions")).toBe(false);
+    } finally {
+      m.cleanup();
+    }
+  });
+});
+
+describe.skipIf(process.platform === "win32")("symlinked skill folders", () => {
+  const SKILL = "---\nname: deploy\ndescription: Deploy the app\n---\nRun it.\n";
+  const linked = (agents: string) =>
+    parseFixture(
+      `agents: ${agents}\nhome: false\n-- AGENTS.md --\n- Rules.\n-- .agents/skills/deploy/SKILL.md --\n${SKILL}-- .agents/skills/deploy/run.sh --\necho deploy\n`,
+    );
+  const link = (m: { project: string }) => {
+    symlinkSync("../../.agents/skills/deploy", path.join(m.project, ".claude/skills/deploy"));
+  };
+  const seen = (analysis: ReturnType<typeof analyzeFixture>, id: string) =>
+    (analysis.allAgents.find((a) => a.id === id)?.conditional ?? [])
+      .filter((f) => f.skill !== undefined)
+      .map((f) => path.relative(analysis.project.root, f.file));
+
+  it("agents documented to follow them see the skill through the link", () => {
+    const fixture = linked("claude");
+    const m = materialize(fixture);
+    try {
+      mkdirSync(path.join(m.project, ".claude/skills"), { recursive: true });
+      link(m);
+      const analysis = analyzeFixture(fixture, m);
+      expect(seen(analysis, "claude-code")).toEqual([".claude/skills/deploy/SKILL.md"]);
+      // Claude Code's copy and Codex CLI's are one folder: no gap, no difference.
+      expect(analysis.skillGaps[0]?.missing).toEqual([]);
+      expect(analysis.skillGaps[0]?.differs).toEqual([]);
+      // Cursor reads .claude/skills too, but nothing says it follows links: only its own copy.
+      expect(seen(analysis, "cursor")).toEqual([".agents/skills/deploy/SKILL.md"]);
+    } finally {
+      m.cleanup();
+    }
+  });
+
+  it("a link to a different folder with the same name is compared through the link", () => {
+    const fixture = parseFixture(
+      `agents: codex\nhome: false\n-- AGENTS.md --\n- Rules.\n-- .agents/skills/deploy/SKILL.md --\n${SKILL}-- shared/deploy/SKILL.md --\n${SKILL.replace("Run it.", "Run it twice.")}`,
+    );
+    const m = materialize(fixture);
+    try {
+      mkdirSync(path.join(m.project, ".claude/skills"), { recursive: true });
+      symlinkSync("../../shared/deploy", path.join(m.project, ".claude/skills/deploy"));
+      const analysis = analyzeFixture(fixture, m);
+      const d = analysis.skillGaps[0]?.differs ?? [];
+      expect(d.map((x) => [x.name, x.files])).toEqual([["deploy", ["SKILL.md"]]]);
+    } finally {
+      m.cleanup();
+    }
+  });
+});
+
+describe.skipIf(process.platform === "win32")("fix shares a missing skill", () => {
+  const TEXT = `agents: codex
+home: false
+-- AGENTS.md --
+- Rules.
+-- .claude/skills/deploy/SKILL.md --
+---
+name: deploy
+description: Deploy the app
+---
+Run it.
+-- .claude/skills/deploy/scripts/run.sh --
+echo deploy
+`;
+
+  it("moves the folder, links the old place, and git apply does the same", () => {
+    const fixture = parseFixture(TEXT);
+    const viaFix = materialize(fixture);
+    const viaGit = materialize(fixture);
+    try {
+      const before = analyzeFixture(fixture, viaFix);
+      const reanalyze = (p: Parameters<typeof analyze>[1]) =>
+        analyze(loadSpecs("specs/agents"), p, loadTopics("specs/agents"), { agents: ["codex"] });
+      const plan = planFixes(before, reanalyze);
+      expect(plan.fixes.map((f) => f.id)).toEqual(["share-skill"]);
+      const patch = renderPlan(plan, before, painter(false));
+      applyFixes(plan);
+
+      const diff = patch.slice(
+        patch.indexOf("diff --git"),
+        patch.indexOf("\nBefore") === -1 ? undefined : patch.indexOf("\nBefore"),
+      );
+      writeFileSync(path.join(viaGit.dir, "p.diff"), diff);
+      const r = spawnSync("git", ["apply", path.join(viaGit.dir, "p.diff")], {
+        cwd: viaGit.project,
+        encoding: "utf8",
+      });
+      expect(r.status, r.stderr).toBe(0);
+
+      for (const m of [viaFix, viaGit]) {
+        const link = path.join(m.project, ".claude/skills/deploy");
+        expect(lstatSync(link).isSymbolicLink()).toBe(true);
+        expect(readlinkSync(link)).toBe("../../.agents/skills/deploy");
+        expect(
+          readFileSync(path.join(m.project, ".agents/skills/deploy/scripts/run.sh"), "utf8"),
+        ).toBe("echo deploy\n");
+      }
+      // Afterwards every agent still has the skill and Codex CLI has nothing left to miss.
+      const after = analyzeFixture(fixture, viaFix);
+      expect(after.skillGaps[0]?.missing).toEqual([]);
+      for (const id of ["claude-code", "cursor", "copilot-cli", "codex"]) {
+        const names = after.allAgents.find((x) => x.id === id)?.conditional.map((f) => f.skill);
+        expect(names, id).toContain("deploy");
+      }
+      expect(planFixes(after, reanalyze).fixes).toEqual([]);
+    } finally {
+      viaFix.cleanup();
+      viaGit.cleanup();
+    }
+  });
+
+  it("doesn't move a skill away from an agent that may not follow links", () => {
+    // Grok CLI reads only .grok/skills; nothing says it follows a symlinked skill folder.
+    const fixture = parseFixture(`agents: codex
+home: false
+-- AGENTS.md --
+- Rules.
+-- .grok/skills/deploy/SKILL.md --
+---
+name: deploy
+description: Deploy the app
+---
+Run it.
+`);
+    const m = materialize(fixture);
+    try {
+      const before = analyzeFixture(fixture, m);
+      const plan = planFixes(before, (p) =>
+        analyze(loadSpecs("specs/agents"), p, loadTopics("specs/agents"), { agents: ["codex"] }),
+      );
+      expect(plan.fixes).toEqual([]);
+      expect(plan.suggestions.map((s) => s.text).join("\n")).toContain(
+        "not moved: Grok CLI would lose it",
+      );
+    } finally {
+      m.cleanup();
+    }
+  });
+
+  it("refuses to move onto an existing folder", () => {
+    const fixture = parseFixture(`${TEXT}-- .agents/skills/deploy/notes.md --\nnot a skill\n`);
+    const m = materialize(fixture);
+    try {
+      const plan = planFixes(analyzeFixture(fixture, m), (p) =>
+        analyze(loadSpecs("specs/agents"), p, loadTopics("specs/agents"), { agents: ["codex"] }),
+      );
+      expect(plan.fixes).toEqual([]);
+      expect(plan.suggestions.map((s) => s.text).join("\n")).toContain("already exists");
     } finally {
       m.cleanup();
     }

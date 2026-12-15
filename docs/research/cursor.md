@@ -51,3 +51,11 @@ https://docs.grok.com/build/agents-window/rules
   editor writes `globs: **/*.py`, which a YAML parser rejects. heedcheck therefore reads such
   blocks as plain `key: value` lines (flow lists and quoted items become a comma list). This is
   modelled, not documented.
+
+## Symlinked skill folders (checked 2026-12-15)
+
+- Not modelled for Cursor (Agents Window) or Grok CLI: neither
+  https://docs.grok.com/build/agents-window/skills nor
+  https://docs.grok.com/build/features/skills-plugins-marketplaces nor the changelog says whether a
+  symlinked skill folder loads. Forum threads disagree. heedcheck therefore treats such a folder as
+  not seen by these agents, and `fix` won't move a skill away from them behind a link.

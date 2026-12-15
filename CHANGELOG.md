@@ -13,6 +13,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - With chosen agents: a "Skills … doesn't get" section per agent, listing skills other agents get
   that it misses (`skill-missing`) and skills whose copy differs from another agent's
   (`skill-differs`); identical copies are not listed. User-level skills get their own block.
+- `fix` shares a missing skill: it moves the folder into a skills folder the chosen agents read
+  and leaves a symlink where other agents still need it. The diff applies with `git apply`.
+- Skill folders that are symlinks are followed for the agents documented to do so (Claude Code,
+  Codex CLI, Gemini CLI, Copilot CLI), each with its source in the spec.
 
 ## [0.1.2] - 2026-12-13
 

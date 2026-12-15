@@ -95,12 +95,18 @@ rules:
     dirs: [.claude/skills]
     source: https://code.claude.com/docs/en/skills
     checked: 2026-12-12
+    symlinkedFolders:
+      source: https://code.claude.com/docs/en/skills
+      checked: 2026-12-15
   - id: user-skills
     behaviour: skills
     base: home
     dirs: [.claude/skills]
     source: https://code.claude.com/docs/en/skills
     checked: 2026-12-12
+    symlinkedFolders:
+      source: https://code.claude.com/docs/en/skills
+      checked: 2026-12-15
   - id: imports
     behaviour: import-syntax
     syntax: at-path

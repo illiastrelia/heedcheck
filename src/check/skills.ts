@@ -75,11 +75,12 @@ export function skillCatalog(agents: AgentReport[], project: Project): SkillCopy
   return out;
 }
 
-/** Files of a skill folder, relative and POSIX, sorted. */
+/** Files of a skill folder (through it, when it is a symlink), relative and POSIX, sorted. */
 function folderFiles(project: Project, dir: string): string[] {
+  const real = project.linkTarget(dir) ?? dir;
   return project
-    .filesIn(dir, true)
-    .map((f) => toPosix(path.relative(dir, f)))
+    .filesIn(real, true)
+    .map((f) => toPosix(path.relative(real, f)))
     .sort(comparePaths);
 }
 

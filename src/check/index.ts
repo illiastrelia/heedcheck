@@ -11,6 +11,10 @@ import { gapFindings, type SkillGaps, skillCatalog, skillGaps } from "./skills.t
 export interface AgentReport extends Simulation {
   /** Kind of each loaded file, by absolute path. */
   kinds: Map<string, FileKind>;
+  /** Project skill folders the agent reads (relative to the launch directory), in spec order. */
+  skillDirs: string[];
+  /** True if the agent is documented to follow a skill folder that is a symlink. */
+  followsSkillLinks: boolean;
 }
 
 export interface AnalyzeOptions {
@@ -52,7 +56,14 @@ export function analyze(
     const kindOf = ruleKinds(spec);
     for (const f of [...sim.start, ...sim.conditional])
       kinds.set(f.file, kindOf.get(f.rule) ?? "instructions");
-    return { ...sim, kinds };
+    const projectSkills = spec.rules.filter(
+      (r): r is Extract<typeof r, { behaviour: "skills" }> =>
+        r.behaviour === "skills" && r.base !== "home",
+    );
+    const skillDirs = [...new Set(projectSkills.flatMap((r) => r.dirs))];
+    const followsSkillLinks =
+      projectSkills.length > 0 && projectSkills.every((r) => r.symlinkedFolders !== undefined);
+    return { ...sim, kinds, skillDirs, followsSkillLinks };
   });
 
   const findings: Finding[] = agents.flatMap((a) => a.findings);
