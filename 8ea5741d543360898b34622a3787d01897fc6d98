@@ -1,0 +1,88 @@
+README.md
+  f861fcb8cc27a4d5 147-150
+
+docs/design.md
+  f861fcb8cc27a4d5 186-191
+
+docs/research/copilot.md
+  f861fcb8cc27a4d5 57-60
+
+docs/research/cursor.md
+  f861fcb8cc27a4d5 85-89
+
+specs/agents/claude-code.yaml
+  f861fcb8cc27a4d5 145,155
+
+specs/agents/codex.yaml
+  f861fcb8cc27a4d5 82,92
+
+specs/agents/copilot-cli.yaml
+  f861fcb8cc27a4d5 95-104,107,111,114,116-117
+
+specs/agents/gemini-cli.yaml
+  f861fcb8cc27a4d5 81,91
+
+specs/agents/grok-cli.yaml
+  f861fcb8cc27a4d5 96,108-117,121
+
+specs/schema.json
+  f861fcb8cc27a4d5 158,163,181,199
+
+src/check/gaps.ts
+  f861fcb8cc27a4d5 28-29,112-120,145,150,177-181,187-193
+
+src/check/index.ts
+  f861fcb8cc27a4d5 69,71
+
+src/core/types.ts
+  f861fcb8cc27a4d5 70
+
+src/report/index.ts
+  f861fcb8cc27a4d5 431
+
+src/report/sarif.ts
+  f861fcb8cc27a4d5 42
+
+src/simulate/index.ts
+  f861fcb8cc27a4d5 9,46,79,83-103
+
+src/simulate/items.ts
+  f861fcb8cc27a4d5 24-29,33,35,37,40,45-52,55-56,58,61-62,70,76-77,79,84-86,88-89,91,94-95,98-102,117,123,128-129,138,140,144,147,150,160,166-167,183,200-202,207-221,235-241,244,251-262,264-293,308-323
+
+src/simulate/spec.ts
+  f861fcb8cc27a4d5 152-156
+
+test/fixtures/items-gaps-user.expected.json
+  f861fcb8cc27a4d5 63,85
+
+test/fixtures/items-gaps-user.expected.txt
+  f861fcb8cc27a4d5 8,11
+
+test/items.test.ts
+  f861fcb8cc27a4d5 4,19-39,162-275
+
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "base_commit_sha": "8396e53fb59a30f488fd084bfcdb9b8141f72ee0",
+  "prompts": {
+    "f861fcb8cc27a4d5": {
+      "tool": "claude_code",
+      "id": "8593115f-6f0a-4155-926c-484af766a77c",
+      "model": "unknown",
+      "author": {
+        "human": "Illia Strelia <illia.strelia.dev@gmail.com>"
+      },
+      "total_additions": 392,
+      "total_deletions": 140,
+      "sparkey": {
+        "attribution_precision": "commit"
+      }
+    }
+  },
+  "sparkey": {
+    "client_version": ""
+  }
+}
+Sparkey-Session-Id: 8593115f-6f0a-4155-926c-484af766a77c
+Sparkey-Contributor-Uuid: d9a3787c-63f0-416c-8306-ba2528498286
