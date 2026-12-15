@@ -1,0 +1,22 @@
+# The same skills as skills-gaps without a choice of agents: no gaps section and no skill findings.
+home: false
+-- AGENTS.md --
+- Use pnpm.
+-- .claude/skills/deploy/SKILL.md --
+---
+name: deploy
+description: Deploy the app to staging
+---
+Run the deploy script.
+-- .cursor/skills/lint/SKILL.md --
+---
+name: lint
+description: Lint the code
+---
+Run the linter, then fix what it reports.
+-- .agents/skills/lint/SKILL.md --
+---
+name: lint
+description: Lint the code
+---
+Run the linter.

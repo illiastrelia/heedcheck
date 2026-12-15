@@ -64,6 +64,7 @@ package.
 | `heedcheck fix [path]` | Proposes fixes as a unified diff, applies them after confirmation (`--yes` skips it, `--dry-run` only shows them), then prints before → after. | ✓ |
 | `heedcheck --ci` | Same analysis, exits 1 on problems at `--fail-on` (`error`, `warning`, `info` or `never`; default `error`) or worse; home left out unless `--home`. | ✓ |
 | `--format text\|json\|sarif`, `--output <file>` | Output format (SARIF for GitHub code scanning), written to a file instead of stdout. | ✓ |
+| `--agents <names>` | Only the agents you use (`codex`, `claude`, `cursor`, `gemini`, `copilot`, `grok`; `chatgpt` means Codex). The report and `--ci` cover just those, and each gets a list of the skills it misses. Save the choice in `.heedcheck.json`. | ✓ |
 | `heedcheck badge [path]` | Prints a README badge: how many agents get your project instructions. | ✓ |
 | `heedcheck test` | Optional: runs your installed agents headlessly against canary words to check they really load (and obey) what the simulation says. Uses your subscription or API key; asks first. | ✓ |
 
@@ -87,12 +88,39 @@ Agents: Claude Code, Codex CLI, Gemini CLI, Cursor (Agents Window), Grok CLI (Cu
 | `deprecated-file` | warning | legacy files such as `.cursorrules` |
 | `invalid-frontmatter` | warning | rule frontmatter that isn't valid YAML (`globs: *.py` unquoted); Claude Code then loads the rule unconditionally |
 | `skill-no-description` | warning | skills without a description, which can't be picked |
+| `skill-missing` | warning | with `--agents`: a skill another agent gets (in `.cursor/skills`, `.claude/skills`, …) that sits in no folder your agent reads |
+| `skill-differs` | warning | with `--agents`: a skill your agent gets whose folder differs from another agent's copy with the same name |
 | `conflict` | warning | one agent is told two different things (indentation, package manager, test runner, quotes, semicolons) |
 | `divergence` | warning | different agents are told different things on the same topic |
 | `duplicate-file` | info | instruction files with identical content |
 | unreachable | — | instruction files no agent loads from the launch directory |
 
 Token counts are approximate (≈): one token per four bytes.
+
+## Your agents and their skills
+
+Each agent reads skills from its own folders: Codex CLI only from `.agents/skills`, Claude Code
+only from `.claude/skills`, Cursor from `.agents/skills`, `.cursor/skills`, `.claude/skills` and
+`.codex/skills`. A skill written for one agent is easily invisible to another. Tell heedcheck which agents you use:
+
+```bash
+heedcheck --agents codex          # or save it: echo '{ "agents": ["codex"] }' > .heedcheck.json
+```
+
+```
+Skills Codex CLI doesn't get
+  ✗ deploy  ./.claude/skills/deploy · seen by Claude Code, Cursor, Copilot CLI
+  ✗ review  ./.cursor/skills/review · seen by Cursor
+  ≠ lint    ./.agents/skills/lint ≠ ./.cursor/skills/lint: SKILL.md, scripts/run.sh
+  your user-level skills
+  ✗ notes   ~/.claude/skills/notes · seen by Claude Code, Cursor
+```
+
+`✗`: no folder your agent reads has a skill with that name. `≠`: your agent has the skill, but
+another agent's copy differs (the files that differ are named; their contents never are). Copies
+that are byte-for-byte identical, or the same folder through a symlink, are not listed. Skills are
+matched by name (`name:` in `SKILL.md`, else the folder name). `.heedcheck.json` takes only
+`agents`; `--agents` overrides it.
 
 ## In CI
 

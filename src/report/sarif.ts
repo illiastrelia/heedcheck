@@ -26,6 +26,9 @@ const RULES: Record<string, string> = {
   "duplicate-file": "Two instruction files have identical content.",
   "local-import": "An @path import points at a gitignored local file that isn't in the repository.",
   "invalid-frontmatter": "A rule's frontmatter isn't valid YAML, so its fields are ignored.",
+  "skill-missing": "A skill other agents get is in no folder the chosen agent reads.",
+  "skill-differs":
+    "A skill the chosen agent gets differs from another agent's copy with the same name.",
   conflict: "One agent is told two different things.",
   divergence: "Different agents are told different things.",
 };

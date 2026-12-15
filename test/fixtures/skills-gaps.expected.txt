@@ -1,0 +1,20 @@
+heedcheck — fixture
+
+Codex CLI · OpenAI                                    ≈3 tokens
+  ✓ ./AGENTS.md
+  ○ 1 skill      picked by description (--verbose lists them)
+
+Skills Codex CLI doesn't get
+  ✗ deploy  ./.claude/skills/deploy · seen by Claude Code, Cursor, Copilot CLI
+  ✗ review  ./.cursor/skills/review · seen by Cursor
+  ≠ lint    ./.agents/skills/lint ≠ ./.cursor/skills/lint: SKILL.md, scripts/run.sh
+  your user-level skills
+  ✗ notes  ~/.claude/skills/notes · seen by Claude Code, Cursor
+
+Problems
+  ⚠ ~/.claude/skills/notes/SKILL.md   skill "notes" is in no folder this agent reads; seen by Claude Code, Cursor (Codex CLI)
+  ⚠ ./.agents/skills/lint/SKILL.md    skill "lint" differs from ./.cursor/skills/lint/SKILL.md: SKILL.md, scripts/run.sh (Codex CLI)
+  ⚠ ./.claude/skills/deploy/SKILL.md  skill "deploy" is in no folder this agent reads; seen by Claude Code, Cursor, Copilot CLI (Codex CLI)
+  ⚠ ./.cursor/skills/review/SKILL.md  skill "review" is in no folder this agent reads; seen by Cursor (Codex CLI)
+
+4 warnings

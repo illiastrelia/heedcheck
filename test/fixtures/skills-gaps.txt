@@ -1,0 +1,47 @@
+# Codex CLI reads skills only from .agents/skills. deploy and review live in other agents'
+# folders (missing); lint has an identical copy in .claude/skills (silent) and a different one in
+# .cursor/skills (differs: SKILL.md changed, a script only on one side); notes is a user-level
+# skill only Claude Code sees.
+agents: codex
+-- AGENTS.md --
+- Use pnpm.
+-- .claude/skills/deploy/SKILL.md --
+---
+name: deploy
+description: Deploy the app to staging
+---
+Run the deploy script.
+-- .cursor/skills/review/SKILL.md --
+---
+name: review
+description: Review a pull request
+---
+Read the diff first.
+-- .agents/skills/lint/SKILL.md --
+---
+name: lint
+description: Lint the code
+---
+Run the linter.
+-- .agents/skills/lint/scripts/run.sh --
+pnpm lint
+-- .claude/skills/lint/SKILL.md --
+---
+name: lint
+description: Lint the code
+---
+Run the linter.
+-- .claude/skills/lint/scripts/run.sh --
+pnpm lint
+-- .cursor/skills/lint/SKILL.md --
+---
+name: lint
+description: Lint the code
+---
+Run the linter, then fix what it reports.
+-- ~/.claude/skills/notes/SKILL.md --
+---
+name: notes
+description: Take meeting notes
+---
+Write them down.

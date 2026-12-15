@@ -38,6 +38,8 @@ export interface LoadedFile {
 export interface ConditionalFile extends LoadedFile {
   /** For skills: the skills directory it was found in. */
   group?: string;
+  /** For skills: the skill's name (frontmatter `name`, else its folder name). */
+  skill?: string;
   /** When it loads, in words: "when working in ./api", "files matching src/**". */
   trigger: string;
 }

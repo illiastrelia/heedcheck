@@ -1,0 +1,9 @@
+# With Gemini CLI chosen, only Gemini's view is shown: the broken import that only Claude Code and
+# Copilot CLI follow is left out, and the missing instructions for Gemini stay.
+agents: gemini
+home: false
+-- AGENTS.md --
+- Use pnpm.
+-- CLAUDE.md --
+@AGENTS.md
+@docs/missing.md

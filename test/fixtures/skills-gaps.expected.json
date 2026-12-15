@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "tool": {
+    "name": "heedcheck",
+    "version": "0.1.2"
+  },
+  "launch": ".",
+  "root": ".",
+  "home": true,
+  "agents": [
+    {
+      "id": "codex",
+      "name": "Codex CLI",
+      "vendor": "OpenAI",
+      "tokens": 3,
+      "start": [
+        {
+          "path": "./AGENTS.md",
+          "kind": "instructions",
+          "rule": "project",
+          "tokens": 3
+        }
+      ],
+      "conditional": [
+        {
+          "path": "./.agents/skills/lint/SKILL.md",
+          "kind": "skill",
+          "rule": "skills",
+          "trigger": "skill \"lint\", when its description matches the task",
+          "tokens": 16
+        }
+      ],
+      "notLoaded": []
+    }
+  ],
+  "unreachable": [],
+  "selected": [
+    "codex"
+  ],
+  "skillGaps": [
+    {
+      "agent": "codex",
+      "missing": [
+        {
+          "name": "deploy",
+          "path": "./.claude/skills/deploy",
+          "seenBy": [
+            "claude-code",
+            "cursor",
+            "copilot-cli"
+          ]
+        },
+        {
+          "name": "notes",
+          "path": "~/.claude/skills/notes",
+          "seenBy": [
+            "claude-code",
+            "cursor"
+          ]
+        },
+        {
+          "name": "review",
+          "path": "./.cursor/skills/review",
+          "seenBy": [
+            "cursor"
+          ]
+        }
+      ],
+      "differs": [
+        {
+          "name": "lint",
+          "path": "./.agents/skills/lint",
+          "other": "./.cursor/skills/lint",
+          "otherSeenBy": [
+            "cursor"
+          ],
+          "files": [
+            "SKILL.md",
+            "scripts/run.sh"
+          ]
+        }
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "check": "skill-missing",
+      "severity": "warning",
+      "agents": [
+        "codex"
+      ],
+      "path": "~/.claude/skills/notes/SKILL.md",
+      "message": "skill \"notes\" is in no folder this agent reads; seen by Claude Code, Cursor"
+    },
+    {
+      "check": "skill-differs",
+      "severity": "warning",
+      "agents": [
+        "codex"
+      ],
+      "path": "./.agents/skills/lint/SKILL.md",
+      "message": "skill \"lint\" differs from ./.cursor/skills/lint/SKILL.md: SKILL.md, scripts/run.sh"
+    },
+    {
+      "check": "skill-missing",
+      "severity": "warning",
+      "agents": [
+        "codex"
+      ],
+      "path": "./.claude/skills/deploy/SKILL.md",
+      "message": "skill \"deploy\" is in no folder this agent reads; seen by Claude Code, Cursor, Copilot CLI"
+    },
+    {
+      "check": "skill-missing",
+      "severity": "warning",
+      "agents": [
+        "codex"
+      ],
+      "path": "./.cursor/skills/review/SKILL.md",
+      "message": "skill \"review\" is in no folder this agent reads; seen by Cursor"
+    }
+  ],
+  "summary": {
+    "error": 0,
+    "warning": 4,
+    "info": 0
+  }
+}

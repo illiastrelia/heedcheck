@@ -1,0 +1,13 @@
+heedcheck — fixture
+
+Cursor · Cursor (Grok Build)                          ≈3 tokens
+  ✓ ./AGENTS.md
+  ○ 2 skills     picked by description (--verbose lists them)
+
+Skills Cursor doesn't get
+  ≠ release  ./.claude/skills/release ≠ ./.cursor/skills/release: SKILL.md
+
+Problems
+  ⚠ ./.claude/skills/release/SKILL.md  skill "release" differs from ./.cursor/skills/release/SKILL.md: SKILL.md (Cursor)
+
+1 warning

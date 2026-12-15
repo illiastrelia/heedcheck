@@ -5,6 +5,15 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `--agents <names>` for the report, `fix`, `badge` and `--ci` (it was `test` only), with
+  everyday names (`chatgpt` / `openai` for Codex, `claude`, `gemini`, `copilot`, `grok`). The
+  choice can be saved in `.heedcheck.json` as `{ "agents": [...] }`.
+- With chosen agents: a "Skills … doesn't get" section per agent, listing skills other agents get
+  that it misses (`skill-missing`) and skills whose copy differs from another agent's
+  (`skill-differs`); identical copies are not listed. User-level skills get their own block.
+
 ## [0.1.2] - 2026-12-13
 
 ### Changed

@@ -1,0 +1,18 @@
+# Every skill Codex CLI could miss has an identical copy in .agents/skills: the section says so
+# and no finding is reported.
+agents: chatgpt
+home: false
+-- AGENTS.md --
+- Use pnpm.
+-- .agents/skills/deploy/SKILL.md --
+---
+name: deploy
+description: Deploy the app to staging
+---
+Run the deploy script.
+-- .claude/skills/deploy/SKILL.md --
+---
+name: deploy
+description: Deploy the app to staging
+---
+Run the deploy script.

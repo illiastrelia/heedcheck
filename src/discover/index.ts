@@ -50,6 +50,8 @@ export interface Project {
   dirsBelow(absDir: string): string[];
   /** File contents (UTF-8), cached; null if unreadable. */
   read(abs: string): string | null;
+  /** File contents as bytes, for exact comparison; null if unreadable. Not cached. */
+  bytes(abs: string): Buffer | null;
   /** File size in bytes, or 0. */
   size(abs: string): number;
   /** The real path of a file (symlinks resolved), or the path itself if it can't be resolved. */
@@ -86,12 +88,20 @@ export function discover(opts: DiscoverOptions): Project {
       return 0;
     }
   };
+  const bytes = (abs: string) => {
+    try {
+      return readFileSync(abs);
+    } catch {
+      return null;
+    }
+  };
   return makeProject(
     { cwd, home, realHome, gitRoot, root, ceiling },
     walk(root),
     hidden,
     read,
     size,
+    bytes,
   );
 }
 
@@ -101,6 +111,7 @@ function makeProject(
   hidden: string | null,
   read: (abs: string) => string | null,
   size: (abs: string) => number,
+  bytes: (abs: string) => Buffer | null,
 ): Project {
   const { root } = base;
   const fileSet = new Set(tree.files);
@@ -146,6 +157,10 @@ function makeProject(
     },
     read,
     size,
+    bytes(abs) {
+      if (hidden !== null && isInside(abs, hidden) && !isInside(abs, root)) return null;
+      return bytes(abs);
+    },
     realpath(abs) {
       try {
         return realpathSync(abs);
@@ -197,8 +212,13 @@ export function withEdits(project: Project, edits: Map<string, string | null>): 
   const read = (abs: string) => (edits.has(abs) ? (edits.get(abs) ?? null) : project.read(abs));
   const size = (abs: string) =>
     edits.has(abs) ? Buffer.byteLength(edits.get(abs) ?? "", "utf8") : project.size(abs);
+  const bytes = (abs: string) => {
+    if (!edits.has(abs)) return project.bytes(abs);
+    const content = edits.get(abs);
+    return content === null || content === undefined ? null : Buffer.from(content, "utf8");
+  };
   const hidden = project.home === null ? project.realHome : null;
-  return makeProject(project, tree, hidden, read, size);
+  return makeProject(project, tree, hidden, read, size, bytes);
 }
 
 /** True if a .gitignore between `root` and the file's directory ignores it (new files too). */

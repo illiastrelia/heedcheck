@@ -345,7 +345,10 @@ function skills(rule: SkillsRule, st: State): void {
         }
         addConditional(st, file, rule.id, `skill "${name}", when its description matches the task`);
         const entry = st.conditional.at(-1);
-        if (entry?.file === file) entry.group = dir;
+        if (entry?.file === file) {
+          entry.group = dir;
+          entry.skill = name;
+        }
       }
     }
   }
