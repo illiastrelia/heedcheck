@@ -50,7 +50,7 @@
     "@types/picomatch": "4.0.3",
     "ajv": "8.20.0",
     "esbuild": "0.28.2",
-    "ignore": "7.0.17",
+    "ignore": "7.0.18",
     "picomatch": "4.0.7",
     "smol-toml": "1.9.1",
     "typescript": "7.0.2",
